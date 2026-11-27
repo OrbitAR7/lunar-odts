@@ -116,7 +116,7 @@ def test_default_atol_layout():
 @pytest.mark.parametrize("design", ["s_elfo", "clfo"])
 def test_trajectory_against_lunarnav(et0, field100, days, design, capsys):
     """Same model in both codes (lunarnav's analytic ephemerides, IAU rotation, degree 3, its GM
-    values, SRP off), rtol 1e-12; max position difference <= 1 m."""
+    values, SRP and solid tide off: lunarnav has none), rtol 1e-12; max position difference <= 1 m."""
     from lunarnav import constants as LC
     from lunarnav import frames as LF
     from lunarnav.ephemeris import Ephemeris
@@ -128,7 +128,7 @@ def test_trajectory_against_lunarnav(et0, field100, days, design, capsys):
     fm = F.ForceModel(
         field=field100.truncated(3), rotation=lambda et: LF.R_icrf_to_pa(jd0 + (et - et0) / DAY),
         earth_position=lambda et: eph.earth_wrt_moon(et - et0), sun_position=lambda et: eph.sun_wrt_moon(et - et0),
-        n_max=3, use_srp=False, gm_earth=LC.GM_EARTH, gm_sun=LC.GM_SUN,
+        n_max=3, use_srp=False, use_tide=False, gm_earth=LC.GM_EARTH, gm_sun=LC.GM_SUN,
     )
     x0 = _states(design)[0]
     te = np.arange(1, days + 1) * DAY / 2.0 if days == 2 else np.arange(1, days + 1) * DAY
@@ -159,17 +159,34 @@ def arc_state():
     return _states("s_elfo")[2]
 
 
-def _stm_fd_errors(force, x0, et0, days):
+def _stm_fd_errors(force, x0, et0, days, fixed_step=False):
     te = np.array([et0 + days * DAY])
     res = P.propagate(x0, et0, te, force, stm=True)
     phi = res.phi[-1]
+    steps = [STEP_POS_KM if j < 3 else STEP_VEL_KM_S for j in range(6)]
+    if fixed_step:
+        import os
+        from concurrent.futures import ProcessPoolExecutor
+
+        jobs = []
+        for j in range(6):
+            for s in (1, -1):
+                d = np.zeros(6)
+                d[j] = s * steps[j]
+                jobs.append(d)
+        with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1), initializer=_init_worker,
+                                 initargs=(force, x0, et0, days)) as ex:
+            ends = list(ex.map(_fixed_step_state_run, jobs))
     out = []
     for j in range(6):
-        h = STEP_POS_KM if j < 3 else STEP_VEL_KM_S
-        d = np.zeros(6)
-        d[j] = h
-        plus = P.propagate(x0 + d, et0, te, force, rtol=FD_RTOL).states[-1]
-        minus = P.propagate(x0 - d, et0, te, force, rtol=FD_RTOL).states[-1]
+        h = steps[j]
+        if fixed_step:
+            plus, minus = ends[2 * j], ends[2 * j + 1]
+        else:
+            d = np.zeros(6)
+            d[j] = h
+            plus = P.propagate(x0 + d, et0, te, force, rtol=FD_RTOL).states[-1]
+            minus = P.propagate(x0 - d, et0, te, force, rtol=FD_RTOL).states[-1]
         fd = (plus - minus) / (2 * h)
         out.append((np.linalg.norm(phi[:, j] - fd) / np.linalg.norm(fd),
                     np.linalg.norm(phi[3:, j] - fd[3:]) / np.linalg.norm(fd[3:])))
@@ -181,13 +198,16 @@ def test_stm_against_finite_differences(truth_force, et0, arc_state, days, capsy
     """Per-column relative error of Phi against central differences, <= 1e-6.
 
     Full truth model (degree 50, Earth, Sun, SRP), S-ELFO satellite 3, no shadow on the arc. Steps
-    1e-3 km for the position columns and 1e-6 km/s for the velocity columns; FD runs at rtol
-    1e-13. The error is measured on the 6-vector (position and velocity rows) and on the velocity
-    rows alone.
+    1e-3 km for the position columns and 1e-6 km/s for the velocity columns. The 2-day FD runs use
+    the adaptive solver at rtol 1e-13; the 14-day runs use the fixed 200 s step sequence of the
+    14-day sensitivity test, because adaptive step selection adds about 3e-7 km of noise after
+    14 days (column y: 1.4e-6 with adaptive references at h = 1e-3 km, 1.1e-8 at h = 1e-2 km,
+    measured). The error is measured on the 6-vector (position and velocity rows) and on the
+    velocity rows alone.
     """
     _assert_sunlit(truth_force, arc_state, et0, days)
     t0 = time.time()
-    err = _stm_fd_errors(truth_force, arc_state, et0, days)
+    err = _stm_fd_errors(truth_force, arc_state, et0, days, fixed_step=days > 2)
     with capsys.disabled():
         print(f"\nSTM vs FD, {days} d: columns (6-vector) {np.array2string(err[:, 0], precision=2)}; "
               f"velocity rows {np.array2string(err[:, 1], precision=2)}; {time.time() - t0:.0f} s")
@@ -198,6 +218,7 @@ SENS_FULL = (
     [F.srp_scale_parameter(), F.gravity_parameter("C", 2, 0), F.gravity_parameter("C", 2, 2),
      F.gravity_parameter("S", 3, 1), F.gravity_parameter("C", 20, 7)]
     + F.pa_rotation_parameters() + F.earth_offset_parameters() + F.sun_offset_parameters()
+    + [F.k2_parameter()]
 )
 # Finite-difference steps per kind (chosen from scans at 2 and 14 days, not tuned per test case).
 # The SRP scale and the gravity coefficients enter the acceleration linearly; the degree-20 term
@@ -205,12 +226,12 @@ SENS_FULL = (
 # after 14 days, exceeds the reference noise. The rotation and the Sun offset use a 4th-order
 # stencil (truncation below 1e-8 at these steps), the Earth offset a 2-point one.
 STEPS = {"srp_scale": 1.0, "gravity_C": 1e-5, "gravity_S": 1e-5, "pa_rotation": 3e-4,
-         "earth_offset": 10.0, "sun_offset": 1e5}
+         "earth_offset": 10.0, "sun_offset": 1e5, "k2": 1.0}
 STEPS_NAME = {"C_20_7": 1e-2}
 FOURTH_ORDER = {"pa_rotation", "sun_offset"}
 # 14-day references: fixed step sequence (see below) and these steps.
 STEPS_14D = {"srp_scale": 1.0, "gravity_C": 1e-5, "gravity_S": 1e-5, "pa_rotation": 1e-3,
-             "earth_offset": 100.0, "sun_offset": 3e5}
+             "earth_offset": 100.0, "sun_offset": 3e5, "k2": 1.0}
 STEPS_NAME_14D = {"C_20_7": 0.1}
 FIXED_STEP_S = 200.0
 
@@ -260,6 +281,12 @@ def _fixed_step_run(args):
                        max_step=FIXED_STEP_S).states[-1]
 
 
+def _fixed_step_state_run(dx):
+    w = _WORKER
+    return P.propagate(w["x0"] + dx, w["et0"], np.array([w["et0"] + w["days"] * DAY]), w["force"],
+                       rtol=1e3, atol=1e3, first_step=FIXED_STEP_S, max_step=FIXED_STEP_S).states[-1]
+
+
 def _sens_test_fixed_step(truth_force, et0, x0, days, params, capsys):
     """Sensitivities against finite differences whose runs all use the same step sequence.
 
@@ -301,14 +328,14 @@ def _sens_test_fixed_step(truth_force, et0, x0, days, params, capsys):
 
 def test_sensitivities_against_finite_differences_2d_subset(truth_force, et0, arc_state, capsys):
     """Fast subset at 2 days (one parameter of each kind plus a weak degree-20 term), tolerance 1e-6."""
-    subset = [p for p in SENS_FULL if p.name in ("srp_scale", "C_2_0", "C_20_7", "pa_rot_x", "earth_off_x", "sun_off_x")]
+    subset = [p for p in SENS_FULL if p.name in ("srp_scale", "C_2_0", "C_20_7", "pa_rot_x", "earth_off_x", "sun_off_x", "k2")]
     _assert_sunlit(truth_force, arc_state, et0, 2)
     _sens_test(truth_force, et0, arc_state, 2, subset, capsys)
 
 
 @pytest.mark.slow
 def test_sensitivities_against_finite_differences_full_2d(truth_force, et0, arc_state, capsys):
-    """Thirteen parameters (srp_scale, C20, C22, S31, one degree-20 term, pa_rotation (3),
+    """Fourteen parameters (k2, srp_scale, C20, C22, S31, one degree-20 term, pa_rotation (3),
     earth_offset (3), sun_offset (3)) at 2 days with adaptive finite-difference runs; tolerance 1e-6."""
     _assert_sunlit(truth_force, arc_state, et0, 2)
     _sens_test(truth_force, et0, arc_state, 2, SENS_FULL, capsys)
@@ -316,7 +343,7 @@ def test_sensitivities_against_finite_differences_full_2d(truth_force, et0, arc_
 
 @pytest.mark.slow
 def test_sensitivities_against_finite_differences_full_14d(truth_force, et0, arc_state, capsys):
-    """The same thirteen parameters over 14 days, fixed-step finite-difference references; tolerance 1e-6."""
+    """The same fourteen parameters over 14 days, fixed-step finite-difference references; tolerance 1e-6."""
     _assert_sunlit(truth_force, arc_state, et0, 14)
     _sens_test_fixed_step(truth_force, et0, arc_state, 14, SENS_FULL, capsys)
 

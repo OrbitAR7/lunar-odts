@@ -110,6 +110,7 @@ paths. The acceleration is
       + GM_E (d_E/|d_E|^3 - r_E/|r_E|^3)       Earth point mass, direct and indirect
       + GM_S (d_S/|d_S|^3 - r_S/|r_S|^3)       Sun point mass
       - nu eta Cr (A/m) P (AU/|d_S|)^2 dhat_S  cannonball SRP with shadow
+      + a_tide                                 degree-2 solid tide raised by the Earth and the Sun
 
 with R the J2000 -> MOON_PA rotation (a `RotationTable`), Q = I - [theta x] the lunar
 orientation error (theta = 0 nominal), d_B = r_B - r.
@@ -151,6 +152,61 @@ q = r.(r - 2 r_B)/(r_B.r_B) and f(q) = (1 + q)^(3/2) - 1 written without cancell
 section 8.4). Instantaneous geometry (no light time), an assumption. The other planets are
 neglected (see below).
 
+### Lunar solid tide
+
+The Earth (and, at 0.7 percent of its size, the Sun) raises a degree-2 tide on the Moon. It is a
+frequency-independent, elastic (no lag) correction to the normalised coefficients, IERS Conventions
+2010, section 6.2.1, eq. (6.6), written for the Moon:
+
+    dCbar_2m - i dSbar_2m = (k2/5) sum_j (GM_j/GM_moon) (R/r_j)^3 Pbar_2m(sin phi_j) e^(-i m lambda_j),   m = 0, 1, 2
+
+j = Earth, Sun, (r_j, phi_j, lambda_j) the body's position in MOON_PA (same rotation and the same orientation
+error Q as the field), R = 1738.0 km, GM_moon the field GM. (R/r_j)^3 Pbar_2m e^(i m lambda_j) is the
+fully normalised Zbar_2m of the field recursion at the body position, so `gravity.tide_unit_coefficients`
+takes the coefficients and their derivatives with respect to the body position from the same recursion and
+derivative operators as the field, with no second Legendre implementation. The tidal acceleration is the
+field acceleration of these coefficients alone (central term excluded); it does not depend on the `gm_moon`
+parameter. `ForceModel(use_tide=True, k2=constants.K2_MOON)`; a body contributes only if its third-body
+switch is on. Truth and filter models both use it.
+
+k2 = 0.024133 +/- 0.000010, the nominal tidal Love number of the GRGM1200A PDS label
+(`gggrx_1200a_sha.lbl`, read online: "The nominal tidal Love number is k2 = 0.024133 +/- 0.000010").
+For comparison, GRGM900C (Lemoine et al. 2014) gave 0.024116 +/- 0.000108.
+
+The parameter `k2` is an additive offset to k2 with d a / d k2 = a_tide / k2 (evaluated from the unit-k2
+tidal acceleration, so it is defined also at k2 = 0). The Earth and Sun offset partials gain the term
+(d a_pa / d(dC, dS)) (d(dC, dS) / d r_j) rotated to MCI, computed analytically with the Z-derivative
+operators; the rotation partial gains the rotation of both the evaluation point and the body direction,
+which cancel to first order (the tide depends only on the relative geometry, so d a_tide / d theta is
+zero up to the O(theta^2) non-orthogonality of Q; the code computes the two terms separately and
+the cancellation is checked to 1e-8 of |a_tide| in the tests). G contains the tide automatically (the
+coefficients do not depend on position).
+
+**Tide system.** Whether the static GRGM1200A C20, C22 contain the permanent (mean) tide is not stated
+in the label, nor in the GRGM900C paper's text that was readable (Lemoine et al. 2014: only "we also
+estimated the degree 2 Love number k2" and k2 = 0.024116 +/- 0.000108); Goossens et al. (2020) full text could not be
+read (server refusal). **This is unresolved.** The model assumes the usual GRAIL practice, that the
+solution applies the full tidal potential with k2, so the static field excludes the tidal deformation and
+the full eq. (6.6) applies. For the JPL fields of the same mission, Konopliv et al. (2013) are reported
+to state that the permanent part of the tide is not included in the published coefficients, which supports
+this choice; the paper itself could not be opened (publisher refusal), so this is a secondary report and it
+concerns the JPL, not the Goddard, solutions. If the field instead contained the mean tide, the constant part would be
+counted twice. `tide_mean_removed=True` (with `tide_mean_window`) subtracts the mean over a window
+(the average of the unit-k2 coefficients, hourly midpoint samples over a 27.3 day window, computed once at
+construction) so that only the time-varying part remains. Sizes at the lowest S-ELFO perilune (satellite 1,
+2848 km, truth arcs): full tide 5.0e-8 m/s^2, of which the part removed by mean subtraction (a vector difference)
+is 5.4e-8 m/s^2 and the remaining time-varying part is 1.9e-8 m/s^2. The mean part is therefore the larger
+and the choice is not negligible; it should be settled against the Goossens et al. text.
+
+Sizes along the 14-day truth arcs (60 s samples, degree 50, all six satellites of each design, `|a_tide|`):
+
+| Design | Earth max / min [m/s^2] | Sun max / min [m/s^2] | total max / min [m/s^2] |
+|---|---|---|---|
+| S-ELFO | 5.27e-8 / 4.2e-11 | 3.5e-10 / 2.8e-13 | 5.30e-8 / 4.2e-11 |
+| CLFO | 5.9e-9 / 2.2e-9 | 3.3e-11 / 1.4e-11 | 5.9e-9 / 2.2e-9 |
+
+(ranges over the six satellites). The elastic tide is not the whole effect: the anelastic part (phase lag) is neglected, see below.
+
 ### Solar radiation pressure and shadow
 
 Cannonball: a = -nu eta Cr (A/m) P (AU/|d_S|)^2 dhat_S, P = 4.56e-6 N/m^2 at 1 AU (M&G 2000, section
@@ -163,7 +219,7 @@ Shadow: the conical (umbra, penumbra, annular) model of M&G section 3.4.2 for th
 IAU mean radius) and the Earth (equatorial 6378.1363 km, as in M&G) with a solar radius of 695700 km
 (IAU 2015 B3). nu is the product of the two visible fractions. The variational equations use
 d nu / d r = 0. Its size is measured in `tests/test_propagate.py`: across a penumbra crossing the
-STM column errors against finite differences rise from about 1e-8 to about 1e-5 to 2e-5 relative.
+STM column errors against finite differences rise from about 1e-8 to between 4e-7 and 1.3e-4 relative (the worst column 1.3e-4 in the run with the tide on; 2.4e-5 before it; the finite-difference reference across the kink of the shadow function is itself noisy, so the figure is an order of magnitude, not a precise size).
 
 ### Parameters and sensitivities
 
@@ -174,8 +230,9 @@ Each `forces.Parameter` has an analytic d a / d p (`ForceModel.param_partials`):
 | `srp_scale` | eta | 1 | a_srp / eta |
 | `C_n_m`, `S_n_m` | additive offset to Cbar_nm, Sbar_nm | 0 | `coefficient_partials`, rotated to MCI |
 | `pa_rot_x/y/z` | theta, small-angle orientation error of MOON_PA | 0 | R^T [E_k a_pa - Q^T G_pa E_k (R r)] |
-| `earth_off_x/y/z`, `sun_off_x/y/z` | constant offset [km] added to the body's MCI position | 0 | d a_B / d r_B (plus -d a_srp/d r for the Sun) |
+| `earth_off_x/y/z`, `sun_off_x/y/z` | constant offset [km] added to the body's MCI position | 0 | d a_B / d r_B (plus -d a_srp/d r for the Sun, plus the tide term above) |
 | `gm_moon` | additive offset to the lunar GM | 0 | a_grav / GM |
+| `k2` | additive offset to the Love number k2 | 0 | a_tide / k2 (unit-k2 tidal acceleration, rotated) |
 
 The orientation error is Q = I - [theta x], first order in theta (non-orthogonal by theta^2, about 1e-12
 for 1 microradian); the partial is the exact derivative of that function, so it holds for any theta. It
@@ -203,7 +260,8 @@ varying reference plane): jd0 = 2451545 + et0/86400. Default et0 = 2026-03-01 00
 
 | Term | Size | Note |
 |---|---|---|
-| Lunar solid tide (k2 = 0.024133) from the Earth | 5.0e-8 m/s^2 at the lowest perilune passage (day 9), at most 1.05e-7 for the worst geometry (3 k2 GM_E R^5/(d^3 r^4)) | comparable to the SRP (1.2e-7); about the RMS of gravity degree 15 (4.2e-8); the largest neglected term |
+| Tidal lag (anelastic tide) | about 1/Q of the elastic tide: 1.4e-9 to 1.7e-9 m/s^2 at the lowest perilune for Q = 30 to 35 (5.0e-8 / Q), at most 3.5e-9 for the worst geometry (1.05e-7 / 30) | estimate: Q of the Moon about 30 to 40 at the monthly period is quoted from memory, not verified; the lag rotates the tidal bulge by 1/Q rad and acts mostly along the orbit |
+| Degree-3 tide | at most about 2e-10 m/s^2 | estimate: (R/d)(k3/k2) times the degree-2 size with k3 not above k2 (k3 not verified) |
 | Albedo, thermal and lunar IR radiation pressure | order 1e-9 m/s^2 (rough estimate, not computed) | depends on the surface model |
 | Post-Newtonian acceleration (Schwarzschild-like) | 4e-11 m/s^2 | GM/r^2 (4GM/(r c^2) + v^2/c^2) |
 | Planets (Jupiter, Venus, Mercury, Saturn, Mars) | at most 2e-12 m/s^2 (Jupiter), 1e-11 at apolune | tidal 2 GM r/d^3, DE440 positions |
@@ -237,7 +295,147 @@ N_filter = 30 would reduce the omission to 2e-11 m/s^2.
 
 ## Measurements
 
-To be written.
+Instantaneous geometry everywhere: the geometric range, range rate and positions at the measurement
+epoch, with no light time, no aberration of the line of sight, no troposphere, no ionosphere and no
+relativistic delay. Time tags are `et` (TDB). Units km, km/s, s; a clock offset of dt seconds enters a
+range as c dt (partial c = 299792.458 km/s). Positions are MCI unless named otherwise. Code:
+`visibility.py` (geometry), `stations.py`, `gnss.py`, `measurements.py`, `schedule.py`,
+`parameters.py` (the global parameter names). Every measurement function is vectorised over epochs
+and returns a `MeasurementBlock` (kind, et, value, sigma, participants, H_x of shape (n, 6) or
+(n, 12), and a dictionary parameter name -> (n,) partial). All partials are analytic and are checked
+against central finite differences in `tests/test_measurements.py` (at least 60 geometries per type
+drawn from the reference trajectories, tolerance 1e-7 relative per column).
+
+### Parameters are global
+
+The same name is the same physical error in the dynamics and in the measurements: `earth_off_x/y/z`
+moves the Earth's MCI position in the third-body force, in the tidal potential, in the Earth
+stations and in the GPS satellites (which are placed about the Earth); `pa_rot_x/y/z` (Q = I - [theta x])
+rotates the gravity field and a lunar surface station (r_mci = R^T Q^T M^T r_me). New kinds:
+`station_offset` (`stn_<name>_x/y/z`, km, in the station's body-fixed frame: ITRF93 for the Earth stations,
+MOON_ME for lunar ones), `eop_rotation` (`eop_rot_x/y/z`, rad, the error of the ITRF93 -> J2000 rotation,
+r_J2000 = R^T Q^T r_itrf with R from J2000 to ITRF93), `gnss_orbit_offset` (`gps_<slot>_x/y/z`, km, J2000
+axes), `gnss_clock` (`gps_<slot>_clk`, s) and `range_bias` (`rbias_<station>`, km).
+
+### Visibility primitives (`visibility.py`)
+
+`segment_clear(p, q, centre, radius)`: the closed segment does not enter the open ball (tangency is
+clear, to 8 eps relative; zero-length segment or radius <= 0 raise ValueError). `elevation(r_obs, up, r_tgt)
+= asin(up . rho_hat)`. `ellipsoid_up` is the geodetic normal of the GRS80 ellipsoid (a = 6378.137 km,
+1/f = 298.257222101; NAIF's frame kernel for the DSN stations quotes 1/f = 298.2572236, a difference of
+1e-8 in f, immaterial for a mask). `sphere_up` is r/|r|. `off_boresight` is the angle between a boresight
+and the direction to the receiver.
+
+### Stations (`stations.py`)
+
+| Station | Definition |
+|---|---|
+| DSS-25 (Goldstone), DSS-34 (Canberra), DSS-54 (Madrid) | one 34 m beam-waveguide antenna per complex, ITRF93 coordinates at epoch 2003.0 from DSN 810-005, module 301, Rev. P (22 May 2026), Table 2, read through the comment area of NAIF's `earthstns_itrf93_260814.bsp` (the module itself was not opened). Plate-motion velocities from the same table (up to 0.05 m/yr) are applied since 2003.0 (0.8 m for Canberra by 2026). Elevation mask 10 degrees (assumption) |
+| lunar surface station | one station at 89.5 deg S, 0 deg E, height 0 on the 1737.4 km sphere, MOON_ME coordinates (assumption: a south-polar ridge site); a list is allowed. Mask 5 degrees (assumption) |
+
+Earth station: r_mci = r_earth(et) + R^T Q^T (r_itrf + delta), v = v_earth + (dR/dt)^T Q^T (r_itrf + delta),
+with R the J2000 -> ITRF93 `RotationTable` (180 s grid) and its `rate`, r_earth and v_earth from the Earth
+`EphemerisTable`. Lunar station: r_mci = R^T Q^T M^T (r_me + delta), R the J2000 -> MOON_PA table, M the constant
+PA -> ME matrix, v from the PA table's `rate`. Against SPICE evaluated directly (`spkezr` of the Earth with
+`pxform` ITRF93 -> J2000 applied to the station vector; `pxform` MOON_ME -> J2000): 0.06 cm (Earth, set by the
+ephemeris table interpolation) and 0.0000 cm (Moon), limit 1 cm.
+
+### Observables
+
+| Type | Observable | Noise (assumptions) | Depends on |
+|---|---|---|---|
+| A1 Earth station | two-way range rho = abs(r - r_s) + b; range rate rhodot = rho_hat . (v - v_s) (a Doppler observable expressed as range rate); independent of the spacecraft clock | 1 m; 0.1 mm/s at 60 s (typical DSN-class values quoted without a source: unverified) | satellite state, `stn_*`, `eop_rot_*`, `earth_off_*`, `rbias_<station>` (range only) |
+| A2 GNSS | pseudorange P = abs(r - r_g) + c (dt_rx - dt_g); r_g = r_earth + r_slot (two-body, Table 3.2-1 constellation) | DLL thermal noise from C/N0 (below) | satellite state, receiver clock `clk_<sat>`, `gps_<slot>_x/y/z`, `gps_<slot>_clk`, `earth_off_*` |
+| A3 crosslink | two-way range abs(r_i - r_j) (clock free) and two-way time transfer c (dt_i - dt_j) | 0.3 m each | both satellite states (H_x is (n, 12)), the two clocks |
+| A4 lunar station | two-way range and range rate, as A1 | 1 m; 0.1 mm/s | satellite state, `stn_*` (MOON_ME), `pa_rot_*`, `rbias_<station>` |
+
+The partial derivatives are, with rho = r - r_s, rho_hat = rho/abs(rho), v_rel = v - v_s: d rho / d r = rho_hat,
+d rho / d r_s = -rho_hat; d rhodot / d r = (v_rel - rhodot rho_hat)/abs(rho), d rhodot / d v = rho_hat,
+d rhodot / d r_s = -(v_rel - rhodot rho_hat)/abs(rho), d rhodot / d v_s = -rho_hat; station and GNSS parameter partials
+by the chain rule through the exact position and velocity partials of the station and constellation models.
+A3 crosslinks observe only clock differences: a common offset (and a common rate) of all clocks leaves every
+crosslink measurement unchanged, so crosslink-only tracking has a datum defect in time (it cannot hold a common
+clock), which is a rank deficiency and not weak observability.
+
+### Visibility rules and the pass schedule (`schedule.py`)
+
+* A1: elevation above the station's geodetic horizon at least the mask (this also covers the Earth's
+  blockage) and the line of sight clear of the Moon (`segment_clear` with the 1737.4 km ball). Schedule: each
+  satellite at most 8 h per 24 h day (counted from the first epoch), one satellite per antenna at a time,
+  greedy by visibility: at each epoch the antennas in turn take, among the visible satellites not yet tracked and with
+  time left, the one with the least slack (visible epochs left that day minus tracking epochs left in its budget),
+  an antenna keeps its satellite unless another is more urgent by more than 1 h of slack (hysteresis: without it the assignment alternates at every epoch and the passes are one epoch long), then the lowest index.
+  A satellite is tracked by one antenna at a time. (A first version that took the fewest visible epochs left, without the
+  budget term, starved one satellite of a nearly identical set to 2.4 h per day.)
+* A2, A3, A4: all visible epochs at the sample interval (60 s by default).
+* A3: segment clear of a ball of 1737.4 + 50 km (a 50 km grazing margin, assumption) and range at most
+  20 000 km (assumption).
+* A4: elevation at least 5 degrees on the sphere (the sphere blocks everything below the horizon).
+
+### GNSS (`gnss.py`)
+
+**Constellation.** The 24-slot baseline of the GPS SPS Performance Standard, 5th edition (April 2020), section 3.2,
+Table 3.2-1 (read online, https://www.gps.gov/sites/default/files/2025-07/2020-SPS-performance-standard.pdf): RAAN and
+argument of latitude at 23:59:43 UTC, 31 December 2016 (week 1930, FK5/J2000, Greenwich hour angle 100.765 deg),
+e = 0, i = 55 deg, a = 26 559.8 km (Table 3.2-3; Table A.2-4 of the same document
+prints 26,599.8 km, which is a misprint, since the 12 h period needs 26 559.8). The slots are moved to the reference epoch
+with the standard's own recipe (appendix A.2.4): RAAN regression -0.0402 deg/day and M_t = M_0 + 2 (RAAN_0 - RAAN_t) +
+2 (theta_G,t - theta_G,0), the hour angle advancing at 360.98564736629 deg/day. Applied to Table 3.2-1 this reproduces the
+standard's Table A.2-5 (1 January 2018) to 0.009 deg (test; the tables are rounded to 0.01 deg). Then each satellite moves on a two-body circular
+orbit (n = sqrt(GM_E/a^3), period 43 077 s against half a sidereal day 43 082 s) with its RAAN fixed: an idealisation,
+the absolute phase at the reference epoch and the neglect of perturbations being stated assumptions; the real
+slot-keeping and orbit errors are the consider parameters `gps_<slot>_x/y/z` and `_clk`. The slot IDs (A1 to F4) are used
+in place of PRN numbers.
+
+**Transmit antenna.** Azimuth-averaged L1 gain of the Block IIR-M "improved" panel against the angle off the boresight,
+`gnss.TX_PATTERN_DEG_DBI`, 26 points from 0 to 90 degrees in 1 to 5 degree steps (-inf beyond 90 deg). The published patterns
+are plots, not tables, so the values are read by eye: the main lobe (0 to 23.5 deg, 13.2 to 14.9 dBi, +14.8 dBi at the
+13.8 deg edge of the Earth, falling to -2.5 dBi at 23.5 deg) from Marquis (Lockheed Martin 2014, slides 24 and 25: directivity
+about 14.5 dB at the boresight, 16 dB at the edge of the Earth, +9 to +5 dB to 20 deg, +2 to -4 dB to 23 deg, less the 1.3 dB
+gain correction factor of slide 16), and 16 deg and beyond from the azimuth cuts of the reconstructed IIR-M gain in Donaldson et al.
+(NTRS 20200000375, Fig. 15b, a plot; the values here are the average over the twelve cuts estimated by eye, uncertain by about
+3 dB because the side lobes differ by more than 20 dB between azimuths). Transmit power 14.3 dBW (Donaldson et al., Table 2, the
+value chosen there together with the reconstructed patterns). The Block IIF pattern is similar (same authors, Fig. 16b, clocked by 45 degrees) and
+is not used separately.
+
+**Link budget** (one function, `gnss.link_budget`, dB arithmetic, every term returned):
+
+    C/N0 = P_tx + G_tx(theta) - L_fs(d) + G_rx(theta_rx) - L_sys - shortfall - 10 log10(k T_sys),   L_fs = 20 log10(4 pi d / lambda)
+
+with lambda = c / 1575.42 MHz. Receiver defaults (assumptions): an Earth-pointing 14 dBi antenna with the roll-off
+G = 14 - 12 (theta/40 deg)^2 dB (all GPS satellites are within about 4 deg of the Earth's centre as seen from the Moon),
+T_sys = 290 K, L_sys = 2 dB, tracking threshold 15 dB-Hz, shortfall 0 dB. For E-runs the shortfall is 10 dB, inside the 7 to
+12 dB below prediction that Parker et al. (NAVIGATION 73(1), 2026, LuGRE) observed at the Moon. Check at the Earth's surface
+(`tests/test_gnss.py`): at 5 degrees elevation (d = 25 233 km, 13.84 deg off the boresight, 14.76 dBi) with a 3 dBi linear
+receive antenna (3 dB polarisation mismatch and the 1.31 dB other losses of Donaldson et al.), P_rx = -156.7 dBW against the
+IS-GPS-200 minimum of -158.5 dBW (value read from Marquis, slide 20, which quotes it; IS-GPS-200 itself was not opened):
+1.8 dB above the minimum, inside the 3 dB limit; without the 1.31 dB it is 3.1 dB above.
+
+**Visibility of GPS satellite j from lunar satellite i:** the segment clear of the Earth's ball of radius
+R_E + 100 km (a grazing-altitude mask, assumption), clear of the Moon (1737.4 km), and C/N0 at least the threshold. The transmit
+boresight is nadir (towards the Earth's centre).
+
+**Pseudorange noise.** The DLL thermal-noise formula of a non-coherent early-minus-late power discriminator for BPSK with infinite
+front-end bandwidth,
+
+    sigma_chips^2 = (B_L d / (2 C/N0)) (1 + 2 / ((2 - d) T C/N0)),
+
+B_L = 0.25 Hz, d = 0.5 chip, T = 20 ms (assumptions), chip length 293.05 m (Kaplan and Hegarty 2017; Betz and Kolodziej 2009; equation
+numbers not verified). A coherent discriminator has no integration-time term; only the non-coherent form contains T, so that is what is
+implemented (`coherent=True` gives the first factor only). It is checked against the spectral-integral expression for the same discriminator
+(ESA Navipedia, "Delay Lock Loop (DLL)", read online) evaluated numerically: closed form 3.2275e-2 chips against 3.2326e-2 chips at 20 dB-Hz (the 0.16 percent
+is the truncation of the integrals at 200 chip-rate units). Values: 23.0 m, 9.5 m, 2.4 m at 15, 20 and 30 dB-Hz (coherent 13.0, 7.3, 2.3 m). sigma is returned per measurement.
+
+### Neglected in the measurements, with sizes
+
+| Effect | Size | Note |
+|---|---|---|
+| Light time (1.28 s Earth-Moon) | the Moon moves about 1.3 km (1.02 km/s times 1.28 s); the line of sight to an Earth station or GPS satellite turns by about 3 microrad | for the partial derivatives negligible; for the range it is a bias of order 1 km if not modelled, so real data needs the light-time iteration |
+| Troposphere | zenith delay about 2.3 m, about 13 m at 10 degrees elevation before calibration | textbook estimate, not computed; DSN calibrations leave centimetres |
+| Ionosphere, solar plasma | metres at S band, centimetres at X and Ka band; GNSS L1 through the plasmasphere not computed | not computed |
+| Relativistic range delay, clock rate | not computed | see the clocks section |
+| Plate motion of the DSN stations | applied (0.8 m by 2026) | |
+
 
 ## Clocks
 

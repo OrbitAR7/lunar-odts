@@ -31,18 +31,33 @@ Equations
   variational equations use d nu / d r = 0; the shadow function is continuous, its derivative
   is not, and the size of the neglect is measured in the tests.
 
+* Lunar solid tide (``use_tide``): frequency-independent elastic degree-2 correction of the
+  normalised coefficients raised by the Earth and the Sun, IERS Conventions 2010 eq. (6.6) written
+  for the Moon, dCbar_2m - i dSbar_2m = (k2/5) sum_j (GM_j/GM_moon)(R/r_j)^3 Pbar_2m(sin phi_j)
+  e^(-i m lambda_j), m = 0, 1, 2, with the body positions r_j = Q R r_j(MCI) in MOON_PA (same R and
+  Q as the field). Implemented by :func:`lunar_odts.gravity.tide_unit_coefficients`; the tidal
+  acceleration is the field acceleration of these coefficients alone (central term excluded), with
+  GM_moon the nominal model GM so that it does not depend on the ``gm_moon`` parameter. A body
+  contributes only if it is also switched on as a third body (``use_earth``, ``use_sun``).
+  Partials: d a / d k2 = a_tide / k2; the body-offset partials add d a / d (dC, dS) times
+  d (dC, dS) / d r_j (Z-derivative operators of the field code); the rotation partial adds the
+  rotation of both the evaluation point and the body direction. G contains the tide because the
+  coefficients do not depend on r. ``tide_mean_removed`` subtracts the mean of the tidal
+  coefficients over ``tide_mean_window`` (see :class:`ForceModel`).
+
 Assumptions (stated, not mission values): Cr = 1.3 and A/m = 0.02 m^2/kg
 (``constants.SRP_CR_DEFAULT`` and ``SRP_AREA_TO_MASS_DEFAULT_M2_KG``); no albedo, thermal, or
-lunar radiation pressure; no relativistic or tidal accelerations (docs/models.md).
+lunar radiation pressure; no relativistic acceleration and no tidal lag (docs/models.md).
 
 Parameters
 ----------
-Each :class:`Parameter` has a name, a nominal value and an analytic ``d a / d p``. The ``params``
+Each :class:`lunar_odts.parameters.Parameter` (defined there, re-exported here) has a name, a nominal value and an analytic ``d a / d p``. The ``params``
 argument of the force-model methods is a mapping name -> value; missing names take the nominal
 value. Conventions: ``srp_scale`` eta (nominal 1); ``C_n_m`` / ``S_n_m`` additive offsets to the
 fully normalised coefficients (0); ``pa_rot_x/y/z`` theta [rad] about the PA axes (0);
 ``earth_off_x/y/z``, ``sun_off_x/y/z`` constant offsets [km] added to the body's MCI position (0);
-``gm_moon`` an additive offset to the lunar GM [km^3/s^2] (0).
+``gm_moon`` an additive offset to the lunar GM [km^3/s^2] (0); ``k2`` an additive offset to the
+Love number [-] (0).
 """
 
 from __future__ import annotations
@@ -57,85 +72,18 @@ from . import constants as K
 from . import ephemeris as _eph
 from . import frames as _frames
 from . import gravity as _grav
+from .parameters import (Parameter, earth_offset_parameters, gm_moon_parameter, gravity_parameter,  # noqa: F401
+                         k2_parameter, pa_rotation_parameters, srp_scale_parameter, sun_offset_parameters)
 
 __all__ = [
     "Parameter", "srp_scale_parameter", "gravity_parameter", "pa_rotation_parameters",
-    "earth_offset_parameters", "sun_offset_parameters", "gm_moon_parameter",
+    "earth_offset_parameters", "sun_offset_parameters", "gm_moon_parameter", "k2_parameter",
     "battin_f", "third_body", "third_body_plain", "srp_cannonball", "shadow_fraction",
     "ForceModel",
 ]
 
 _AXES = "xyz"
 _M_S2_TO_KM_S2 = 1.0e-3
-
-
-# ---------------------------------------------------------------------------------------------
-# Parameters
-# ---------------------------------------------------------------------------------------------
-@dataclass(frozen=True)
-class Parameter:
-    """One parameter with an analytic acceleration partial.
-
-    Attributes
-    ----------
-    name : str
-        Key in the ``params`` mapping.
-    kind : str
-        ``srp_scale``, ``gravity_C``, ``gravity_S``, ``pa_rotation``, ``earth_offset``,
-        ``sun_offset`` or ``gm_moon``.
-    nominal : float
-        Value used when the name is absent from ``params``.
-    scale : float
-        Used only for the integration tolerance of the sensitivity: the absolute tolerance of
-        S_ik = d x_i / d p is atol_x_i / scale. Chosen so that the floor is at most about 1e-3 of
-        the smallest sensitivity met in the tests: 1 for the SRP scale, the coefficients and the
-        rotation angles (sensitivities of order 1e-1 to 1e4 km per unit), 1e3 for the Earth offset
-        (about 5e-3 km/km) and 1e6 for the Sun offset (about 5e-8 km/km).
-    n, m, axis : int
-        Degree and order (gravity) or axis 0, 1, 2 (rotation and offsets).
-    """
-
-    name: str
-    kind: str
-    nominal: float = 0.0
-    scale: float = 1.0
-    n: int = 0
-    m: int = 0
-    axis: int = 0
-
-
-def srp_scale_parameter() -> Parameter:
-    """SRP scale eta (dimensionless, nominal 1)."""
-    return Parameter("srp_scale", "srp_scale", nominal=1.0, scale=1.0)
-
-
-def gravity_parameter(kind: str, n: int, m: int) -> Parameter:
-    """Offset of the fully normalised coefficient Cbar_nm (kind ``"C"``) or Sbar_nm (``"S"``)."""
-    if kind not in ("C", "S") or not 0 <= m <= n:
-        raise ValueError(f"bad gravity parameter {(kind, n, m)}")
-    if kind == "S" and m == 0:
-        raise ValueError("Sbar_n0 does not exist")
-    return Parameter(f"{kind}_{n}_{m}", f"gravity_{kind}", scale=1.0, n=n, m=m)
-
-
-def pa_rotation_parameters() -> list[Parameter]:
-    """Small angles theta_x, theta_y, theta_z [rad] of the lunar orientation error (nominal 0)."""
-    return [Parameter(f"pa_rot_{a}", "pa_rotation", scale=1.0, axis=i) for i, a in enumerate(_AXES)]
-
-
-def earth_offset_parameters() -> list[Parameter]:
-    """Constant MCI offsets [km] of the Earth's position (ephemeris error), nominal 0."""
-    return [Parameter(f"earth_off_{a}", "earth_offset", scale=1.0e3, axis=i) for i, a in enumerate(_AXES)]
-
-
-def sun_offset_parameters() -> list[Parameter]:
-    """Constant MCI offsets [km] of the Sun's position (ephemeris error), nominal 0."""
-    return [Parameter(f"sun_off_{a}", "sun_offset", scale=1.0e6, axis=i) for i, a in enumerate(_AXES)]
-
-
-def gm_moon_parameter() -> Parameter:
-    """Additive offset [km^3/s^2] of the lunar GM, nominal 0."""
-    return Parameter("gm_moon", "gm_moon", scale=1.0)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -273,6 +221,19 @@ class ForceModel:
         Cannonball reflectivity coefficient [-] and area-to-mass ratio [m^2/kg] (assumptions).
     use_shadow : bool
         Apply the Moon and Earth conical shadow to the SRP.
+    use_tide : bool
+        Include the degree-2 solid tide raised by the Earth and the Sun (each only if its
+        third-body switch is on).
+    k2 : float
+        Lunar potential Love number (``constants.K2_MOON``); the parameter ``k2`` is an offset.
+    tide_mean_removed : bool
+        Subtract the time-mean tidal coefficients (for a static field that already contains the
+        permanent tide). The mean is the average of the unit-k2 tidal coefficients over
+        ``tide_mean_window`` (27.3 d), sampled every ``tide_mean_step`` seconds from the same
+        providers and rotation, computed once at construction with no parameter offsets. Requires
+        ``tide_mean_window``; raises otherwise.
+    tide_mean_window : (float, float) or None
+        ``(et_start, et_end)`` of the averaging window.
     radius_moon, radius_earth, radius_sun : float
         Radii [km] of the occulting bodies and of the Sun for the shadow model.
 
@@ -296,6 +257,11 @@ class ForceModel:
     cr: float = K.SRP_CR_DEFAULT
     area_to_mass: float = K.SRP_AREA_TO_MASS_DEFAULT_M2_KG
     use_shadow: bool = True
+    use_tide: bool = True
+    k2: float = K.K2_MOON
+    tide_mean_removed: bool = False
+    tide_mean_window: tuple[float, float] | None = None
+    tide_mean_step: float = 3600.0
     radius_moon: float = K.MOON_MEAN_RADIUS_KM
     radius_earth: float = K.EARTH_EQUATORIAL_RADIUS_KM
     radius_sun: float = K.SUN_RADIUS_KM
@@ -312,6 +278,41 @@ class ForceModel:
         s = slice(0, self.n_max + 1)
         self._cbar = self.field.cbar[s, s]
         self._sbar = self.field.sbar[s, s]
+        self._tide_mean_c = np.zeros(3)
+        self._tide_mean_s = np.zeros(3)
+        if self.tide_mean_removed:
+            if not self.use_tide:
+                raise ValueError("tide_mean_removed needs use_tide")
+            if self.tide_mean_window is None:
+                raise ValueError("tide_mean_removed needs tide_mean_window = (et_start, et_end)")
+            self._tide_mean_c, self._tide_mean_s = self._tide_mean(*self.tide_mean_window)
+
+    # -- solid tide ------------------------------------------------------------------------
+    def _tide_bodies(self):
+        """(position provider, GM, offset prefix) of the bodies that raise the tide."""
+        out = []
+        if self.use_tide and self.use_earth:
+            out.append((self.earth_position, self.gm_earth))
+        if self.use_tide and self.use_sun:
+            out.append((self.sun_position, self.gm_sun))
+        return out
+
+    def _tide_mean(self, et_start: float, et_end: float):
+        """Mean over [et_start, et_end] of the unit-k2 tidal coefficients (MOON_PA, no offsets)."""
+        if et_end <= et_start:
+            raise ValueError("tide_mean_window must have et_end > et_start")
+        n = max(int(round((et_end - et_start) / self.tide_mean_step)), 1)
+        ets = et_start + (et_end - et_start) * (np.arange(n) + 0.5) / n      # midpoint rule
+        c = np.zeros(3)
+        sn = np.zeros(3)
+        for t in ets:
+            Rm = np.asarray(self.rotation(t))
+            for pos, gmb in self._tide_bodies():
+                dc, ds = _grav.tide_unit_coefficients(Rm @ np.asarray(pos(t), dtype=float), gmb, self.gm_moon,
+                                                      self.field.r_ref)
+                c += dc
+                sn += ds
+        return c / n, sn / n
 
     # -- construction from SPICE -----------------------------------------------------------
     @classmethod
@@ -373,10 +374,22 @@ class ForceModel:
         d_sun = self._vec(params, "sun_off")
         d_gm = params.get("gm_moon", 0.0) if params else 0.0
         gm = self.gm_moon + d_gm
+        k2 = self.k2 + (params.get("k2", 0.0) if params else 0.0)
         need_g = gradient or any(p.kind == "pa_rotation" for p in which)
         B = np.zeros((3, len(which)))
 
-        # gravity
+        # body positions (with offsets)
+        rb_earth = rb_sun = None
+        if self.use_earth:
+            rb_earth = np.asarray(self.earth_position(et), dtype=float)
+            if d_earth is not None:
+                rb_earth = rb_earth + d_earth
+        if self.use_sun or self.use_srp:
+            rb_sun = np.asarray(self.sun_position(et), dtype=float)
+            if d_sun is not None:
+                rb_sun = rb_sun + d_sun
+
+        # gravity and solid tide
         Rm = np.asarray(self.rotation(et))
         r_pa0 = Rm @ r
         if theta is None:
@@ -386,36 +399,73 @@ class ForceModel:
             Q = np.eye(3) - np.array([[0.0, -theta[2], theta[1]], [theta[2], 0.0, -theta[0]],
                                       [-theta[1], theta[0], 0.0]])
             r_pa = Q @ r_pa0
+        QT = np.eye(3) if Q is None else Q.T
+        Qm = np.eye(3) if Q is None else Q
         cb, sb = self._gravity_arrays(params)
+
+        # tidal coefficients (per unit k2) from the body positions in MOON_PA, same Q as the field
+        bodies = []
+        if self.use_tide and self.use_earth:
+            bodies.append((rb_earth, self.gm_earth, "earth_offset"))
+        if self.use_tide and self.use_sun:
+            bodies.append((rb_sun, self.gm_sun, "sun_offset"))
+        tide = []          # per body: (offset kind, r_body in PA before Q, d coefficients / d r_body (5, 3) or None)
+        need_d = any(p.kind in ("earth_offset", "sun_offset", "pa_rotation") for p in which)
+        dc_u = np.zeros(3)
+        ds_u = np.zeros(3)
+        for rb, gmb, kind in bodies:
+            rb_pa0 = Rm @ rb
+            rb_pa = rb_pa0 if Q is None else Q @ rb_pa0
+            out = _grav.tide_unit_coefficients(rb_pa, gmb, self.gm_moon, self.field.r_ref, gradient=need_d)
+            dc_u += out[0]
+            ds_u += out[1]
+            tide.append((kind, rb_pa0, out[2] if need_d else None))
+        if bodies:
+            dc_u -= self._tide_mean_c
+            ds_u -= self._tide_mean_s
+        # With degree >= 2 in the model the tide is added to the coefficients of the one field call
+        # (scaled by GM_nominal / GM so that the tidal acceleration does not depend on ``gm_moon``);
+        # otherwise it is evaluated on its own.
+        fold = bool(bodies) and self.n_max >= 2
+        if fold:
+            cb = cb.copy()
+            sb = sb.copy()
+            cb[2, :3] += k2 * (self.gm_moon / gm) * dc_u
+            sb[2, :3] += k2 * (self.gm_moon / gm) * ds_u
         if need_g:
             a_pa, G_pa = _grav.harmonic_acceleration(r_pa, cb, sb, gm, self.field.r_ref, self.n_max,
                                                      gradient=True)
         else:
             a_pa = _grav.harmonic_acceleration(r_pa, cb, sb, gm, self.field.r_ref, self.n_max)
             G_pa = None
-        QT = np.eye(3) if Q is None else Q.T
-        a_grav = Rm.T @ (QT @ a_pa)
-        a = a_grav.copy()
+        a_pa_all, G_pa_all = a_pa, G_pa
+        a_tide_unit_pa = None
+        need_unit = bool(bodies) and (not fold or any(p.kind in ("k2", "gm_moon") for p in which))
+        if need_unit:
+            cu = np.zeros((3, 3))
+            su = np.zeros((3, 3))
+            cu[2], su[2] = dc_u, ds_u
+            if need_g and not fold:
+                a_tide_unit_pa, G_tide_unit_pa = _grav.harmonic_acceleration(
+                    r_pa, cu, su, self.gm_moon, self.field.r_ref, 2, gradient=True)
+                G_pa_all = G_pa + k2 * G_tide_unit_pa
+            else:
+                a_tide_unit_pa = _grav.harmonic_acceleration(r_pa, cu, su, self.gm_moon, self.field.r_ref, 2)
+            if not fold:
+                a_pa_all = a_pa + k2 * a_tide_unit_pa
+        a = Rm.T @ (QT @ a_pa_all)
         G = None
         if gradient:
-            G = Rm.T @ (QT @ G_pa @ (Q if Q is not None else np.eye(3)) @ Rm)
+            G = Rm.T @ (QT @ G_pa_all @ Qm @ Rm)
 
         # third bodies and SRP
-        rb_earth = rb_sun = None
         if self.use_earth:
-            rb_earth = np.asarray(self.earth_position(et), dtype=float)
-            if d_earth is not None:
-                rb_earth = rb_earth + d_earth
             if gradient:
                 ae, Ge = third_body(r, rb_earth, self.gm_earth, gradient=True)
                 G += Ge
             else:
                 ae = third_body(r, rb_earth, self.gm_earth)
             a += ae
-        if self.use_sun or self.use_srp:
-            rb_sun = np.asarray(self.sun_position(et), dtype=float)
-            if d_sun is not None:
-                rb_sun = rb_sun + d_sun
         if self.use_sun:
             if gradient:
                 asn, Gs = third_body(r, rb_sun, self.gm_sun, gradient=True)
@@ -446,6 +496,13 @@ class ForceModel:
             part = Rm.T @ (QT @ part)
             for col, (j, _) in enumerate(grav_params):
                 B[:, j] = part[:, col]
+        # d a_pa / d (tidal coefficients) times d coefficients / d body position (PA, per km), 3x3,
+        # for the offset and rotation partials
+        tide_J = {}
+        if tide and any(p.kind in ("earth_offset", "sun_offset", "pa_rotation") for p in which):
+            Cp = _grav.coefficient_partials(r_pa, list(_grav.TIDE_TERMS), self.gm_moon, self.field.r_ref)
+            for kind, rb_pa0, dD in tide:
+                tide_J[kind] = (k2 * (Cp @ dD), rb_pa0)           # (3, 3) in MOON_PA, and r_b(PA, unrotated)
         for j, p in enumerate(which):
             if p.kind == "srp_scale":
                 if not self.use_srp:
@@ -453,23 +510,68 @@ class ForceModel:
                 B[:, j] = a_srp1
             elif p.kind == "pa_rotation":
                 E = _SKEW[p.axis]
-                B[:, j] = Rm.T @ (E @ a_pa - QT @ G_pa @ (E @ r_pa0))
+                col = Rm.T @ (E @ a_pa_all - QT @ G_pa_all @ (E @ r_pa0))
+                for J, rb_pa0 in tide_J.values():
+                    col = col - Rm.T @ (QT @ (J @ (E @ rb_pa0)))
+                B[:, j] = col
             elif p.kind == "earth_offset":
                 if not self.use_earth:
                     raise ValueError("earth_offset requested but use_earth is False")
-                B[:, j] = _third_body_dr_body(r, rb_earth, self.gm_earth)[:, p.axis]
+                col = _third_body_dr_body(r, rb_earth, self.gm_earth)[:, p.axis]
+                if "earth_offset" in tide_J:
+                    col = col + Rm.T @ (QT @ (tide_J["earth_offset"][0] @ (Qm @ Rm)[:, p.axis]))
+                B[:, j] = col
             elif p.kind == "sun_offset":
                 col = np.zeros(3)
                 if self.use_sun:
                     col += _third_body_dr_body(r, rb_sun, self.gm_sun)[:, p.axis]
+                    if "sun_offset" in tide_J:
+                        col += Rm.T @ (QT @ (tide_J["sun_offset"][0] @ (Qm @ Rm)[:, p.axis]))
                 if self.use_srp:
                     col += -eta * G_srp1[:, p.axis]        # d a / d r_sun = - d a / d r
                 B[:, j] = col
             elif p.kind == "gm_moon":
-                B[:, j] = a_grav / gm
+                a_field_pa = a_pa_all - (k2 * a_tide_unit_pa if a_tide_unit_pa is not None else 0.0)
+                B[:, j] = Rm.T @ (QT @ a_field_pa) / gm
+            elif p.kind == "k2":
+                if a_tide_unit_pa is None:
+                    raise ValueError("k2 requested but the tide is off")
+                B[:, j] = Rm.T @ (QT @ a_tide_unit_pa)
             elif p.kind not in ("gravity_C", "gravity_S"):
                 raise ValueError(f"unknown parameter kind {p.kind!r}")
         return a, G, B
+
+    def tide_acceleration(self, et: float, x, params: Mapping[str, float] | None = None) -> np.ndarray:
+        """Solid-tide acceleration [km/s^2] in MCI, shape (3,); zeros if the tide is off.
+
+        Same coefficients, rotation, Q and mean removal as :meth:`evaluate`. Differences of
+        ``evaluate`` with and without the tide would lose digits to the 0.6 m/s^2 central term,
+        so this evaluates the tide alone.
+        """
+        x = np.asarray(x, dtype=float)
+        theta = self._vec(params, "pa_rot")
+        k2 = self.k2 + (params.get("k2", 0.0) if params else 0.0)
+        Rm = np.asarray(self.rotation(et))
+        Q = np.eye(3) if theta is None else np.eye(3) - np.array(
+            [[0.0, -theta[2], theta[1]], [theta[2], 0.0, -theta[0]], [-theta[1], theta[0], 0.0]])
+        cu = np.zeros((3, 3))
+        su = np.zeros((3, 3))
+        d_off = {"earth": self._vec(params, "earth_off"), "sun": self._vec(params, "sun_off")}
+        for name, pos, gmb in (("earth", self.earth_position, self.gm_earth), ("sun", self.sun_position, self.gm_sun)):
+            if not (self.use_tide and getattr(self, "use_" + name)):
+                continue
+            rb = np.asarray(pos(et), dtype=float)
+            if d_off[name] is not None:
+                rb = rb + d_off[name]
+            dc, ds = _grav.tide_unit_coefficients(Q @ Rm @ rb, gmb, self.gm_moon, self.field.r_ref)
+            cu[2] += dc
+            su[2] += ds
+        if not np.any(cu) and not np.any(su):
+            return np.zeros(3)
+        cu[2] -= self._tide_mean_c
+        su[2] -= self._tide_mean_s
+        a_pa = _grav.harmonic_acceleration(Q @ Rm @ x[:3], cu, su, self.gm_moon, self.field.r_ref, 2)
+        return k2 * (Rm.T @ (Q.T @ a_pa))
 
     def _illumination(self, et: float, r, rb_sun, rb_earth) -> float:
         if not self.use_shadow:

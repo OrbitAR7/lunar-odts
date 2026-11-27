@@ -346,3 +346,121 @@
   year      = {2011},
   note      = {unverified: Hermite interpolation error term (h^4/384 bound for the cubic on an interval of length h)}
 }
+
+% --- measurements and tide ---------------------------------------------------------------
+
+@techreport{iers2010conventions,
+  author      = {Petit, G. and Luzum, B.},
+  title       = {{IERS} Conventions (2010)},
+  institution = {Verlag des Bundesamts f{\"u}r Kartographie und Geod{\"a}sie, Frankfurt am Main},
+  number      = {IERS Technical Note 36},
+  year        = {2010},
+  note        = {Section 6.2.1, eq. (6.6) (frequency-independent Love-number correction of the normalised coefficients); the document was not opened here, so the equation number is unverified}
+}
+
+@misc{pds2020grgm1200alabel,
+  author = {{GRAIL Science Team}},
+  title  = {{GRGM1200A} spherical harmonic coefficients, PDS label \texttt{gggrx\_1200a\_sha.lbl}},
+  year   = {2020},
+  url    = {https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/gggrx_1200a_sha.lbl},
+  note   = {Read online. Gives k2 = 0.024133 +/- 0.000010, R = 1738.0 km, GM = 4902.80011526323; does not state the tide system}
+}
+
+@misc{gps2020sps,
+  author = {{U.S. Department of Defense}},
+  title  = {Global Positioning System ({GPS}) Standard Positioning Service ({SPS}) Performance Standard, 5th Edition},
+  year   = {2020},
+  month  = apr,
+  url    = {https://www.gps.gov/sites/default/files/2025-07/2020-SPS-performance-standard.pdf},
+  note   = {Read online: section 3.2, Tables 3.2-1 and 3.2-3, appendix A.2.4 and Tables A.2-3 and A.2-5. Table A.2-4 prints a = 26,599.8 km, Table 3.2-3 prints 26,559.8 km (the former is a typo; 26,559.8 is used)}
+}
+
+@misc{marquis2014panel,
+  author = {Marquis, W.},
+  title  = {The {GPS} Block {IIR/IIR-M} Antenna Panel Pattern},
+  howpublished = {Lockheed Martin Space Systems Company, slides, rev. Aug 2015},
+  year   = {2014},
+  url    = {https://WWW.NAVCEN.USCG.GOV/sites/default/files/pdf/gps/GPS_Block_IIR_IIR_M_Antenna_Panel_Pattern_Marquis_Aug2015_revised.pdf},
+  note   = {Read online: slides 16 (gain correction factors), 20 (signal power requirements, L1 C/A -158.5 dBW at 5 deg elevation), 24 and 25 (improved panel L1 pattern, plotted)}
+}
+
+@article{marquis2015iir,
+  author  = {Marquis, W. A. and Reigh, D. L.},
+  title   = {The {GPS} Block {IIR} and {IIR-M} Broadcast {L-band} Antenna Panel: Its Pattern and Performance},
+  journal = {NAVIGATION},
+  volume  = {62},
+  number  = {4},
+  pages   = {329--347},
+  year    = {2015},
+  doi     = {10.1002/navi.123},
+  note    = {Listed by search results; the article itself was not opened (patterns taken from the companion slides, marquis2014panel); unverified}
+}
+
+@article{donaldson2020gps,
+  author  = {Donaldson, J. E. and Parker, J. J. K. and Moreau, M. C. and Highsmith, D. E. and Martzen, P.},
+  title   = {Characterization of On-Orbit {GPS} Transmit Antenna Patterns for Space Users},
+  journal = {NAVIGATION},
+  volume  = {67},
+  number  = {2},
+  year    = {2020},
+  doi     = {10.1002/navi.361},
+  note    = {Bibliographic data from search results. The text read is the NASA NTRS document 20200000375 (https://ntrs.nasa.gov/citations/20200000375), the same authors' GPS ACE work with Table 2 (transmit power 14.30 dBW for Block IIR-M and IIF, other losses -1.31 dB) and Fig. 15 (azimuth cuts of the reconstructed IIR-M gain); the journal version was not compared}
+}
+
+@misc{dsn810005m301,
+  author = {{Jet Propulsion Laboratory}},
+  title  = {301 Coverage and Geometry, {DSN} No. 810-005, Rev. {P}},
+  year   = {2026},
+  month  = may,
+  url    = {https://deepspace.jpl.nasa.gov/dsndocs/810-005/301/301P.pdf},
+  note   = {Not opened. Table 2 (ITRF93 coordinates, epoch 2003.0) and the plate-motion velocities were read from the comment area of NAIF earthstns_itrf93_260814.bsp (https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/stations/earthstns_itrf93_260814.cmt), which reproduces them}
+}
+
+@book{kaplan2017understanding,
+  author    = {Kaplan, E. D. and Hegarty, C. J.},
+  title     = {Understanding {GPS/GNSS}: Principles and Applications},
+  edition   = {3},
+  publisher = {Artech House},
+  year      = {2017},
+  note      = {Delay-lock-loop thermal noise (code tracking); equation number not verified (book not available here); unverified}
+}
+
+@article{betz2009code,
+  author  = {Betz, J. W. and Kolodziej, K. R.},
+  title   = {Generalized Theory of Code Tracking with an Early-Late Discriminator, Part 1: Lower Bound and Coherent Processing},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {45},
+  number  = {4},
+  pages   = {1538--1556},
+  year    = {2009},
+  note    = {Cited from memory; unverified}
+}
+
+@misc{navipedia2011dll,
+  author = {{ESA Navipedia}},
+  title  = {Delay Lock Loop ({DLL})},
+  url    = {https://gssc.esa.int/navipedia/index.php/Delay_Lock_Loop_(DLL)},
+  note   = {Read online: thermal-noise jitter of the non-coherent early-minus-late power discriminator as spectral integrals; the closed form used here is checked against it numerically in tests/test_gnss.py}
+}
+
+@article{moritz1980grs80,
+  author  = {Moritz, H.},
+  title   = {Geodetic Reference System 1980},
+  journal = {Bulletin G{\'e}od{\'e}sique},
+  volume  = {54},
+  number  = {3},
+  pages   = {395--405},
+  year    = {1980},
+  note    = {a = 6378137 m, 1/f = 298.257222101; cited from memory; unverified}
+}
+
+@article{konopliv2013gl0660b,
+  author  = {Konopliv, A. S. and Park, R. S. and Yuan, D.-N. and others},
+  title   = {The {JPL} lunar gravity field to spherical harmonic degree 660 from the {GRAIL} Primary Mission},
+  journal = {Journal of Geophysical Research: Planets},
+  volume  = {118},
+  pages   = {1415--1434},
+  year    = {2013},
+  doi     = {10.1002/jgre.20097},
+  note    = {unverified: not opened (publisher refusal); the statement on the permanent tide is taken from a search summary; volume and pages typed from memory}
+}

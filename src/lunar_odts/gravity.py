@@ -61,7 +61,7 @@ from . import data
 
 __all__ = [
     "GravityField", "harmonic_acceleration", "coefficient_partials", "degree_spectrum",
-    "normalisation",
+    "normalisation", "tide_unit_coefficients", "TIDE_TERMS",
 ]
 
 _FILE = "grgm1200a_n100.tab"
@@ -352,3 +352,54 @@ def degree_spectrum(field: GravityField, r: float) -> np.ndarray:
     sig2 = np.sum(field.cbar**2 + field.sbar**2, axis=1)
     sig2[0] = 1.0
     return (field.gm / r**2) * (field.r_ref / r) ** n * np.sqrt((n + 1.0) * (2.0 * n + 1.0) * sig2)
+
+
+# Coefficients touched by the degree-2 tide, in the order used by the partials below.
+TIDE_TERMS = (("C", 2, 0), ("C", 2, 1), ("C", 2, 2), ("S", 2, 1), ("S", 2, 2))
+
+
+def tide_unit_coefficients(r_body_bf, gm_body: float, gm_moon: float, r_ref: float, gradient: bool = False):
+    """Degree-2 tidal coefficient changes per unit Love number k2 raised by one body.
+
+    IERS Conventions 2010, section 6.2.1, eq. (6.6) for n = 2, elastic and frequency independent,
+    written for the Moon:
+
+        dCbar_2m - i dSbar_2m = (k2/5) (GM_body/GM_moon) (R/r_b)^3 Pbar_2m(sin phi_b) e^(-i m lambda_b),
+
+    m = 0, 1, 2, with (r_b, phi_b, lambda_b) the body's position in the body-fixed frame. Since
+    Zbar_2m = N_2m Z_2m = (R/r_b)^3 Pbar_2m(sin phi_b) e^(+i m lambda_b) is what the normalised
+    recursion of this module computes, dCbar_2m = (k2/5)(GM_b/GM) Re Zbar_2m and
+    dSbar_2m = (k2/5)(GM_b/GM) Im Zbar_2m (the same recursion and N_nm as the field itself).
+
+    Parameters
+    ----------
+    r_body_bf : array_like (3,)
+        Body position [km] in the body-fixed frame (the frame of the field).
+    gm_body, gm_moon : float
+        GM of the body and of the Moon [km^3/s^2].
+    r_ref : float
+        Reference radius R of the coefficients [km].
+    gradient : bool
+        Also return the derivatives with respect to the body position.
+
+    Returns
+    -------
+    dC, dS : ndarray (3,)
+        Changes of Cbar_2m, Sbar_2m for m = 0, 1, 2 per unit k2 (dS[0] = 0), dimensionless.
+    dD : ndarray (5, 3), only if ``gradient``
+        d(dC20, dC21, dC22, dS21, dS22)/d r_body [1/km] (order of :data:`TIDE_TERMS`). The
+        derivatives of Z_nm come from the operators of the module docstring (M&G 3.31-3.33,
+        function ``_dz``), divided by R.
+    """
+    t = _tables(2)
+    Z = _recursion(np.asarray(r_body_bf, dtype=float), r_ref, t)
+    f = gm_body / (5.0 * gm_moon)
+    dC = np.array([f * t.N[2, m] * Z[2, m].real for m in range(3)])
+    dS = np.array([0.0] + [f * t.N[2, m] * Z[2, m].imag for m in (1, 2)])
+    if not gradient:
+        return dC, dS
+    dD = np.zeros((5, 3))
+    for k, (kind, n, m) in enumerate(TIDE_TERMS):
+        d = _dz(Z, n, m, t)
+        dD[k] = (d.real if kind == "C" else d.imag) * (f * t.N[n, m] / r_ref)
+    return dC, dS, dD

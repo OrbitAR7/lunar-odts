@@ -12,7 +12,7 @@ __all__ = [
     "GRGM1200A_R_REF_KM", "GRGM1200A_GM_KM3_S2", "GRGM1200A_GM_LABEL_KM3_S2",
     "MOON_MEAN_RADIUS_KM", "LTE440", "FB1990_TT_MINUS_TDB",
     "AU_KM", "SRP_PRESSURE_1AU_N_M2", "SRP_CR_DEFAULT", "SRP_AREA_TO_MASS_DEFAULT_M2_KG",
-    "EARTH_EQUATORIAL_RADIUS_KM", "SUN_RADIUS_KM", "K2_MOON",
+    "EARTH_EQUATORIAL_RADIUS_KM", "SUN_RADIUS_KM", "K2_MOON", "K2_MOON_SIGMA",
 ]
 
 SECONDS_PER_DAY = 86400.0
@@ -97,5 +97,8 @@ SRP_AREA_TO_MASS_DEFAULT_M2_KG = 0.02     # [m^2/kg]
 EARTH_EQUATORIAL_RADIUS_KM = 6378.1363
 # Nominal solar photospheric radius [km], IAU 2015 Resolution B3 (695 700 km).
 SUN_RADIUS_KM = 695700.0
-# Lunar potential Love number k2 (value of the GRGM1200A PDS label, not re-read here; used only for the size of the neglected solid tide).
+# Lunar potential Love number k2 = 0.024133 +/- 0.000010: "The nominal tidal Love number is
+# k2 = 0.024133 +/- 0.000010" (GRGM1200A PDS label gggrx_1200a_sha.lbl, read online; Goossens et
+# al. 2020). The label does not state the tide system of the static field.
 K2_MOON = 0.024133
+K2_MOON_SIGMA = 0.000010
