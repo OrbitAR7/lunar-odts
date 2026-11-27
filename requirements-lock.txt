@@ -1,0 +1,10 @@
+# Package versions the test suite was verified with.
+# CI installs this file first, then the package itself with --no-deps
+# (and lunarnav with --no-deps), so the suite runs against exactly these pins.
+numpy==2.3.4
+scipy==1.16.3
+spiceypy==8.3.0
+matplotlib==3.10.6
+pytest==9.1.1
+pytest-cov==6.0.0
+coverage==7.6.10

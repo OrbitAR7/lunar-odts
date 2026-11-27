@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1"
+
+env:
+  LUNARNAV: "lunarnav @ git+https://github.com/OrbitAR7/lunar-gnss-sim@9178022d0fe6d18aea12e5822363d7034395b4fc"
+
+jobs:
+  test:
+    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install pinned dependencies
+        run: |
+          pip install -r requirements-lock.txt
+          pip install -e . --no-deps
+          pip install "$LUNARNAV" --no-deps
+      - name: Restore data cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/kernels
+            data/gravity
+          key: data-${{ hashFiles('data/manifest.json') }}
+      - name: Fetch and verify data
+        run: |
+          python scripts/fetch_data.py
+          python scripts/fetch_data.py --verify --strict
+      - name: Fast test suite with coverage
+        env:
+          LUNAR_ODTS_REQUIRE_DATA: "1"
+        run: pytest --cov=lunar_odts --cov-report=term-missing --cov-fail-under=90 -m "not slow"
+
+  slow:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: |
+          pip install -r requirements-lock.txt
+          pip install -e . --no-deps
+          pip install "$LUNARNAV" --no-deps
+      - name: Restore data cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/kernels
+            data/gravity
+          key: data-${{ hashFiles('data/manifest.json') }}
+      - name: Fetch and verify data
+        run: |
+          python scripts/fetch_data.py
+          python scripts/fetch_data.py --verify --strict
+      - name: Slow tests
+        env:
+          LUNAR_ODTS_REQUIRE_DATA: "1"
+        run: pytest -m slow

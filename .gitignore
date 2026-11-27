@@ -1,0 +1,9 @@
+planning/
+data/kernels/
+data/gravity/
+*.part
+__pycache__/
+.pytest_cache/
+.coverage
+build/
+*.egg-info/

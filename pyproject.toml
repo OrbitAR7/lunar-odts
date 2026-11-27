@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lunar-odts"
+version = "0.1.0"
+description = "Covariance analysis of orbit determination and time synchronisation for a lunar navigation constellation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Hamoud Alshammari" }]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "spiceypy>=6",
+    "lunarnav @ git+https://github.com/OrbitAR7/lunar-gnss-sim@9178022d0fe6d18aea12e5822363d7034395b4fc",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov"]
+scripts = ["matplotlib"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+markers = [
+    "slow: long-running tests, excluded from the fast suite (run with -m slow)",
+]
