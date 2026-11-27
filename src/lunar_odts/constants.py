@@ -11,6 +11,8 @@ __all__ = [
     "GM_DE440", "GM_SUN", "GM_EARTH", "GM_MOON", "GM_EMB", "PLANET_BARYCENTRES",
     "GRGM1200A_R_REF_KM", "GRGM1200A_GM_KM3_S2", "GRGM1200A_GM_LABEL_KM3_S2",
     "MOON_MEAN_RADIUS_KM", "LTE440", "FB1990_TT_MINUS_TDB",
+    "AU_KM", "SRP_PRESSURE_1AU_N_M2", "SRP_CR_DEFAULT", "SRP_AREA_TO_MASS_DEFAULT_M2_KG",
+    "EARTH_EQUATORIAL_RADIUS_KM", "SUN_RADIUS_KM", "K2_MOON",
 ]
 
 SECONDS_PER_DAY = 86400.0
@@ -79,3 +81,21 @@ FB1990_TT_MINUS_TDB = {
     "amplitude_s": 1656.674564e-6,
     "omega_rad_per_millennium": 6283.075849991,
 }
+
+# --- solar radiation pressure and shadow ------------------------------------------------
+# Astronomical unit [km], IAU 2012 Resolution B2 (exact definition, 149 597 870 700 m).
+AU_KM = 149597870.7
+# Solar radiation pressure at 1 AU [N/m^2]: Montenbruck & Gill (2000), "Satellite Orbits",
+# section 3.4, eq. 3.74 (solar flux 1367 W/m^2 divided by c, rounded there to 4.56e-6).
+SRP_PRESSURE_1AU_N_M2 = 4.56e-6
+# Cannonball defaults. ASSUMPTIONS, not mission values: reflectivity coefficient and
+# area-to-mass ratio of a small lunar navigation satellite.
+SRP_CR_DEFAULT = 1.3                      # [-]
+SRP_AREA_TO_MASS_DEFAULT_M2_KG = 0.02     # [m^2/kg]
+# Earth equatorial radius [km]: 6378.1363 km, the value of the JGM-3 / EGM96 gravity field
+# (Montenbruck & Gill 2000, Appendix A.3 lists R_e = 6378.1363 km; not re-verified online).
+EARTH_EQUATORIAL_RADIUS_KM = 6378.1363
+# Nominal solar photospheric radius [km], IAU 2015 Resolution B3 (695 700 km).
+SUN_RADIUS_KM = 695700.0
+# Lunar potential Love number k2 (value of the GRGM1200A PDS label, not re-read here; used only for the size of the neglected solid tide).
+K2_MOON = 0.024133

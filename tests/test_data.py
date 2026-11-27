@@ -16,6 +16,7 @@ LOCAL_KERNELS = [
     "pck00011.tpc",
 ]
 KEYS = {"name", "path", "url", "size", "sha256", "retrieved", "purpose"}
+OPTIONAL_KEYS = {"derived_from"}
 
 
 def _load_fetch_module():
@@ -49,11 +50,11 @@ def temp_manifest(tmp_path, monkeypatch):
 
 def test_manifest_loads_with_required_keys():
     raw = json.loads((REPO / "data" / "manifest.json").read_text())["files"]
-    assert len(raw) == 10
+    assert len(raw) == 11
     names = [e["name"] for e in raw]
     assert len(set(names)) == len(names)
     for e in raw:
-        assert set(e) == KEYS
+        assert KEYS <= set(e) <= KEYS | OPTIONAL_KEYS
         assert e["url"].startswith("https://")
         assert isinstance(e["size"], int) and e["size"] > 0
     reg = data.registry()
@@ -146,3 +147,35 @@ def test_fetch_check_file_and_markdown(tmp_path):
 def test_local_kernels_match_manifest(name, requires_data):
     requires_data(name)
     assert data.verify(name).is_file()
+
+
+def test_derived_entry_points_to_parent():
+    reg = data.registry()
+    d = reg["grgm1200a_n100.tab"]
+    assert d.derived_from == "gggrx_1200a_sha.tab"
+    assert d.url == reg["gggrx_1200a_sha.tab"].url
+    assert reg["de440s.bsp"].derived_from is None
+
+
+def test_fetch_regenerates_derived_file(tmp_path, monkeypatch):
+    fetch = _load_fetch_module()
+    header = "HEADER LINE, 1738.0, 4902.8\n"
+    parent_text = header + " 2, 0, -9.0e-5, 0.0, 1e-9, 0.0\n 150, 7, 9.9e-9, 9.9e-9, 1e-10, 1e-10\n"
+    (tmp_path / "gravity").mkdir()
+    parent = tmp_path / "gravity" / "parent.tab"
+    parent.write_text(parent_text)
+    derived_text = header + " 2, 0, -9.0e-5, 0.0, 1e-9, 0.0\n"
+    entries = [
+        {"name": "parent.tab", "path": "gravity/parent.tab", "url": "https://example.org/p",
+         "size": len(parent_text), "sha256": hashlib.sha256(parent_text.encode()).hexdigest(),
+         "retrieved": "x", "purpose": "t"},
+        {"name": "child.tab", "path": "gravity/child.tab", "url": "https://example.org/p",
+         "size": len(derived_text), "sha256": hashlib.sha256(derived_text.encode()).hexdigest(),
+         "retrieved": "x", "purpose": "t", "derived_from": "parent.tab"},
+    ]
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"files": entries}))
+    monkeypatch.setattr(fetch, "MANIFEST", manifest)
+    monkeypatch.setenv("LUNAR_ODTS_DATA", str(tmp_path))
+    assert fetch.main([]) == 0
+    assert (tmp_path / "gravity" / "child.tab").read_text() == derived_text

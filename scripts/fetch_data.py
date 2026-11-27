@@ -3,7 +3,8 @@
 
 Standard library only. Modes:
 
-  fetch_data.py                     download every missing file
+  fetch_data.py                     download every missing file; regenerate missing derived
+                                    files (entries with "derived_from") from their parent
   fetch_data.py --copy-from DIR     copy matching files from a local directory
   fetch_data.py --verify            check size and SHA-256 of every present file
   fetch_data.py --write-markdown    regenerate data/MANIFEST.md from the manifest
@@ -32,6 +33,8 @@ REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "data" / "manifest.json"
 MARKDOWN = REPO / "data" / "MANIFEST.md"
 CHUNK = 1 << 20
+# Derived GRGM1200A files are truncated to this degree (the only derivation in the manifest).
+DERIVED_GRGM_N_MAX = 100
 
 
 def data_dir() -> Path:
@@ -138,7 +141,9 @@ def markdown_table(manifest: dict) -> str:
         "still pending, `--record` writes the digest, size and date into `data/manifest.json`, and "
         "`--write-markdown` regenerates this table from it. The size of "
         "`earth_000101_270222_261126.bpc` is taken from the NAIF listing of the rolling "
-        "high-precision Earth file and is checked on first download.",
+        "high-precision Earth file and is checked on first download. An entry with a parent "
+        "(`grgm1200a_n100.tab`, from `gggrx_1200a_sha.tab`) is not downloaded: the fetch script "
+        "regenerates it by degree truncation when it is missing, and its URL is the parent's.",
     ]
     return "\n".join(lines) + "\n"
 
@@ -154,7 +159,7 @@ def main(argv=None) -> int:
     ap.add_argument("--n-max", type=int, default=100, help="maximum degree for --truncate-grgm (default 100)")
     args = ap.parse_args(argv)
 
-    manifest = load_manifest()
+    manifest = load_manifest(MANIFEST)
     root = data_dir()
     entries = manifest["files"]
     today = dt.date.today().isoformat()
@@ -194,9 +199,26 @@ def main(argv=None) -> int:
             status = 1
         return status
 
+    by_name = {e["name"]: e for e in entries}
     for e in entries:
         dest = root / e["path"]
         part = dest.with_name(dest.name + ".part")
+        if e.get("derived_from") and not dest.is_file():
+            parent = root / by_name[e["derived_from"]]["path"]
+            if not parent.is_file():
+                print(f"SKIP {e['name']}: parent {e['derived_from']} is missing", file=sys.stderr)
+                status = 1
+                continue
+            truncate_grgm(parent, part, DERIVED_GRGM_N_MAX)
+            msg = check_file(e, part)
+            if msg:
+                part.unlink(missing_ok=True)
+                print(f"FAIL {e['name']}: {msg}; part file deleted", file=sys.stderr)
+                status = 1
+                continue
+            part.rename(dest)
+            print(f"derived {e['name']} from {e['derived_from']}")
+            continue
         if dest.is_file():
             if args.record and e["sha256"] is None and check_file(e, dest) is None:
                 record(e, dest, e["retrieved"] or today)

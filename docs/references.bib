@@ -235,14 +235,14 @@
   author = {{International Astronomical Union}},
   title  = {Resolutions {B1.3}, {B1.5} and {B1.9} of the {XXIV} General Assembly (Manchester)},
   year   = {2000},
-  note   = {unverified: not opened; equations used as I remember them}
+  note   = {unverified: not opened; equations typed from memory}
 }
 
 @misc{iau2006b3,
   author = {{International Astronomical Union}},
   title  = {Resolution {B3} on the re-definition of Barycentric Dynamical Time, {TDB}, {XXVI} General Assembly (Prague)},
   year   = {2006},
-  note   = {unverified: not opened; L_B, TDB_0 and T_0 values as supplied in the task text}
+  note   = {unverified: not opened; L_B, TDB_0 and T_0 values typed from secondary sources}
 }
 
 @misc{naif2022gmde440,
@@ -269,4 +269,80 @@
   pages   = {22},
   year    = {2018},
   note    = {unverified: the 1737.4 km mean radius typed from memory, not checked online}
+}
+
+@book{montenbruck2000satellite,
+  author    = {Montenbruck, O. and Gill, E.},
+  title     = {Satellite Orbits: Models, Methods and Applications},
+  publisher = {Springer},
+  year      = {2000},
+  note      = {unverified: section and equation numbers (3.2.4-3.2.5 harmonic recursion and derivatives, 3.3 third bodies, 3.4 SRP and shadow, 7.2 variational equations) cited from memory of the book, not checked online; P = 4.56e-6 N/m^2 and R_e = 6378.1363 km likewise}
+}
+
+@book{battin1999introduction,
+  author    = {Battin, R. H.},
+  title     = {An Introduction to the Mathematics and Methods of Astrodynamics, Revised Edition},
+  publisher = {American Institute of Aeronautics and Astronautics},
+  year      = {1999},
+  note      = {unverified: the form with f(q) = q(3+3q+q^2)/(1+(1+q)^{3/2}) cited as section 8.4, not checked online; the algebraic identity f = (1+q)^{3/2} - 1 is verified in the tests}
+}
+
+@article{holmes2002forward,
+  author  = {Holmes, S. A. and Featherstone, W. E.},
+  title   = {A unified approach to the {Clenshaw} summation and the recursive computation of very high degree and order normalised associated {Legendre} functions},
+  journal = {Journal of Geodesy},
+  volume  = {76},
+  pages   = {279--299},
+  year    = {2002},
+  doi     = {10.1007/s00190-002-0216-2},
+  note    = {unverified: citation typed from memory; used only for the form of the normalised Legendre recursion in the test implementation}
+}
+
+@techreport{eckman2016normalization,
+  author      = {Eckman, R. A. and Brown, A. J. and Adamo, D. R.},
+  title       = {Normalization and Implementation of Three Gravitational Acceleration Models},
+  institution = {NASA Johnson Space Center},
+  number      = {NASA/TP-2016-218604},
+  year        = {2016},
+  note        = {unverified: citation and report number typed from memory; the normalised recursion in gravity.py was derived independently from Montenbruck and Gill and is checked in the tests}
+}
+
+@book{hairer1993odei,
+  author    = {Hairer, E. and N{\o}rsett, S. P. and Wanner, G.},
+  title     = {Solving Ordinary Differential Equations {I}: Nonstiff Problems},
+  publisher = {Springer},
+  edition   = {2},
+  year      = {1993},
+  note      = {unverified: DOP853 (scipy's implementation, Hairer's coefficients)}
+}
+
+@misc{iau2012b2,
+  author = {{International Astronomical Union}},
+  title  = {Resolution {B2} on the re-definition of the astronomical unit of length, {XXVIII} General Assembly (Beijing)},
+  year   = {2012},
+  note   = {unverified: 149 597 870 700 m typed from memory}
+}
+
+@misc{iau2015b3,
+  author = {{International Astronomical Union}},
+  title  = {Resolution {B3} on recommended nominal conversion constants for selected solar and planetary properties, {XXIX} General Assembly (Honolulu)},
+  year   = {2015},
+  note   = {unverified: nominal solar radius 695 700 km typed from memory}
+}
+
+@book{kaula1966theory,
+  author    = {Kaula, W. M.},
+  title     = {Theory of Satellite Geodesy},
+  publisher = {Blaisdell},
+  year      = {1966},
+  note      = {unverified: not opened; cited for the degree-variance form of the spectrum (sigma_n^2 = sum over m of Cbar^2 + Sbar^2)}
+}
+
+@book{burden2011numerical,
+  author    = {Burden, R. L. and Faires, J. D.},
+  title     = {Numerical Analysis},
+  publisher = {Brooks/Cole},
+  edition   = {9},
+  year      = {2011},
+  note      = {unverified: Hermite interpolation error term (h^4/384 bound for the cubic on an interval of length h)}
 }

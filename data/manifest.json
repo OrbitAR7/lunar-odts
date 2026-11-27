@@ -89,6 +89,16 @@
       "sha256": "fa04c3dce9376948ad243f3df74144e2602f12d183ea4d179604ed0a79da7ded",
       "retrieved": "2026-11-27",
       "purpose": "GRGM1200A spherical-harmonic coefficients with calibrated uncertainties (truncated locally to low degree)"
+    },
+    {
+      "name": "grgm1200a_n100.tab",
+      "path": "gravity/grgm1200a_n100.tab",
+      "url": "https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/gggrx_1200a_sha.tab",
+      "size": 623393,
+      "sha256": "7508acc3cec60d0a42f9f6b7aab34d54baac99f2f71c1e550b0da4d82028cd3c",
+      "retrieved": "2026-11-27 (derived locally from gggrx_1200a_sha.tab)",
+      "purpose": "GRGM1200A coefficients with degree <= 100, rows of the parent file unchanged; used by lunar_odts.gravity",
+      "derived_from": "gggrx_1200a_sha.tab"
     }
   ]
 }

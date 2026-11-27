@@ -46,6 +46,9 @@ class DataFile:
         Date retrieved (ISO date, optionally with a note), or None when not yet fetched.
     purpose : str
         What the file is used for.
+    derived_from : str or None
+        Name of the manifest entry this file is computed from (for example by degree truncation)
+        instead of being downloaded. ``url`` is then the parent's URL. Default None.
     """
 
     name: str
@@ -55,6 +58,7 @@ class DataFile:
     sha256: str | None
     retrieved: str | None
     purpose: str
+    derived_from: str | None = None
 
 
 def _repo_data_dir() -> Path:
