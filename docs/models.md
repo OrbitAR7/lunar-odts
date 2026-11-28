@@ -182,21 +182,28 @@ zero up to the O(theta^2) non-orthogonality of Q; the code computes the two term
 the cancellation is checked to 1e-8 of |a_tide| in the tests). G contains the tide automatically (the
 coefficients do not depend on position).
 
-**Tide system.** Whether the static GRGM1200A C20, C22 contain the permanent (mean) tide is not stated
-in the label, nor in the GRGM900C paper's text that was readable (Lemoine et al. 2014: only "we also
-estimated the degree 2 Love number k2" and k2 = 0.024116 +/- 0.000108); Goossens et al. (2020) full text could not be
-read (server refusal). **This is unresolved.** The model assumes the usual GRAIL practice, that the
-solution applies the full tidal potential with k2, so the static field excludes the tidal deformation and
-the full eq. (6.6) applies. For the JPL fields of the same mission, Konopliv et al. (2013) are reported
-to state that the permanent part of the tide is not included in the published coefficients, which supports
-this choice; the paper itself could not be opened (publisher refusal), so this is a secondary report and it
-concerns the JPL, not the Goddard, solutions. If the field instead contained the mean tide, the constant part would be
-counted twice. `tide_mean_removed=True` (with `tide_mean_window`) subtracts the mean over a window
-(the average of the unit-k2 coefficients, hourly midpoint samples over a 27.3 day window, computed once at
-construction) so that only the time-varying part remains. Sizes at the lowest S-ELFO perilune (satellite 1,
-2848 km, truth arcs): full tide 5.0e-8 m/s^2, of which the part removed by mean subtraction (a vector difference)
-is 5.4e-8 m/s^2 and the remaining time-varying part is 1.9e-8 m/s^2. The mean part is therefore the larger
-and the choice is not negligible; it should be settled against the Goossens et al. text.
+**Tide system.** The static GRGM1200A C20 and C22 are tide-free: they exclude the permanent (mean) tide,
+so the full eq. (6.6) applies and nothing is counted twice. Evidence:
+
+1. Williams et al. (2014, section 3) state that the J2 and C22 of both the JPL and the GSFC spacecraft
+   analysis programs correspond to the tide-removed ("tide free") part of the moment matrix, and that the
+   spacecraft tide expressions [Konopliv et al. 2013; Lemoine et al. 2013] are equivalent to their
+   permanent-plus-variable tide formulation proportional to k2. Their Table 4 gives both versions of the
+   unnormalised coefficients of GL0660B and GRGM660PRIM: J2 tide-removed 203.21572 and 203.22040, permanent
+   203.30517 and 203.31028; C22 tide-removed 22.38184 and 22.38000, permanent 22.42635 and 22.42600 (all 1e-6).
+2. GRGM1200A itself (same GSFC software lineage, more data) has J2 = -sqrt(5) C̄20 = 203.2236e-6 and
+   C22 = sqrt(10/24) C̄22 = 22.3814e-6: within 0.004e-6 of the tide-removed values and 0.08e-6 (J2) and
+   0.045e-6 (C22) from the permanent ones, 10 to 30 times the formal sigmas of Table 4.
+3. The mean of this model's tide over 27.3 days (k2 times the averaged unit coefficients, Earth and Sun) is
+   dJ2 = 0.0899e-6 and dC22 = 0.0450e-6, reproducing Table 4's permanent-minus-tide-removed differences
+   (0.0894 to 0.0899 and 0.0445 to 0.0460), which also checks the sign and size of the tide code.
+
+`tests/test_tide.py` encodes points 2 and 3. The switch `tide_mean_removed=True` (with `tide_mean_window`)
+remains for fields that contain the mean tide: it subtracts the average of the unit-k2 coefficients over the
+window (hourly midpoint samples over 27.3 days, computed once at construction). Sizes at the lowest S-ELFO
+perilune (satellite 1, 2848 km, truth arcs): full tide 5.0e-8 m/s^2, of which the mean part (a vector
+difference) is 5.4e-8 m/s^2 and the time-varying part 1.9e-8 m/s^2, so using the switch with this field
+would be an error of about 5e-8 m/s^2 at perilune.
 
 Sizes along the 14-day truth arcs (60 s samples, degree 50, all six satellites of each design, `|a_tide|`):
 

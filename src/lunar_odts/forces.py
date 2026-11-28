@@ -228,7 +228,7 @@ class ForceModel:
         Lunar potential Love number (``constants.K2_MOON``); the parameter ``k2`` is an offset.
     tide_mean_removed : bool
         Subtract the time-mean tidal coefficients (for a static field that already contains the
-        permanent tide). The mean is the average of the unit-k2 tidal coefficients over
+        permanent tide; GRGM1200A does not, so keep False with it: docs/models.md). The mean is the average of the unit-k2 tidal coefficients over
         ``tide_mean_window`` (27.3 d), sampled every ``tide_mean_step`` seconds from the same
         providers and rotation, computed once at construction with no parameter offsets. Requires
         ``tide_mean_window``; raises otherwise.

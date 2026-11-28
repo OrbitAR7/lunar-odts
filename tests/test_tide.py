@@ -6,6 +6,8 @@
 3. properties: switches, k2 = 0, mean removal.
 """
 
+import math
+
 import numpy as np
 import pytest
 
@@ -283,3 +285,33 @@ def test_tide_with_a_model_below_degree_two(n_max):
     diff = on.param_partials(0.0, x, None, pe) - off.param_partials(0.0, x, None, pe)
     diff_full = full.param_partials(0.0, x, None, pe) - _model(earth, sun, use_tide=False).param_partials(0.0, x, None, pe)
     assert np.allclose(diff, diff_full, rtol=1e-6, atol=1e-20)
+
+
+# ---------------------------------------------------------------------------------------------
+# Tide system of the static field (docs/models.md, "Tide system")
+# ---------------------------------------------------------------------------------------------
+# Unnormalised degree-2 coefficients of the two GRAIL Primary Mission solutions, tide-removed and
+# permanent (Williams et al. 2014, Table 4), [1e-6]: (GL0660B, GRGM660PRIM).
+_J2_TR, _J2_P = (203.21572, 203.22040), (203.30517, 203.31028)
+_C22_TR, _C22_P = (22.38184, 22.38000), (22.42635, 22.42600)
+
+
+def test_static_field_is_tide_free(field100):
+    # J2 = -sqrt(5) Cbar20 and C22 = sqrt(10/24) Cbar22 of GRGM1200A lie with the tide-removed values:
+    # within 0.01e-6 of them, at least 0.07e-6 (J2) and 0.03e-6 (C22) from the permanent ones.
+    j2 = -math.sqrt(5.0) * field100.cbar[2, 0] * 1e6
+    c22 = math.sqrt(10.0 / 24.0) * field100.cbar[2, 2] * 1e6
+    assert max(abs(j2 - v) for v in _J2_TR) < 0.01 and min(abs(j2 - v) for v in _J2_P) > 0.07
+    assert max(abs(c22 - v) for v in _C22_TR) < 0.01 and min(abs(c22 - v) for v in _C22_P) > 0.03
+
+
+def test_mean_tide_reproduces_the_published_permanent_tide(et0, field100):
+    # k2 times the 27.3-day mean of the unit tidal coefficients (Earth and Sun) against Table 4's permanent minus
+    # tide-removed differences: dJ2 0.0894-0.0899e-6, dC22 0.0445-0.0460e-6 (the spread of the two solutions,
+    # which use slightly different k2; allow 2% beyond it).
+    fm = F.ForceModel.from_spice(et0, et0 + 28 * 86400.0, n_max=20, field=field100.truncated(20),
+                                 tide_mean_removed=True, tide_mean_window=(et0, et0 + 27.3 * 86400.0))
+    dj2 = -math.sqrt(5.0) * fm.k2 * fm._tide_mean_c[0] * 1e6
+    dc22 = math.sqrt(10.0 / 24.0) * fm.k2 * fm._tide_mean_c[2] * 1e6
+    assert 0.0894 * 0.98 < dj2 < 0.0899 * 1.02, dj2
+    assert 0.0445 * 0.98 < dc22 < 0.0460 * 1.02, dc22

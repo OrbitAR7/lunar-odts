@@ -99,6 +99,6 @@ EARTH_EQUATORIAL_RADIUS_KM = 6378.1363
 SUN_RADIUS_KM = 695700.0
 # Lunar potential Love number k2 = 0.024133 +/- 0.000010: "The nominal tidal Love number is
 # k2 = 0.024133 +/- 0.000010" (GRGM1200A PDS label gggrx_1200a_sha.lbl, read online; Goossens et
-# al. 2020). The label does not state the tide system of the static field.
+# al. 2020). The label does not state the tide system; the static field is tide-free (Williams et al. 2014, docs/models.md).
 K2_MOON = 0.024133
 K2_MOON_SIGMA = 0.000010
