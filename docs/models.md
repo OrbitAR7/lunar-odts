@@ -784,9 +784,167 @@ outside the set (a GNSS pseudorange or a ground link) or by a prior. For three s
 2 days (scaled) are printed by `tests/test_odts.py`: the two zero values stay, the 18 orbit and 4 remaining clock directions are determined (2 h: smallest non-zero 1.1e-7;
 2 days: 1.1).
 
-## Prediction and SISE
+## Prediction, broadcast message and SISE
 
-To be written.
+### Prediction to age of data (`odts.py`)
+
+`OdProblem.run(..., cutoffs=[k, ...])` keeps a deep copy of the filter after the update at each cutoff epoch k (any epoch of the
+grid); the filter itself is not affected. `OdProblem.predict(estimator, k, ages_s)` time-updates a copy with no measurements,
+using the step quantities of the reference arcs after k (the arcs must reach the last prediction epoch; the call raises
+otherwise). At age a the estimator holds P_x(a) = Phi P_x Phi^T + G G^T, S(a) = Phi S + Psi and
+P_con(a) = P_x(a) + S(a) P_cc S(a)^T (the estimator equations with H = 0); `Prediction.block4(sat, "pos" | "vel")` returns the 4 x 4
+block of (r, c b) or (v, c d) in m^2 or (m/s)^2. `upload_schedule` gives, for every epoch of a window, the cutoff and age of the
+message a user holds when messages are built every U hours from data up to the cutoff and become valid L seconds later (age
+a in [L, L + U)). Checks: the predicted clock bias variance equals sigma_b^2 + 2 a sigma_bd + a^2 sigma_d^2 + q1 a + q2 a^3/3 to 1e-14
+relative; the covariance of a Monte Carlo of the same linear system (K = 20 000) agrees with P_con entry by entry within 4
+standard errors at six ages up to 12 h; P_con at age 0 is bit-identical to the filter's. For a pure-clock prediction the trace of P_x is
+tr P + 2 a sigma_bd + a^2 sigma_d^2 + tr Q(a) for one two-state clock: non-decreasing from a diagonal prior or for sigma_bd >= 0, but it
+falls at first when bias and drift errors are anti-correlated (until a = -sigma_bd/sigma_d^2); the statement that it never decreases
+holds only without that anti-correlation.
+
+### Broadcast message (`message.py`)
+
+The message represents the *predicted* trajectory and clock over a fit interval [t0, t0 + T]; the representation error
+delta_rep = message - predicted is deterministic. It is evaluated on the reference trajectory: the estimated deviation is metres
+and the fit error is a property of the orbit shape. Size of the approximation (measured): displacing the initial state by 10 m
+(6, -6, 8 m) changes the maximum position residual of the S-ELFO 1 Chebyshev fits by 0.1 to 0.2 % for T = 1 h and N = 6 to 12, by 0.7 to 1 % for
+N = 16 and 20 (where the residual is 0.1 mm), by below 0.05 % for T = 2 h, and the Keplerian fit by 3e-6 relative.
+
+**Chebyshev.** Position components are Chebyshev series of degree N in x = 2 (t - t0)/T - 1; velocity is the derivative of the same
+series. Interpolation at the N + 1 first-kind Chebyshev nodes (used for the rate test) or least squares on M >= 3 N samples (used for
+the tables); the clock is a degree-2 polynomial about t0 + T/2. *Convergence rate.* r(t) of a Kepler orbit is singular where
+dt/dE = 0, i.e. 1 - e cos E = 0, E* = i y with cosh y = 1/e; Kepler's equation gives t* - t_p = i (y - e sinh y)/n = i tau (2902.4 s for
+a = 9750.7 km, e = 0.67207). For an interval of half-width h about perilune the singularity is at z = i tau/h and the Bernstein-ellipse
+parameter is rho = |z + sqrt(z^2 - 1)| = tau/h + sqrt((tau/h)^2 + 1): 3.510, 2.091, 1.481, 1.304 for h = 1800, 3600, 7200,
+10 800 s (Trefethen 2013, chapter 8). The singularity is a square-root branch point (dt/dE = 0), and a function with an
+(z - z*)^(1/2) singularity on the ellipse has Chebyshev coefficients of order N^(-3/2) rho^(-N); the maximum error therefore behaves like
+C N^(-3/2) rho^(-N), and the slope of ln(err) + 1.5 ln N against N is -ln rho, whereas the plain log-slope is 11 to 16 % steeper. The
+derivative (velocity) multiplies the tail coefficients by k^2 at the interval ends, so err_v ~ N^(1/2) rho^(-N). Measured, with the N range
+fixed by the rule "error from 100 times the rounding floor up to 1e2 km (1 km/s)": see the test output; the corrected slopes divided by
+-ln rho are 0.98 (position) and 1.00 (velocity) for every h, the plain ones 1.13 and 0.95.
+
+**Keplerian plus corrections.** The inertial analogue of the GPS LNAV ephemeris (IS-GPS-200, Table 20-III parameters and Table 20-IV user
+algorithm with the Earth rotation rate set to zero): sqrt(A), e, i0, Omega0, omega, M0, Delta n, IDOT, OMEGADOT, Cuc, Cus, Crc, Crs, Cic,
+Cis, referenced to t0 + T/2, GM of the Moon from DE440 (4902.80012 km^3/s^2; the force model's GRGM1200A value differs by 2.4e-8
+relative, absorbed by Delta n and sqrt(A)). The ICD text was not read (the document could not be fetched): the algorithm was written from
+memory, and the tests check it only through consistency (the analytic velocity against central differences, exact reproduction of a Kepler
+orbit); the revision is therefore unverified. Fit: nonlinear least squares (`scipy.optimize.least_squares`, `dogbox`, complex-step
+Jacobian) to the positions, in two stages (six elements from the osculating state, then all 15 parameters). The 15 parameters are nearly
+degenerate over an hour of an eccentric orbit (singular values of the scaled Jacobian down to 3e-8); the default solvers (`trf`, `lm`) stall,
+and from the osculating start `dogbox` also stalls on a few S-ELFO windows of one hour. `restarts=k` then retries from `k` randomly
+perturbed (1e-3 relative, fixed seed) element sets and keeps the converged fit of least cost (2 of 192 fits). Velocity is the analytic
+derivative of the user algorithm.
+
+**Clock conventions.** The predicted clock is the estimated clock-model mean (linear) plus tau - TCL along the reference trajectory. *User*
+(GNSS-like): the user adds -2 r.v/c^2 computed from the broadcast ephemeris and the polynomial fits the rest. *Polynomial*: the polynomial
+fits the whole predicted clock. With a good ephemeris the user convention is better by orders of magnitude on long intervals
+(S-ELFO 1, T = 4 h, N = 20: 0.23 ns against 19 ns), because -2 r.v/c^2 carries the periodic term; with a poor ephemeris the error of r.v
+dominates (S-ELFO 1, T = 6 h, N = 6: 144 ns against 34 ns) and the polynomial convention is better. The 0.7 to 1.7 ns residual between the full-model
+periodic term and -2 r.v/c^2 is a slowly varying function over one hour and is absorbed by the quadratic in the short windows.
+
+**Residual tables.** Fit windows start every hour for 24 h (all orbit phases); the residual is evaluated every 10 s inside each window; the
+fit uses every third point. Position and velocity residuals are 3-D norms. Generated by `scripts/message_tradeoff.py`.
+
+**S-ELFO satellite 1**
+
+| T [h] | message | N | pos max [m] | pos rms [m] | vel max [mm/s] | vel rms [mm/s] | clock max, user relativity [ns] | clock rms, user [ns] | clock max, in polynomial [ns] | clock rms, in polynomial [ns] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Chebyshev | 6 | 104 | 8.4 | 1.84e+03 | 89.2 | 0.114 | 0.00539 | 0.658 | 0.0524 |
+| 1 | Chebyshev | 8 | 4.7 | 0.385 | 145 | 5.62 | 0.00981 | 0.000302 | 0.658 | 0.0524 |
+| 1 | Chebyshev | 10 | 0.22 | 0.0192 | 11 | 0.359 | 0.000786 | 9.67e-05 | 0.658 | 0.0524 |
+| 1 | Chebyshev | 12 | 0.0104 | 0.00101 | 0.818 | 0.0232 | 0.000957 | 9.7e-05 | 0.658 | 0.0524 |
+| 1 | Chebyshev | 16 | 0.000138 | 1.07e-05 | 0.0105 | 0.000245 | 0.000981 | 9.69e-05 | 0.658 | 0.0524 |
+| 1 | Chebyshev | 20 | 8.16e-05 | 5.87e-06 | 0.00469 | 0.000147 | 0.000982 | 9.69e-05 | 0.658 | 0.0524 |
+| 1 | Keplerian | - | 2 | 0.198 | 12.6 | 1.17 | 0.00124 | 0.000105 | 0.658 | 0.0524 |
+| 2 | Chebyshev | 6 | 6.98e+03 | 503 | 5.55e+04 | 2.51e+03 | 4.67 | 0.159 | 5.52 | 0.467 |
+| 2 | Chebyshev | 8 | 1.1e+03 | 72.9 | 1.46e+04 | 499 | 1.29 | 0.0331 | 5.52 | 0.467 |
+| 2 | Chebyshev | 10 | 179 | 11.6 | 3.69e+03 | 102 | 0.322 | 0.00667 | 5.52 | 0.467 |
+| 2 | Chebyshev | 12 | 29.7 | 1.95 | 897 | 21 | 0.0674 | 0.0014 | 5.52 | 0.467 |
+| 2 | Chebyshev | 16 | 0.826 | 0.061 | 49.2 | 0.913 | 0.00598 | 0.000519 | 5.52 | 0.467 |
+| 2 | Chebyshev | 20 | 0.0242 | 0.00205 | 2.5 | 0.0399 | 0.00422 | 0.000515 | 5.52 | 0.467 |
+| 2 | Keplerian | - | 31.7 | 3.49 | 139 | 10.3 | 0.00975 | 0.000757 | 5.52 | 0.467 |
+| 4 | Chebyshev | 6 | 1.1e+05 | 1.16e+04 | 4.11e+05 | 2.67e+04 | 55.4 | 2.78 | 18.9 | 2.2 |
+| 4 | Chebyshev | 8 | 3.66e+04 | 3.45e+03 | 2.26e+05 | 1.08e+04 | 30.4 | 1.16 | 18.9 | 2.2 |
+| 4 | Chebyshev | 10 | 1.27e+04 | 1.11e+03 | 1.19e+05 | 4.44e+03 | 15.8 | 0.436 | 18.9 | 2.2 |
+| 4 | Chebyshev | 12 | 4.53e+03 | 377 | 6.04e+04 | 1.85e+03 | 7.61 | 0.17 | 18.9 | 2.2 |
+| 4 | Chebyshev | 16 | 601 | 47.9 | 1.46e+04 | 324 | 1.52 | 0.0299 | 18.9 | 2.2 |
+| 4 | Chebyshev | 20 | 81.5 | 6.68 | 3.29e+03 | 58.1 | 0.234 | 0.00464 | 18.9 | 2.2 |
+| 4 | Keplerian | - | 395 | 50.8 | 924 | 72 | 0.0552 | 0.00533 | 18.9 | 2.2 |
+| 6 | Chebyshev | 6 | 3.53e+05 | 4.8e+04 | 8.67e+05 | 7.03e+04 | 144 | 7.29 | 34.3 | 4.91 |
+| 6 | Chebyshev | 8 | 1.5e+05 | 1.89e+04 | 6.11e+05 | 3.7e+04 | 99.8 | 4.79 | 34.3 | 4.91 |
+| 6 | Chebyshev | 10 | 6.65e+04 | 8.01e+03 | 4.04e+05 | 1.98e+04 | 69.6 | 2.89 | 34.3 | 4.91 |
+| 6 | Chebyshev | 12 | 3.14e+04 | 3.57e+03 | 2.67e+05 | 1.08e+04 | 44.3 | 1.42 | 34.3 | 4.91 |
+| 6 | Chebyshev | 16 | 7.35e+03 | 781 | 1.11e+05 | 3.25e+03 | 16.5 | 0.394 | 34.3 | 4.91 |
+| 6 | Chebyshev | 20 | 1.78e+03 | 186 | 4.36e+04 | 993 | 5.47 | 0.115 | 34.3 | 4.91 |
+| 6 | Keplerian | - | 1.68e+03 | 210 | 3.12e+03 | 193 | 0.189 | 0.0144 | 34.3 | 4.91 |
+
+**CLFO satellite 1**
+
+| T [h] | message | N | pos max [m] | pos rms [m] | vel max [mm/s] | vel rms [mm/s] | clock max, user relativity [ns] | clock rms, user [ns] | clock max, in polynomial [ns] | clock rms, in polynomial [ns] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Chebyshev | 6 | 0.00435 | 0.00107 | 0.0742 | 0.0115 | 0.000426 | 0.000111 | 0.000411 | 9.61e-05 |
+| 1 | Chebyshev | 8 | 0.000716 | 0.000121 | 0.0171 | 0.00118 | 0.000428 | 0.000111 | 0.000411 | 9.61e-05 |
+| 1 | Chebyshev | 10 | 0.000461 | 7.21e-05 | 0.0143 | 0.000827 | 0.000428 | 0.000111 | 0.000411 | 9.61e-05 |
+| 1 | Chebyshev | 12 | 0.00032 | 4.77e-05 | 0.0124 | 0.000625 | 0.000428 | 0.000111 | 0.000411 | 9.61e-05 |
+| 1 | Chebyshev | 16 | 0.000178 | 2.47e-05 | 0.00952 | 0.00041 | 0.000428 | 0.000111 | 0.000411 | 9.61e-05 |
+| 1 | Chebyshev | 20 | 0.000113 | 1.43e-05 | 0.00821 | 0.000305 | 0.000428 | 0.000111 | 0.000411 | 9.61e-05 |
+| 1 | Keplerian | - | 0.0261 | 0.00542 | 0.151 | 0.0281 | 0.000428 | 0.000111 | 0.000411 | 9.61e-05 |
+| 2 | Chebyshev | 6 | 0.517 | 0.128 | 4.26 | 0.714 | 0.00323 | 0.000861 | 0.00316 | 0.000743 |
+| 2 | Chebyshev | 8 | 0.00406 | 0.000459 | 0.0574 | 0.00305 | 0.00314 | 0.000862 | 0.00316 | 0.000743 |
+| 2 | Chebyshev | 10 | 0.00134 | 0.000263 | 0.0292 | 0.00158 | 0.00314 | 0.000862 | 0.00316 | 0.000743 |
+| 2 | Chebyshev | 12 | 0.00133 | 0.000201 | 0.0379 | 0.0016 | 0.00314 | 0.000862 | 0.00316 | 0.000743 |
+| 2 | Chebyshev | 16 | 0.000602 | 9.56e-05 | 0.0242 | 0.000872 | 0.00314 | 0.000862 | 0.00316 | 0.000743 |
+| 2 | Chebyshev | 20 | 0.000372 | 5.34e-05 | 0.018 | 0.000648 | 0.00314 | 0.000862 | 0.00316 | 0.000743 |
+| 2 | Keplerian | - | 0.441 | 0.0839 | 1.22 | 0.218 | 0.00313 | 0.000862 | 0.00316 | 0.000743 |
+| 4 | Chebyshev | 6 | 66.3 | 16 | 265 | 44.8 | 0.0422 | 0.00722 | 0.0217 | 0.00512 |
+| 4 | Chebyshev | 8 | 0.523 | 0.0886 | 3.43 | 0.349 | 0.0216 | 0.00589 | 0.0217 | 0.00512 |
+| 4 | Chebyshev | 10 | 0.00983 | 0.00189 | 0.094 | 0.00821 | 0.0213 | 0.00588 | 0.0217 | 0.00512 |
+| 4 | Chebyshev | 12 | 0.00535 | 0.00116 | 0.0601 | 0.00409 | 0.0213 | 0.00588 | 0.0217 | 0.00512 |
+| 4 | Chebyshev | 16 | 0.00355 | 0.000506 | 0.0873 | 0.00295 | 0.0213 | 0.00588 | 0.0217 | 0.00512 |
+| 4 | Chebyshev | 20 | 0.00183 | 0.000291 | 0.0382 | 0.00171 | 0.0213 | 0.00588 | 0.0217 | 0.00512 |
+| 4 | Keplerian | - | 7.19 | 1.35 | 8.78 | 1.71 | 0.0213 | 0.00588 | 0.0217 | 0.00512 |
+| 6 | Chebyshev | 6 | 1.07e+03 | 261 | 2.81e+03 | 488 | 0.341 | 0.0614 | 0.0554 | 0.0136 |
+| 6 | Chebyshev | 8 | 17.5 | 2.95 | 74.8 | 7.72 | 0.0588 | 0.0154 | 0.0554 | 0.0136 |
+| 6 | Chebyshev | 10 | 0.541 | 0.0994 | 3.44 | 0.34 | 0.05 | 0.0152 | 0.0554 | 0.0136 |
+| 6 | Chebyshev | 12 | 0.0281 | 0.00396 | 0.257 | 0.0161 | 0.0504 | 0.0152 | 0.0554 | 0.0136 |
+| 6 | Chebyshev | 16 | 0.00664 | 0.00131 | 0.0803 | 0.00389 | 0.0503 | 0.0152 | 0.0554 | 0.0136 |
+| 6 | Chebyshev | 20 | 0.00485 | 0.000982 | 0.0976 | 0.00377 | 0.0503 | 0.0152 | 0.0554 | 0.0136 |
+| 6 | Keplerian | - | 35.4 | 7.08 | 25.5 | 5.5 | 0.0503 | 0.0152 | 0.0554 | 0.0136 |
+
+Smallest N with a maximum position residual below 1 cm, 10 cm and 1 m (Chebyshev; "K" where the Keplerian message also meets it):
+S-ELFO 1: 1 cm: T = 1 h N = 16, none for T >= 2 h up to N = 20; 10 cm: 1 h N = 12, 2 h N = 20; 1 m: 1 h N = 10, 2 h N = 16, none for T >= 4 h.
+CLFO 1: 1 cm: 1 h N = 6, 2 h N = 8, 4 h N = 10, 6 h N = 16; 10 cm: 1 h N = 6 (K), 2 h N = 8, 4 h N = 10, 6 h N = 12; 1 m: 1 h N = 6 (K),
+2 h N = 6 (K), 4 h N = 8, 6 h N = 10. The Keplerian message misses 1 m on S-ELFO for T >= 2 h (31.7 m at 2 h, 395 m at 4 h) and on CLFO for T >= 4 h.
+The Chebyshev and Keplerian S-ELFO residuals are dominated by perilune, where the position moves by thousands of km in an hour.
+
+### SISE (`sise.py`)
+
+**Definition** (LSIS-AFS v1.0, 29 January 2025, sections 2.2.1 to 2.2.3, read online): SISE_pos = sqrt((x - x~)^2 + (y - y~)^2 + (z - z~)^2 + (c t - c t~)^2)
+(tilde: broadcast), SISE_vel the same with the derivatives, and the requirement: "the 95th percentile of the time series of instantaneous SISE values
+over a 24 hours period", SISE pos <= 40 m (95%) (LSIS-TBC-2001) over 24 h (LSIS-TBC-2002); SISE vel <= 1 cm/s (95%) (LSIS-TBC-2003) over 24 h
+(LSIS-TBC-2004). Both numbers and both durations are marked TBC. The document describes the definition as one that "establishes an upper bound on
+the error experienced at user level that is the result of the projection of the SISE onto the user-to-LNSP node direction" (see the bound below).
+
+**Covariance analysis.** delta(t) = eps(t) + delta_rep(t), eps ~ N(0, P4(t)), P4 the 4 x 4 block of P_con for (r, c b) or (v, c d) and delta_rep the
+deterministic representation error. SISE(t)^2 is a quadratic form in Gaussians (generalised non-central chi-square). In a covariance analysis the time
+series is random, so the reported statistic is the 95th percentile of the **time mixture** F(s) = (1/W) sum_t P(SISE(t) <= s): the 95th
+percentile of the time series pooled over realisations. It is not the time average of per-epoch percentiles and not the percentile of a single realisation.
+
+**Imhof.** With the eigen-decomposition P4 = V diag(lambda) V^T and m = V^T mean, Imhof (1961, Eq. 3.2, written from memory and verified against closed forms and
+sampling) gives P(Q > x) = 1/2 + (1/pi) int_0^inf sin theta(u)/(u rho(u)) du with theta = (1/2) sum [arctan(lambda_j u) + m_j^2 u/(1 + lambda_j^2 u^2)] - x u/2 and
+rho = prod (1 + lambda_j^2 u^2)^(1/4) exp((1/2) sum m_j^2 lambda_j u^2/(1 + lambda_j^2 u^2)). It is evaluated on [0, U] (quad on panels, or Gauss-Legendre panels) plus two terms of the
+asymptotic tail; eigenvalues below 1e-12 of the largest are exact zeros (a deterministic shift). Accuracy: 1e-13 against the central and non-central chi-square CDF, 4e-12 in the worst
+two-dimensional small-x case; quad and Gauss-Legendre agree to 1e-10. The mixture quantile is found with Brent's method on the averaged CDF.
+
+**Line of sight.** User at u on the lunar surface (spherical Moon of 1737.4 km), a_hat the unit vector from the user to the satellite, the user range error is
+e = a_hat . delta r - c delta t (a broadcast transmit time too late by delta t shortens the apparent travel time by delta t). Under the Gaussian model e ~ N(a . mean, a^T P4 a),
+a = (a_hat, -1). The satellite is visible at 5 degrees elevation (local vertical along the user position vector), which also clears the Moon for a sphere. The reported
+statistic is the 95th percentile of |e| pooled over all visible (epoch, user) pairs with equal weight, and per epoch the largest over users of the per-user 95th percentile.
+
+**The bound.** By Cauchy-Schwarz, |a . delta| <= |a| |delta| = sqrt(2) SISE_pos (|a|^2 = 2), with equality iff delta is parallel to a: delta r along a_hat and c delta t = -|delta r|. So the 4-D norm
+is not an upper bound of the user range error in general. With p = a_hat . delta r and q = c delta t, |p - q| <= SISE_pos holds iff 2 p q >= -|delta r_perp|^2 (delta r_perp
+perpendicular to a_hat); it is true whenever the clock error is zero or p and q have the same sign. The LSIS-AFS statement therefore holds under that condition only. Tested: a hand case
+attains sqrt(2) to 1e-14, 20 000 random cases never exceed it, and the exact condition is reproduced on the random cases.
 
 ## Constants
 

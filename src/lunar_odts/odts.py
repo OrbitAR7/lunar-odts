@@ -77,10 +77,30 @@ of one epoch only; the stacked matrix is sparse.
 
 Outputs: :class:`Snapshot` objects (P_x, S, P_con, group contributions, estimate, cond R) at the
 requested epochs, and helpers for position, velocity and clock RSS per satellite.
+
+Prediction to age of data
+-------------------------
+``run(..., cutoffs=[k, ...])`` keeps a deep copy of the estimator after the update at each cutoff epoch
+(``RunResult.cutoff_estimators``); the filter itself continues unaffected, so predictions from several
+cutoffs come from one run. :meth:`OdProblem.predict` time-updates such a copy with no measurements, using the
+step quantities of the reference arcs after the cutoff, to the ages ``a`` = 0, dt, 2 dt, ... (or a given list of
+multiples of dt): at age a the estimator holds
+
+    P_x(a)   = Phi P_x Phi^T + G G^T            (recursion of the c-ignoring filter, no data),
+    S(a)     = Phi S + Psi                      (Eq. 2 of the estimator module with H = 0),
+    P_con(a) = P_x(a) + S(a) P_cc S(a)^T,
+
+the error covariance of a message built from data up to the cutoff and used a seconds later. The reference
+arcs (the epoch grid of the problem) must extend to the last prediction epoch; the problem raises otherwise.
+No measurement exists after the cutoff in the prediction, whatever the blocks of the problem hold there.
+Consider parameters stay one constant draw; the prediction does not change which parameters are considered.
+:meth:`Prediction.block4` gives the 4 x 4 blocks of P_con for (r, c b) and (v, c d) of one satellite in SI units
+(m, m/s), the input of :mod:`lunar_odts.sise`.
 """
 
 from __future__ import annotations
 
+import copy
 import re
 from dataclasses import dataclass
 from typing import Mapping, Sequence
@@ -88,6 +108,7 @@ from typing import Mapping, Sequence
 import numpy as np
 import scipy.sparse as sp
 
+from . import constants as _K
 from . import measurements as _m
 from . import parameters as _par
 from . import propagate as _prop
@@ -99,7 +120,7 @@ from .forces import ForceModel, Parameter
 __all__ = [
     "ReferenceArc", "reference_arc", "step_errors", "Satellite", "EstimatedParameter", "OdProblem",
     "Snapshot", "RunResult", "dynamics_parameter", "params_from_deviation", "evaluate_blocks",
-    "build_blocks", "orbit_names",
+    "build_blocks", "orbit_names", "Prediction", "UploadSchedule", "upload_schedule",
 ]
 
 _ORBIT_SUFFIX = ("x", "y", "z", "vx", "vy", "vz")
@@ -334,11 +355,99 @@ class Snapshot:
 @dataclass
 class RunResult:
     """Outputs of :meth:`OdProblem.run`: snapshots at the requested epochs, residual sums of squares
-    per measurement epoch (n_epochs, n_rhs; zero where there are no rows) and the final estimator."""
+    per measurement epoch (n_epochs, n_rhs; zero where there are no rows), the final estimator and
+    ``cutoff_estimators``: {epoch index: deep copy of the estimator after the update at that epoch}
+    for the requested ``cutoffs`` (input of :meth:`OdProblem.predict`)."""
 
     snapshots: list
     rss: np.ndarray
     estimator: object
+    cutoff_estimators: dict | None = None
+
+
+@dataclass
+class Prediction:
+    """Covariance prediction from one cutoff to ages ``ages`` (see the module docstring).
+
+    Attributes
+    ----------
+    cutoff : int, et_cutoff : float
+        Epoch index and epoch [s] of the data cutoff.
+    ages : (na,) [s]; et : (na,) [s]; index : (na,) epoch indices of the problem grid.
+    P_x : (na, n, n), S : (na, n, n_c), P_con : (na, n, n); contributions {group: (na, n, n)};
+    estimate : (na, n, n_rhs); all in the physical units of the states.
+    names_x : tuple of str
+    sat_index : {satellite: dict of index arrays} used by :meth:`block4`.
+    """
+
+    cutoff: int
+    et_cutoff: float
+    ages: np.ndarray
+    et: np.ndarray
+    index: np.ndarray
+    P_x: np.ndarray
+    S: np.ndarray
+    P_con: np.ndarray
+    contributions: dict
+    estimate: np.ndarray
+    names_x: tuple
+    sat_index: dict
+
+    def block4(self, sat: str, kind: str = "pos", which: str = "con") -> np.ndarray:
+        """4 x 4 blocks (na, 4, 4) of the covariance of (r, c b) (``kind="pos"``, units m^2) or (v, c d)
+        (``kind="vel"``, (m/s)^2) of satellite ``sat``; b is the clock bias [s], d its drift [s/s], c the speed of light.
+
+        ``which`` is ``"con"`` (P_con, the true error covariance) or ``"x"`` (the filter's own P_x). The
+        error is that of the estimate (truth minus estimate); the broadcast error has the same covariance
+        because the sign does not matter for a zero-mean Gaussian. Raises if the satellite has no orbit, no
+        clock (position) or no two-state-or-larger clock (velocity)."""
+        info = self.sat_index[sat]
+        if kind == "pos":
+            i = info["orbit"][:3]
+            j = info["clock"][0:1]
+        elif kind == "vel":
+            i = info["orbit"][3:]
+            j = info["clock"][1:2]
+        else:
+            raise ValueError("kind must be 'pos' or 'vel'")
+        if len(i) == 0 or len(j) == 0:
+            raise ValueError(f"satellite {sat} lacks the orbit or clock states needed for kind {kind!r}")
+        P = {"con": self.P_con, "x": self.P_x}[which]
+        idx = np.concatenate([i, j])
+        scale = np.array([1.0e3, 1.0e3, 1.0e3, _K.C_KM_S * 1.0e3])
+        return P[:, idx][:, :, idx] * np.outer(scale, scale)[None]
+
+
+@dataclass(frozen=True)
+class UploadSchedule:
+    """Message held by a user at each epoch of a window (see :func:`upload_schedule`).
+
+    ``et`` (m,) epochs [s]; ``cutoff`` (m,) data cutoff time [s] of the message in use; ``age`` (m,) = et - cutoff [s]
+    (includes the latency); ``cutoffs`` the distinct cutoff times (may start before the window)."""
+
+    et: np.ndarray
+    cutoff: np.ndarray
+    age: np.ndarray
+    cutoffs: np.ndarray
+
+
+def upload_schedule(window_start: float, cadence_s: float, latency_s: float = 0.0, window_s: float = 86400.0,
+                    step_s: float = 60.0, origin: float | None = None) -> UploadSchedule:
+    """Cutoffs every ``cadence_s`` [s] and the age of the message a user holds at each epoch of a window.
+
+    A message built from data up to the cutoff t_c = origin + j U (U the cadence, j an integer; ``origin``
+    defaults to ``window_start``) is valid from t_c + L (L the latency). At epoch t the user holds the message of the
+    latest cutoff with t_c + L <= t, so its age is a(t) = t - t_c in [L, L + U). Epochs of the window with
+    t - L < origin hold the message of the previous cutoff origin - U (steady-state schedule). The window epochs are
+    ``window_start + step_s * (0, 1, ...)`` strictly before ``window_start + window_s``.
+    """
+    if cadence_s <= 0.0 or latency_s < 0.0 or window_s <= 0.0 or step_s <= 0.0:
+        raise ValueError("cadence, window and step must be positive and the latency non-negative")
+    o = window_start if origin is None else origin
+    et = window_start + step_s * np.arange(int(np.ceil(window_s / step_s - 1e-9)))
+    j = np.floor((et - latency_s - o) / cadence_s + 1e-12)
+    cutoff = o + cadence_s * j
+    return UploadSchedule(et, cutoff, et - cutoff, np.unique(cutoff))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -718,7 +827,7 @@ class OdProblem:
         return cls(self.names_x, self.groups, self.sigma_prior, n_rhs=n_rhs)
 
     def run(self, y=None, backend: str = "srif", output: Sequence[int] | None = None, n_rhs: int | None = None,
-            prior: bool = True) -> RunResult:
+            prior: bool = True, cutoffs: Sequence[int] = ()) -> RunResult:
         """Run the filter over the arc.
 
         Parameters
@@ -730,6 +839,8 @@ class OdProblem:
         prior : bool
             False for a run without prior information (:meth:`make_estimator`); the consider and
             covariance outputs of such a run are not defined while R is singular.
+        cutoffs : epoch indices (negative count from the end) after whose update a deep copy of the estimator is
+            kept in ``RunResult.cutoff_estimators``, for :meth:`predict`.
         output : epoch indices at which to record a :class:`Snapshot` (after the update at that
             epoch); default the last epoch. Negative indices count from the end.
         """
@@ -746,6 +857,8 @@ class OdProblem:
         est = self.make_estimator(K, backend, prior)
         rss = np.zeros((self.n_epochs, K))
         snaps = []
+        cut = {int(k) % self.n_epochs for k in cutoffs}
+        kept = {}
         for k in range(self.n_epochs):
             if k > 0:
                 Phi, Psi, G = self.step_matrices(k - 1)
@@ -754,6 +867,8 @@ class OdProblem:
             if b > a:
                 Hx, Hc, sg = self.rows(k)
                 rss[k] = est.measurement_update(y[a:b], Hx, Hc, sg)
+            if k in cut:
+                kept[k] = copy.deepcopy(est)
             if k in out:
                 if not prior:
                     snaps.append(Snapshot(k, float(self.et[k]), None, None, None, None, None, est.condition_number()))
@@ -761,4 +876,72 @@ class OdProblem:
                     snaps.append(Snapshot(k, float(self.et[k]), est.estimate(), est.covariance(), est.sensitivity(),
                                           est.consider_covariance(), est.group_contributions(),
                                           est.condition_number() if backend == "srif" else None))
-        return RunResult(snaps, rss, est)
+        return RunResult(snaps, rss, est, kept)
+
+    # -- prediction ---------------------------------------------------------------------------
+    def predict(self, estimator, cutoff: int, ages_s: Sequence[float] | None = None, a_max_s: float = 86400.0) -> Prediction:
+        """Covariance prediction from the estimator state at epoch ``cutoff`` to the given ages (module docstring).
+
+        Parameters
+        ----------
+        estimator : :class:`SRIF` or :class:`ConsiderKF`
+            The estimator after the update at epoch ``cutoff`` (for example from ``run(cutoffs=...)``). It is
+            copied; the argument is not modified.
+        cutoff : int
+            Epoch index of the data cutoff, 0 <= cutoff < n_epochs.
+        ages_s : sequence of float, optional
+            Ages [s], strictly increasing multiples of the grid step ``dt`` (tolerance 1e-6 s). Default
+            0, dt, 2 dt, ... up to ``a_max_s`` (a 60 s grid when dt = 60 s).
+        a_max_s : float
+            Largest default age [s] (24 h).
+
+        Raises ValueError if the largest age passes the last epoch of the reference arcs, or ages are not on the grid.
+        """
+        k0 = int(cutoff)
+        if not 0 <= k0 < self.n_epochs:
+            raise ValueError("cutoff outside the epoch grid")
+        if ages_s is None:
+            ages = self.dt * np.arange(int(np.floor(a_max_s / self.dt + 1e-9)) + 1)
+        else:
+            ages = np.asarray(ages_s, dtype=float)
+        if ages.ndim != 1 or len(ages) == 0 or ages[0] < 0.0 or np.any(np.diff(ages) <= 0.0):
+            raise ValueError("ages must be a non-empty, strictly increasing one-dimensional list of non-negative values")
+        steps = np.rint(ages / self.dt).astype(int)
+        if not np.allclose(steps * self.dt, ages, rtol=0.0, atol=1e-6):
+            raise ValueError(f"ages must be multiples of the grid step {self.dt} s")
+        k_last = k0 + int(steps[-1])
+        if k_last > self.n_epochs - 1:
+            raise ValueError(f"the reference arcs end at epoch {self.n_epochs - 1} ({self.et[-1] - self.et[k0]:.0f} s after the cutoff); "
+                             f"the last prediction epoch is {k_last} ({ages[-1]:.0f} s after it)")
+        est = copy.deepcopy(estimator)
+        out = {k: [] for k in ("P_x", "S", "P_con", "estimate")}
+        contrib = {g.name: [] for g in self.groups}
+        want = iter(steps)
+        nxt = next(want)
+        done = False
+        for j in range(int(steps[-1]) + 1):
+            if j > 0:
+                Phi, Psi, G = self.step_matrices(k0 + j - 1)
+                est.time_update(Phi, Psi, G)
+            if j == nxt:
+                out["P_x"].append(est.covariance())
+                out["S"].append(est.sensitivity())
+                out["P_con"].append(est.consider_covariance())
+                out["estimate"].append(est.estimate())
+                for nm, M in est.group_contributions().items():
+                    contrib[nm].append(M)
+                nxt = next(want, None)
+                if nxt is None:
+                    done = True
+                    break
+        assert done
+        sat_index = {}
+        for s in self.satellites:
+            sat_index[s.name] = {
+                "orbit": self.orbit_indices(s.name) if s.name in self._orbit_slice else np.zeros(0, dtype=int),
+                "clock": self.clock_indices(s.name) if s.name in self._clock_slice else np.zeros(0, dtype=int),
+            }
+        idx = k0 + steps
+        return Prediction(k0, float(self.et[k0]), ages, self.et[idx], idx, np.array(out["P_x"]), np.array(out["S"]),
+                          np.array(out["P_con"]), {k: np.array(v) for k, v in contrib.items()}, np.array(out["estimate"]),
+                          self.names_x, sat_index)
