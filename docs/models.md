@@ -614,7 +614,175 @@ Run time: 11 to 16 s per 14-day satellite (one propagation with 2688 nodes, rtol
 
 ## Estimator
 
-To be written.
+Code: `estimator.py` (square-root information filter, covariance form, consider groups), `odts.py` (problem
+assembly), `consider.py` (group factories). Units: those of the states (km, km/s, s) and of each parameter.
+
+### What is estimated and what is considered
+
+Linear covariance analysis about a reference trajectory. Everything is a deviation from the reference (the
+filter force model with nominal parameters and zero clock states): an estimated vector x (orbit states, clock states,
+estimated parameters, n elements) and a consider vector c (parameters held at nominal, never updated, n_c elements),
+
+    x_{k+1} = Phi_k x_k + Psi_k c + G_k w_k,   w_k ~ N(0, I),
+    y_k = H_k x_k + Hc_k c + v_k,              v_k ~ N(0, W_k),
+    x_0 ~ N(xhat_0, P_0),                      c ~ N(0, P_cc),   P_cc block diagonal over consider groups.
+
+A consider parameter is one constant draw over the whole arc: `gnss_orbit` and `gnss_clock` are constant offsets of a GNSS satellite
+for days, not errors that vary in time. Psi_k is the effect of c on the dynamics over one step, Hc_k its direct effect on the measurements; x_k is the total
+deviation, so the effect of c on the orbit is carried by the recursion and Hc_k holds only direct measurement
+partials. Any parameter can be in x or in c by configuration (`odts.OdProblem`).
+
+The estimator is the one that **ignores c**: the Kalman filter for the model without c. Its own covariance P_x (what the
+filter reports) is the covariance of the error caused by the measurement noise, the process noise and the prior. The error
+covariance of this estimator is the **consider covariance**
+
+    P_con = P_x + S P_cc S^T,   S = d (x - xhat) / d c.
+
+Proof (also in the module docstring). With K_k the gain of the filter that ignores c, the error e = x - xhat obeys
+e^-_{k+1} = Phi e^+_k + Psi c + G w and e^+_k = (I - K H) e^-_k - K Hc c - K v. Both recursions are linear, so e = e_noise + S c,
+with e_noise the error of the filter run with c = 0 (independent of c, covariance P_x, the Riccati recursion of the c-ignoring filter) and
+S^-_{k+1} = Phi S^+_k + Psi, S^+_k = (I - K H) S^-_k - K Hc, S_0 = 0. Hence cov(e) = P_x + S P_cc S^T. The covariance of a Monte Carlo
+over the errors of the considered parameters is therefore P_con, not P_x, and the NEES test of the estimator uses P_con
+(the test `tests/test_nees.py` shows P_x failing). Because P_cc is block diagonal, S P_cc S^T is the sum over groups of
+S_g P_gg S_g^T (`group_contributions`); the contributions of the groups add up to P_con - P_x exactly.
+This is the Tapley-Schutz-Born / Bierman consider covariance analysis. It is **not** the Schmidt-Kalman filter, whose
+gain accounts for the covariance of c while still not estimating it; no Schmidt gain is implemented.
+
+Sources: Tapley, Schutz and Born (2004) and Bierman (1977) (both in `references.bib`). The books were not opened for this
+work; the formulas above are derived from the model, so no section or equation numbers of the books are cited (unverified).
+
+### Square-root information form
+
+The state of the filter is the array [R | R_c | z], R (n x n) upper triangular, R_c (n x n_c), z (n x n_rhs): the information
+equations R x + R_c c = z + noise with unit-variance noise. Then
+
+    xhat = R^-1 z,   P_x = R^-1 R^-T,   S = -R^-1 R_c.
+
+(Sign of S: the data generated with the true c give z = R x + R_c c - noise, so x - R^-1 z = -R^-1 R_c c + R^-1 noise.) n_rhs right-hand
+sides share R and R_c, which do not depend on the data: a Monte Carlo of K data sets costs one covariance recursion.
+
+*Measurement update.* y = H_x x + H_c c + v with the noise whitened by sigma (or by the Cholesky factor of a full W). The stacked array
+[R R_c z; H_x/sigma H_c/sigma y/sigma] is triangularised over its first n columns by orthogonal (Householder) transformations; the first n rows are
+the new array and the rest, which carry information on c and the residual, are discarded (c is not updated). Householder QR works
+on the columns from left to right and the step for column j changes only rows j and below, so after n steps the first n rows are final: the
+first n rows of `numpy.linalg.qr(stack, mode="r")` are the partial triangularisation. `estimator.partial_triangularise` writes the n
+steps out explicitly and the tests compare the two (1e-13). Row signs are fixed so that diag(R) > 0. The residual sum of squares per
+right-hand side, |y'|^2 + |z|^2 - |z^+|^2, equals the whitened innovation quadratic form of the covariance form (tested).
+
+*Time update* (Bierman). Substituting x_k = Phi^-1 (x_{k+1} - Psi c - G w) into R x_k + R_c c = z with the process-noise information I w = 0:
+
+    [ I          0        0                     | 0 ]
+    [ -R Phi^-1 G   R Phi^-1   R_c - R Phi^-1 Psi  | z ]     columns (w, x_{k+1}, c | z).
+
+The first n_w + n columns are triangularised, the first n_w rows (smoother information) are discarded and the next n rows are the new array.
+R Phi^-1 is computed by a solve with Phi^T. Phi must be invertible (orbit STMs, clock transitions and constant parameters are).
+
+*Scaling.* Every element of x and c is divided by a fixed scale (default its prior sigma) inside, so that R is O(1) at the start; all inputs and
+outputs are physical. Phi' = D^-1 Phi D, Psi' = D^-1 Psi Dc, G' = D^-1 G, H' = H D. The results do not depend on the choice (tested to 1e-11).
+cond(R) is reported by `SRIF.condition_number`.
+
+*Plain covariance form* `ConsiderKF`: K = P H^T (H P H^T + W)^-1, Joseph form P^+ = (I - K H) P (I - K H)^T + K W K^T, S^+ = (I - K H) S - K Hc,
+time update P = Phi P Phi^T + G G^T, S = Phi S + Psi. Same interface and scaling. The two forms agree to 1e-10 in the tests (measured 1e-13 to 1e-15).
+
+### Problem assembly (`odts.py`)
+
+State layout: per satellite `<sat>_x, _y, _z, _vx, _vy, _vz` (MCI, km, km/s), the clock states of `parameters.clock_parameters`,
+then the estimated parameters. A measurement partial whose name is in neither x nor c raises, unless it is listed in `ignore_partials` with a
+reason or is identically zero; `ignore_partials` covers measurement partials only (a dynamics error source that is not configured is simply absent, nothing flags it)
+and a name in it that is also in x or c raises. A name in x or c that reaches no Phi/Psi column and no measurement partial (a typo, a satellite that does not exist, a station without
+measurements) raises unless listed in `allow_inert`. Prior sigmas of estimated parameters and states must be finite; a state without prior information is available only through `OdProblem.run(prior=False)`.
+
+*Reference trajectories and re-anchoring.* One propagation per satellite with the STM and the sensitivities to every dynamics parameter that is estimated
+or considered. A single STM over days is badly conditioned to invert, so the arc is propagated in segments of 6 h (a whole number of 60 s steps):
+the state continues, the STM Phi(t, t_s) and the sensitivities S(t, t_s) restart at each segment start, and inside a segment
+
+    Phi_k = Phi(t_{k+1}, t_s) Phi(t_k, t_s)^-1 (solve),   Psi_k = S(t_{k+1}, t_s) - Phi_k S(t_k, t_s).
+
+Segment boundaries are on the grid, so every step is inside one segment and nothing is chained across a boundary.
+*Accuracy.* Phi_k agrees with a direct one-step propagation to 2e-10 (24 steps, 2 days) and 1.4e-10 (14 days, 24 steps). Psi_k as a column-wise
+relative difference to the direct propagation is 3e-8 to 4e-7 in the sensitivities to the SRP scale, k2, the lunar orientation and the Earth
+offset, above the 1e-8 that was aimed at. The cause is the subtraction: Psi_k is a difference of two numbers that are up to (t_k - t_s)^2/dt^2 = 1e5 times larger, each
+carrying the integration error of S (rtol 1e-12, absolute floors); a tighter relative tolerance does not help (rtol 2e-14: 1e-8 to 1e-7), nor do shorter segments. The error
+that reaches the filter is smaller by that factor: the chain S_{k+1} = Phi_k S_k + Psi_k reproduces the computed S(t_{k+1}, t_s) exactly (telescoping), so the
+error of the chained sensitivity is the integration error of S, which is 3e-11 against a single propagation over 2 days for all columns but the SRP (2.7e-7: the arc crosses a shadow, where the
+force is not smooth). The tests therefore state the error of Psi_k relative to the sensitivity it was differenced from, ||Psi_k - Psi_direct|| / ||S(t_{k+1}, t_s)|| < 1e-9
+(measured 2e-10 over 14 days), and the chained Phi and S against a single propagation (<= 1e-6, the criterion of the propagator's tests; measured 1e-7). The per-step relative numbers are printed.
+
+*Fixed step.* The adaptive step selection of DOP853 makes two runs of the same orbit with a parameter changed by 1e-12 differ by about 1e-4 km after 2 days
+(rtol 1e-12 and 1e-13 alike). In a Monte Carlo that is a noise of the size of the filter's position uncertainty. The reference and the truth runs of the NEES test
+therefore use the same fixed step (200 s, `fixed_step_s`), so that the integration error is a smooth function of the state and cancels in the difference; the
+variational equations integrated with the same steps are the exact derivative of that numerical flow.
+
+*Clocks.* Phi and Q from `ClockModel.block(dt)`, G the Cholesky factor of Q (a state with zero Q diagonal gets no noise column). A drift-rate parameter `clka_<id>` of a
+two-state clock enters the clock transition as the third column of the three-state transition, (dt^2/2, dt) on (bias, drift).
+
+*Orbit process noise* (optional, default off). White acceleration of PSD q_a [km^2/s^3] on each MCI axis: Q = q_a [[dt^3/3, dt^2/2], [dt^2/2, dt]] per axis on
+(position, velocity). It neglects the gravity gradient over dt; the relative size is (GM/r^3) dt^2 = 7.6e-4 at the lowest S-ELFO perilune (2848 km) for dt = 60 s,
+4e-5 at 6000 km.
+
+*Measurements and epoch loop.* Blocks (`schedule.build_*`) evaluated on the reference trajectories with nominal parameters give H_x, the parameter partials, sigma
+and the predicted values. Rows of all blocks are stacked in a sparse matrix, sorted by epoch; the loop is over epochs (time update, then one measurement update with
+all the rows of the epoch).
+
+### Consider groups (`consider.py`)
+
+A group is a named list of parameter names with a prior covariance block (diagonal in all factories). The factories take the sigmas as arguments; the
+sigmas used by the tests are test values, not physical claims.
+
+| Group | Parameters | Sigma source |
+|---|---|---|
+| `gravity_commission` | `C_n_m`, `S_n_m`, degrees 2 to N_filter | calibrated 1-sigma of the GRGM1200A file (`GravityField.sigma_c/sigma_s`) |
+| `gravity_omission` | `C_n_m`, `S_n_m`, degrees N_filter + 1 to N_cons | sigma_nm = sigma_n / sqrt(2n + 1), sigma_n^2 = sum_m (Cbar_nm^2 + Sbar_nm^2) of the file |
+| `stations` | `stn_<name>_x/y/z` | argument |
+| `range_bias` | `rbias_<name>` | argument |
+| `eop` | `eop_rot_x/y/z` | argument |
+| `gnss_orbit`, `gnss_clock` | `gps_<slot>_x/y/z`, `gps_<slot>_clk` | argument |
+| `lunar_ephemeris` | `earth_off_*`, optionally `sun_off_*` | argument |
+| `lunar_orientation` | `pa_rot_x/y/z` | argument |
+| `srp`, `tide` | `srp_scale`, `k2` | argument |
+| `clock_model` | e.g. `clka_<id>` | argument |
+
+The omission rule: the file's calibrated sigmas for degrees above 20 are 3e-7 of the coefficients' own size and describe the accuracy of the estimate, not what
+the filter model leaves out (see the degree-spectrum section), so the prior comes from the coefficients themselves. The sphere mean of the squared degree-n harmonic
+is sigma_n^2 = sum_m (Cbar_nm^2 + Sbar_nm^2); it is spread over the 2n + 1 coefficients of the degree. This is a Kaula-type rule (variance a function of degree
+only), with the degree power of the lunar field instead of Kaula's Earth law 1e-5/n^2. Partials of the acceleration with respect to coefficients above the model degree
+are available (they do not depend on the model degree); an offset of such a coefficient in `params` is refused.
+
+### Monte Carlo check of the consider covariance
+
+Linear toy (K = 20 000): the sample covariance of the error matches P_con within 4 standard errors and the mean NEES with P_con lies in its 99 % band, with P_x alone about 20
+(above it).
+
+One-satellite orbit problem (S-ELFO 1, 2 days, A1 + A2, 200 runs, `tests/test_nees.py`). **Finding:** linear consider analysis about a fixed reference stops being
+self-consistent above a few centimetres of a-priori orbit error at this arc end. At the end of the arc the satellite is at perilune and the data fix one position-velocity direction
+to about 1.4 cm (smallest eigenvalue of the correlation matrix of P_con 5e-7), so the second-order terms of the orbit show in that direction. An operational filter relinearises
+about its estimate; the covariance results (P_x, S, P_con) do not depend on the data and are unaffected. The component-wise check |nl|/sigma_con < 0.1 does not see this; the check used is the
+Mahalanobis one, the mean over runs of nl^T P_con^-1 nl <= 0.05 (nl = the truth deviation minus Phi dx0 + S_dyn dc_dyn at the arc end), i.e. a NEES bias from linearisation under 10 % of the band half-width 0.55.
+Shrink ladder (prior scale of 10 m and 1 mm/s; sqrt(nl^T P_con^-1 nl) median / max over 200 runs; mean NEES at the arc end, where measured):
+
+| prior | median | max | component max | NEES at arc end |
+|---|---|---|---|---|
+| 10 m, 1 mm/s | 658 | 11449 | 30.9 | not run |
+| 1 m, 0.1 mm/s | 6.7 | 114 | 0.31 | not run (40-run trial: about 150) |
+| 30 cm, 30 um/s | 0.61 | 9.98 | 0.033 | 12.59 |
+| 10 cm, 10 um/s | 0.070 | 1.30 | 0.009 | not run |
+| 3 cm, 3 um/s | 0.044 | 1.12 | 0.006 | 7.98 |
+
+At 3 cm and 3 um/s (the prior of the test) the mean nl^T P_con^-1 nl is 0.040, the NEES with P_con is 7.85 to 8.15 at all twelve epochs (band 7.455 to 8.564 at the arc end), with P_x alone 1e3 to 4e6.
+The measurements still do work at this prior: the position RSS of P_x at the arc end is 0.16 m against 23.5 m for the prior propagated to the arc end with no data (P_con: 4.67 m).
+With the dynamics consider groups (srp, k2, pa_rot, earth_off) removed the Mahalanobis nonlinearity is not smaller but larger (sqrt median 4.3, max 74, arc-end NEES 256), because without
+them P_con is much tighter in that direction: the dynamics groups do not create the floor of 1.1, they hide the nonlinearity of the prior errors. The floor itself is not explained.
+The omission group of degrees 21 to 30 (520 coefficients) moves the position at 2 days by 0.03 m rss for one sigma of the rule above.
+
+### Datum defect of crosslink time transfer
+
+A two-way time transfer measures c (dt_i - dt_j): a common offset of all biases and a common rate of all drifts change no measurement. For three 2-state clocks with
+no process noise and only time transfer over 2 h the information matrix of the six clock states has exactly two zero singular values (measured relative to the
+largest: 7e-17 and 7e-19, limit 1e-12) and its null space is the span of (1,1,1) on the biases and (1,1,1) on the drifts (tested). This is a datum defect (nothing
+in crosslink-only tracking defines the time scale), not weak observability; it ends when any clock is tied to a reference by a measurement against a clock
+outside the set (a GNSS pseudorange or a ground link) or by a prior. For three satellites with orbits and crosslink ranges, the singular values of the 24 x 24 R over 2 h and
+2 days (scaled) are printed by `tests/test_odts.py`: the two zero values stay, the 18 orbit and 4 remaining clock directions are determined (2 h: smallest non-zero 1.1e-7;
+2 days: 1.1).
 
 ## Prediction and SISE
 

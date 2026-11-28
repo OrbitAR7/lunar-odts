@@ -488,9 +488,14 @@ class ForceModel:
         # partials
         grav_params = [(j, p) for j, p in enumerate(which) if p.kind in ("gravity_C", "gravity_S")]
         if grav_params:
+            # The partial of the acceleration with respect to a coefficient does not depend on the model
+            # degree (the acceleration is linear in each coefficient), so partials are available up to the
+            # degree of the field. Degrees above ``n_max`` are the coefficients the model omits: their
+            # sensitivities are what the omission error is built from. Offsets of such coefficients in
+            # ``params`` are still refused (``_gravity_arrays``) because the model does not contain them.
             for p in (p for _, p in grav_params):
-                if p.n > self.n_max:
-                    raise ValueError(f"parameter {p.name} has degree above the model degree {self.n_max}")
+                if p.n > self.field.n_max:
+                    raise ValueError(f"parameter {p.name} has degree above the field degree {self.field.n_max}")
             part = _grav.coefficient_partials(
                 r_pa, [(p.kind[-1], p.n, p.m) for _, p in grav_params], gm, self.field.r_ref)
             part = Rm.T @ (QT @ part)

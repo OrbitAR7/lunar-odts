@@ -1,0 +1,764 @@
+"""Orbit-determination and time-synchronisation problem assembly for the consider estimator.
+
+Builds, for a constellation on a uniform epoch grid, the per-step transition quantities Phi, Psi,
+G and the measurement partials H_x, H_c, sigma of :mod:`lunar_odts.estimator`, and runs the
+square-root information filter (or the covariance form) over the arc. Everything is a deviation from
+a *reference trajectory* computed with the filter force model and nominal parameters (clock states
+and parameter offsets zero), so the problem is linear covariance analysis (see the module docstring
+of :mod:`lunar_odts.estimator` for the estimator and for the consider covariance).
+
+Units: km, km/s, s; MCI axes (ICRF axes, Moon centre); time ``et`` = TDB seconds past J2000.
+
+State vector x, in this order
+-----------------------------
+For each satellite with an orbit: ``<sat>_x, _y, _z`` [km], ``<sat>_vx, _vy, _vz`` [km/s]; then its
+clock states from :func:`lunar_odts.parameters.clock_parameters` (``clk_<sat>`` [s],
+``clkd_<sat>`` [s/s]); then the estimated parameters (shared dynamics parameters such as
+``srp_scale``, ``k2``, ``pa_rot_*``, ``earth_off_*``, ``C_n_m``; measurement parameters such as
+``stn_*``, ``rbias_*``, ``gps_*``). The consider vector c is the concatenation of the
+:class:`lunar_odts.estimator.ConsiderGroup` objects (factories in :mod:`lunar_odts.consider`). Any
+parameter may be estimated or considered, by configuration. ``ignore_partials`` covers *measurement*
+partials only: a measurement partial whose name is in neither x nor c raises unless the name is listed there
+with a reason (and a name listed there that is also in x or c raises). A dynamics error source that is not
+configured is simply absent from the problem: nothing flags it, because the force model has no list of
+parameters to compare against. A name in x or c that reaches neither the transition quantities (a dynamics
+parameter or a clock drift rate) nor any measurement partial raises (a typo, a satellite that does not exist, a
+station without any measurement) unless it is passed in ``allow_inert``.
+
+Consider parameters are one constant draw over the whole arc: a ``gps_<slot>_x/y/z`` or ``gps_<slot>_clk``
+group is a constant offset of that GNSS satellite for days, not an orbit or clock error that varies.
+Prior sigmas of the estimated parameters and states must be finite; a state without prior information is only
+available through ``OdProblem.run(prior=False)``.
+
+Per-step quantities
+-------------------
+Between consecutive epochs t_k, t_{k+1} (spacing dt):
+
+* Orbit of satellite s: the state transition matrix Phi_k (6 x 6) and, for every dynamics
+  parameter p that is estimated or considered, Psi_k(p) = the response of x_{k+1} to a constant
+  offset of p over the step starting from zero deviation. For an estimated p, Phi_k has the column
+  Psi_k(p) in the orbit rows of the column of p (the parameter is a state with Phi = 1); for a
+  considered p, Psi_k(p) is a column of the Psi matrix.
+* Re-anchoring. A single STM over a multi-day arc is badly conditioned to invert. The reference
+  orbit is propagated in segments of ``segment_s`` (default 6 h, a whole number of steps): at the
+  start of each segment the state continues from the end of the previous one and the STM Phi(t, t_s)
+  and the sensitivities S(t, t_s) restart from I and 0. Within a segment
+
+      Phi_k = Phi(t_{k+1}, t_s) Phi(t_k, t_s)^-1   (computed by a linear solve),
+      Psi_k = S(t_{k+1}, t_s) - Phi_k S(t_k, t_s),
+
+  which follow from Phi(t_{k+1}, t_s) = Phi_k Phi(t_k, t_s) and the superposition of the
+  sensitivities, S(t_{k+1}, t_s) = Phi_k S(t_k, t_s) + Psi_k. Segment boundaries are on the grid, so
+  every step lies in exactly one segment and no quantities are chained across a boundary (the first
+  step of a segment starts at its anchor, where Phi = I and S = 0).
+* Clocks: Phi and Q from :meth:`lunar_odts.clocks.ClockModel.block`; G is a Cholesky factor of Q
+  (a state whose Q has a zero diagonal gets no noise column). A drift-rate parameter ``clka_<id>``
+  of a two-state clock (estimated or considered) enters the clock transition as the third column of
+  the three-state transition, (dt^2/2, dt) on (bias, drift).
+* Orbit process noise (optional, default off, ``Satellite.orbit_psd`` = q_a [km^2/s^3]): white
+  acceleration noise on each MCI axis, discrete Q = q_a [[dt^3/3, dt^2/2], [dt^2/2, dt]] per axis on
+  (position, velocity), G its Cholesky factor. This is the free-particle discretisation: it neglects
+  the gravity gradient over dt, relative size about (GM/r^3) dt^2, which is 7.6e-4 at the lowest
+  S-ELFO perilune (r = 2848 km, GM = 4902.8 km^3/s^2) for dt = 60 s (and 4e-5 at r = 6000 km).
+* Constant parameters: Phi = 1, no noise.
+
+Measurements
+------------
+:class:`lunar_odts.measurements.MeasurementBlock` objects evaluated on the reference trajectories
+with nominal parameters (builders: :func:`lunar_odts.schedule.build_a1` and friends, or
+:func:`build_blocks`) give H_x (mapped to the satellite's orbit columns; two satellites for
+crosslinks), the parameter partials (to x or c columns by name), sigma, and the predicted values
+(residuals in a Monte Carlo are truth minus these). Rows of all blocks are stacked in a sparse
+matrix and sorted by epoch; the epoch loop is a loop over epochs (time update, then one measurement
+update with all rows of that epoch), vectorised over the rows of the epoch. A partial that is
+identically zero (for example the range bias in a range rate) contributes nothing and is skipped
+even if its name is in neither x nor c. Memory is rows x (n + n_c) x 8 bytes for the dense rows
+of one epoch only; the stacked matrix is sparse.
+
+Outputs: :class:`Snapshot` objects (P_x, S, P_con, group contributions, estimate, cond R) at the
+requested epochs, and helpers for position, velocity and clock RSS per satellite.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Mapping, Sequence
+
+import numpy as np
+import scipy.sparse as sp
+
+from . import measurements as _m
+from . import parameters as _par
+from . import propagate as _prop
+from . import schedule as _sched
+from .clocks import ClockModel
+from .estimator import ConsiderGroup, ConsiderKF, SRIF
+from .forces import ForceModel, Parameter
+
+__all__ = [
+    "ReferenceArc", "reference_arc", "step_errors", "Satellite", "EstimatedParameter", "OdProblem",
+    "Snapshot", "RunResult", "dynamics_parameter", "params_from_deviation", "evaluate_blocks",
+    "build_blocks", "orbit_names",
+]
+
+_ORBIT_SUFFIX = ("x", "y", "z", "vx", "vy", "vz")
+_GRAV = re.compile(r"^([CS])_(\d+)_(\d+)$")
+
+
+def orbit_names(sat: str) -> list[str]:
+    """``<sat>_x, _y, _z, _vx, _vy, _vz``."""
+    return [f"{sat}_{s}" for s in _ORBIT_SUFFIX]
+
+
+def dynamics_parameter(name: str) -> Parameter | None:
+    """The :class:`Parameter` of a name that enters the orbit dynamics, or None.
+
+    Dynamics parameters: ``srp_scale``, ``k2``, ``gm_moon``, ``pa_rot_x/y/z``, ``earth_off_x/y/z``,
+    ``sun_off_x/y/z`` and ``C_n_m`` / ``S_n_m``. Everything else (stations, GNSS, biases, clocks) is
+    a measurement or clock parameter.
+    """
+    if name == "srp_scale":
+        return _par.srp_scale_parameter()
+    if name == "k2":
+        return _par.k2_parameter()
+    if name == "gm_moon":
+        return _par.gm_moon_parameter()
+    for fac in (_par.pa_rotation_parameters, _par.earth_offset_parameters, _par.sun_offset_parameters):
+        for p in fac():
+            if p.name == name:
+                return p
+    g = _GRAV.match(name)
+    if g:
+        return _par.gravity_parameter(g.group(1), int(g.group(2)), int(g.group(3)))
+    return None
+
+
+def params_from_deviation(names: Sequence[str], values) -> dict:
+    """``params`` mapping (absolute values) for offsets from nominal: nominal + value.
+
+    Names that are dynamics parameters take their nominal from :func:`dynamics_parameter`
+    (``srp_scale`` 1, the others 0); the other names (measurement and clock parameters) have nominal 0.
+    """
+    out = {}
+    for nm, v in zip(names, np.asarray(values, dtype=float)):
+        p = dynamics_parameter(nm)
+        out[nm] = (p.nominal if p is not None else 0.0) + float(v)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Reference arc with re-anchored step quantities
+# ---------------------------------------------------------------------------------------------
+@dataclass(frozen=True)
+class ReferenceArc:
+    """Reference trajectory of one satellite and its step quantities.
+
+    Attributes
+    ----------
+    et : (n,) epochs [s]; states : (n, 6) MCI [km, km/s]
+    phi_step : (n-1, 6, 6)
+        Phi_k = d x(t_{k+1}) / d x(t_k).
+    psi_step : (n-1, 6, p)
+        Psi_k(p): response of x(t_{k+1}) to a constant offset of parameter p applied over the step.
+    parameters : tuple of Parameter (length p)
+    segment_steps : int
+        Segment length in steps.
+    """
+
+    et: np.ndarray
+    states: np.ndarray
+    phi_step: np.ndarray
+    psi_step: np.ndarray
+    parameters: tuple
+    segment_steps: int
+
+    def cumulative(self, k: int):
+        """(Phi(t_k, t_0), S(t_k, t_0)) by chaining the steps: Phi (6, 6), S (6, p)."""
+        Phi = np.eye(6)
+        S = np.zeros((6, len(self.parameters)))
+        for j in range(k):
+            S = self.phi_step[j] @ S + self.psi_step[j]
+            Phi = self.phi_step[j] @ Phi
+        return Phi, S
+
+
+def reference_arc(force: ForceModel, x0, et, parameters: Sequence[Parameter] = (), segment_s: float = 21600.0,
+                  rtol: float = 1.0e-12, fixed_step_s: float | None = None) -> ReferenceArc:
+    """Propagate ``x0`` over the uniform grid ``et`` in re-anchored segments (module docstring).
+
+    ``parameters`` are the dynamics parameters whose sensitivities are integrated. ``segment_s`` must
+    be a whole number of grid steps. Raises ValueError for a non-uniform grid.
+
+    With ``fixed_step_s`` the integrator takes steps of exactly that length (DOP853 with
+    ``first_step = max_step`` and tolerances too loose to shorten any step, see
+    :func:`lunar_odts.propagate.propagate`; ``segment_s`` must be a multiple of it). The integration error is then
+    a smooth function of the initial state and the parameters, so it cancels between this reference and a
+    perturbed run with the same step sequence (truth runs of a Monte Carlo), instead of adding the noise of
+    adaptive step selection (about 1e-4 km after 2 days at rtol 1e-12 or 1e-13 on the S-ELFO orbits, the
+    size of the filter's own position uncertainty). The variational equations integrated with the same
+    steps are the exact derivative of that numerical flow.
+    """
+    et = np.asarray(et, dtype=float)
+    if et.ndim != 1 or len(et) < 2:
+        raise ValueError("et must be a one-dimensional grid of at least two epochs")
+    dt = et[1] - et[0]
+    if not np.allclose(np.diff(et), dt, rtol=0.0, atol=1e-6):
+        raise ValueError("the epoch grid must be uniform")
+    L = segment_s / dt
+    if abs(L - round(L)) > 1e-9 or round(L) < 1:
+        raise ValueError(f"segment length {segment_s} s is not a whole number of {dt} s steps")
+    L = int(round(L))
+    parameters = tuple(parameters)
+    if fixed_step_s is None:
+        kw = dict(rtol=rtol)
+    else:
+        if abs(segment_s / fixed_step_s - round(segment_s / fixed_step_s)) > 1e-9:
+            raise ValueError("segment_s must be a multiple of fixed_step_s")
+        kw = dict(rtol=1e3, atol=1e3, first_step=fixed_step_s, max_step=fixed_step_s)
+    n, p = len(et), len(parameters)
+    states = np.empty((n, 6))
+    states[0] = np.asarray(x0, dtype=float)
+    phi_step = np.empty((n - 1, 6, 6))
+    psi_step = np.empty((n - 1, 6, p))
+    k0 = 0
+    while k0 < n - 1:
+        k1 = min(k0 + L, n - 1)
+        res = _prop.propagate(states[k0], et[k0], et[k0:k1 + 1], force, stm=True, sensitivities=parameters, **kw)
+        states[k0:k1 + 1] = res.states
+        A, B = res.phi[:-1], res.phi[1:]
+        # Phi_k = B A^-1, i.e. Phi_k^T = A^-T B^T
+        Phi_k = np.linalg.solve(A.transpose(0, 2, 1), B.transpose(0, 2, 1)).transpose(0, 2, 1)
+        phi_step[k0:k1] = Phi_k
+        if p:
+            psi_step[k0:k1] = res.sens[1:] - Phi_k @ res.sens[:-1]
+        k0 = k1
+    return ReferenceArc(et.copy(), states, phi_step, psi_step, parameters, L)
+
+
+def step_errors(arc: ReferenceArc, force: ForceModel, indices: Sequence[int], rtol: float = 1.0e-12):
+    """Errors of Phi_k and Psi_k against direct one-step propagations.
+
+    For each step index k a propagation from the reference state at t_k to t_{k+1} (STM and
+    sensitivities from zero) gives Phi and Psi directly. Returns ``(err_phi, err_psi, err_floor)``:
+
+    * ``err_phi`` (len(indices),): ||Phi_k - Phi_direct||_F / ||Phi_direct||_F.
+    * ``err_psi`` (len(indices), p): per parameter column, ||Psi_k - Psi_direct|| / ||Psi_direct||
+      (0 where both vanish, for example the SRP in shadow).
+    * ``err_floor`` (len(indices), p): the same difference divided by ||S(t_{k+1}, t_a)||, the
+      sensitivity of the segment (anchor t_a) from which Psi_k is differenced.
+
+    ``err_psi`` is large for a reason that is not an error of the filter: Psi_k = S(t_{k+1}, t_a) -
+    Phi_k S(t_k, t_a) is a difference of two numbers that are about (t_k - t_a)^2/dt^2 times larger
+    (up to 1e5 for 6 h segments and 60 s steps), each carrying the integration error of S, and the
+    chain S_{k+1} = Phi_k S_k + Psi_k reproduces the computed S exactly (telescoping), so
+    the error that enters the filter is the integration error of S, which ``err_floor`` measures.
+    """
+    L = arc.segment_steps
+    ep, es, ef = [], [], []
+    for k in indices:
+        res = _prop.propagate(arc.states[k], arc.et[k], arc.et[k:k + 2], force, stm=True,
+                              sensitivities=arc.parameters, rtol=rtol)
+        ep.append(np.linalg.norm(arc.phi_step[k] - res.phi[1]) / np.linalg.norm(res.phi[1]))
+        p = len(arc.parameters)
+        if p:
+            a = (k // L) * L
+            S = np.zeros((6, p))
+            for j in range(a, k + 1):
+                S = arc.phi_step[j] @ S + arc.psi_step[j]
+            d = np.linalg.norm(arc.psi_step[k] - res.sens[1], axis=0)
+            ref = np.linalg.norm(res.sens[1], axis=0)
+            es.append(np.where(ref > 0.0, d / np.where(ref > 0.0, ref, 1.0), 0.0))
+            sn = np.linalg.norm(S, axis=0)
+            ef.append(np.where(sn > 0.0, d / np.where(sn > 0.0, sn, 1.0), 0.0))
+    z = np.zeros((len(indices), 0))
+    return np.array(ep), (np.array(es) if es else z), (np.array(ef) if ef else z)
+
+
+# ---------------------------------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Satellite:
+    """One satellite of the problem.
+
+    Attributes
+    ----------
+    name : str
+    x0 : (6,) or None
+        Reference MCI state at the first epoch [km, km/s]; None for a clock-only participant.
+    sigma_orbit : (6,)
+        Prior 1-sigma of the orbit state [km, km/s] (ignored without an orbit).
+    clock : ClockModel or None
+        Process-noise model of the satellite clock; None for no clock state.
+    sigma_clock : sequence
+        Prior 1-sigma of the clock states [s, s/s (, 1/s)], one per state of ``clock``.
+    orbit_psd : float
+        White-acceleration PSD q_a [km^2/s^3] per axis; 0 for no orbit process noise.
+    """
+
+    name: str
+    x0: np.ndarray | None = None
+    sigma_orbit: Sequence[float] = (0.01, 0.01, 0.01, 1e-6, 1e-6, 1e-6)
+    clock: ClockModel | None = None
+    sigma_clock: Sequence[float] = ()
+    orbit_psd: float = 0.0
+
+
+@dataclass(frozen=True)
+class EstimatedParameter:
+    """A parameter in the state vector with prior 1-sigma ``sigma`` (units of the parameter)."""
+
+    name: str
+    sigma: float
+
+
+@dataclass
+class Snapshot:
+    """Estimator outputs at one epoch (physical units).
+
+    estimate (n, n_rhs); P_x, P_con (n, n); S (n, n_c); contributions {group: (n, n)}; cond_R is the
+    condition number of the scaled R (None for the covariance form).
+    """
+
+    index: int
+    et: float
+    estimate: np.ndarray
+    P_x: np.ndarray
+    S: np.ndarray
+    P_con: np.ndarray
+    contributions: dict
+    cond_R: float | None
+
+
+@dataclass
+class RunResult:
+    """Outputs of :meth:`OdProblem.run`: snapshots at the requested epochs, residual sums of squares
+    per measurement epoch (n_epochs, n_rhs; zero where there are no rows) and the final estimator."""
+
+    snapshots: list
+    rss: np.ndarray
+    estimator: object
+
+
+# ---------------------------------------------------------------------------------------------
+# Measurement evaluation helpers
+# ---------------------------------------------------------------------------------------------
+def build_blocks(ctx, et, states: Mapping[str, np.ndarray], names: Sequence[str], a1: bool = False,
+                 a2: bool = False, a3: bool = False, a4: bool = False, hours_per_day: float = 8.0,
+                 **budget) -> list:
+    """Measurement blocks of the chosen architectures on the reference states (nominal parameters).
+
+    ``states`` maps satellite name -> (n, 6) reference states on ``et``; ``names`` fixes the order
+    (and the antenna scheduling priority) of the satellites. ``budget`` goes to the GNSS link budget
+    (A2). Returns the concatenation of :func:`lunar_odts.schedule.build_a1` .. ``build_a4``.
+    """
+    sl = [np.asarray(states[nm]) for nm in names]
+    blocks = []
+    if a1:
+        blocks += _sched.build_a1(ctx, et, sl, list(names), hours_per_day)[0]
+    if a2:
+        blocks += _sched.build_a2(ctx, et, sl, list(names), None, **budget)
+    if a3:
+        blocks += _sched.build_a3(et, sl, list(names))
+    if a4:
+        blocks += _sched.build_a4(ctx, et, sl, list(names))
+    return blocks
+
+
+def evaluate_blocks(blocks: Sequence[_m.MeasurementBlock], ctx, et, states: Mapping[str, np.ndarray],
+                    params: Mapping[str, float] | None = None, clocks: Mapping[str, np.ndarray] | None = None) -> list:
+    """Re-evaluate the values of ``blocks`` on other trajectories, parameters and clocks.
+
+    The rows (epochs) of every block are those of the block; only the values change. ``states``
+    maps satellite name -> (n, 6) states on the grid ``et``; ``params`` is the absolute-value mapping
+    of the force and measurement models (see :func:`params_from_deviation`); ``clocks`` maps
+    satellite name -> (n,) clock bias [s] (default 0). Used to form the truth data of a Monte Carlo
+    run; with nominal ``params``, zero clocks and the reference states it reproduces ``block.value``.
+    Returns a list of arrays, one per block.
+    """
+    et = np.asarray(et, dtype=float)
+    clocks = clocks or {}
+    out = []
+    for blk in blocks:
+        idx = np.rint((blk.et - et[0]) / (et[1] - et[0])).astype(int)
+        if not np.allclose(et[idx], blk.et, rtol=0.0, atol=1e-6):
+            raise ValueError("block epochs are not on the grid")
+        sat = blk.participants[0]
+        kind = blk.kind
+        if kind in ("range", "range_rate"):
+            x = np.asarray(states[sat])[idx]
+            stn = blk.participants[1]
+            earth = {s.name: s for s in ctx.earth_stations}
+            lunar = {s.name: s for s in ctx.lunar_stations}
+            if stn in earth:
+                fn = _m.earth_range if kind == "range" else _m.earth_range_rate
+                v = fn(blk.et, x, earth[stn], ctx.earth, ctx.itrf, params, sat=sat).value
+            elif stn in lunar:
+                fn = _m.lunar_range if kind == "range" else _m.lunar_range_rate
+                v = fn(blk.et, x, lunar[stn], ctx.rot_pa, ctx.pa_to_me, params, sat=sat).value
+            else:
+                raise ValueError(f"unknown station {stn}")
+        elif kind == "pseudorange":
+            x = np.asarray(states[sat])[idx]
+            clk = np.asarray(clocks[sat])[idx] if sat in clocks else 0.0
+            v = _m.gnss_pseudorange(blk.et, x, ctx.constellation, blk.participants[1], ctx.earth, params,
+                                    clock_rx_s=clk, clock_name=f"clk_{sat}", sigma_km=blk.sigma, sat=sat).value
+        elif kind == "crosslink_range":
+            j = blk.participants[1]
+            v = _m.crosslink_range(blk.et, np.asarray(states[sat])[idx], np.asarray(states[j])[idx]).value
+        elif kind == "time_transfer":
+            j = blk.participants[1]
+            ci = np.asarray(clocks[sat])[idx] if sat in clocks else 0.0
+            cj = np.asarray(clocks[j])[idx] if j in clocks else 0.0
+            v = _m.crosslink_time_transfer(blk.et, ci, cj).value
+        else:
+            raise ValueError(f"unknown block kind {kind}")
+        out.append(np.asarray(v, dtype=float))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Problem
+# ---------------------------------------------------------------------------------------------
+def _noise_factor(Q: np.ndarray) -> np.ndarray:
+    """G with G G^T = Q, one column per state with a positive Q diagonal; zero columns are dropped.
+
+    A state with Q_ii = 0 must have zero row and column (raises otherwise). The factor is the
+    Cholesky factor of the correlation matrix scaled back by sqrt(diag Q), which is well
+    conditioned for states of very different units.
+    """
+    d = np.diag(Q)
+    keep = np.flatnonzero(d > 0.0)
+    drop = np.flatnonzero(d <= 0.0)
+    if drop.size and np.any(Q[drop, :] != 0.0):
+        raise ValueError("process noise with a zero variance but non-zero covariance")
+    s = np.sqrt(d[keep])
+    C = Q[np.ix_(keep, keep)] / np.outer(s, s)
+    L = np.linalg.cholesky(C)
+    G = np.zeros((Q.shape[0], keep.size))
+    G[keep] = s[:, None] * L
+    return G
+
+
+class OdProblem:
+    """Assembled covariance-analysis problem (module docstring).
+
+    Parameters
+    ----------
+    force : ForceModel
+        Filter force model (reference trajectories, sensitivities).
+    et : (n,) ndarray
+        Uniform epoch grid [s]; the prior is at ``et[0]``.
+    satellites : sequence of :class:`Satellite`
+    blocks : sequence of MeasurementBlock, or callable ``(states_by_sat) -> blocks``
+        The measurement blocks on the grid, or a function that builds them from the reference
+        states ``{name: (n, 6)}`` (the reference trajectories are computed first).
+    estimated : sequence of :class:`EstimatedParameter`
+        Parameters in the state vector (after the satellite states).
+    groups : sequence of ConsiderGroup
+        Consider groups.
+    ignore_partials : mapping name -> reason
+        Measurement-partial names that are neither estimated nor considered, ignored deliberately
+        (measurement partials only, module docstring). A name also in x or c raises.
+    allow_inert : bool or collection of str
+        Names in x or c that reach no transition quantity and no measurement partial are an error
+        unless listed here (or True for all); the state is then inert (its estimate stays at the prior).
+    segment_s, rtol, fixed_step_s : see :func:`reference_arc`.
+    arcs : mapping name -> ReferenceArc, optional
+        Precomputed arcs (must hold the sensitivities of every dynamics parameter in x and c, in
+        the order of :attr:`dynamics_parameters`); computed otherwise.
+    """
+
+    def __init__(self, force: ForceModel, et, satellites: Sequence[Satellite], blocks, estimated=(), groups=(),
+                 ignore_partials: Mapping[str, str] | None = None, segment_s: float = 21600.0,
+                 rtol: float = 1.0e-12, arcs: Mapping[str, ReferenceArc] | None = None,
+                 fixed_step_s: float | None = None, allow_inert=False):
+        self.force = force
+        self.et = np.asarray(et, dtype=float)
+        self.n_epochs = len(self.et)
+        if self.n_epochs < 2:
+            raise ValueError("need at least two epochs")
+        self.dt = float(self.et[1] - self.et[0])
+        if not np.allclose(np.diff(self.et), self.dt, rtol=0.0, atol=1e-6):
+            raise ValueError("the epoch grid must be uniform")
+        self.satellites = tuple(satellites)
+        snames = [s.name for s in self.satellites]
+        if len(set(snames)) != len(snames):
+            raise ValueError("repeated satellite names")
+        self.groups = tuple(groups)
+        self.estimated = tuple(estimated)
+        self.ignore_partials = dict(ignore_partials or {})
+        self._allow_inert = allow_inert
+
+        # ---- state layout --------------------------------------------------------------
+        names_x, sig, self._orbit_slice, self._clock_slice = [], [], {}, {}
+        for s in self.satellites:
+            if s.x0 is not None:
+                self._orbit_slice[s.name] = slice(len(names_x), len(names_x) + 6)
+                names_x += orbit_names(s.name)
+                sig += list(np.broadcast_to(np.asarray(s.sigma_orbit, dtype=float), (6,)))
+            if s.clock is not None:
+                ns = s.clock.n_states
+                if len(s.sigma_clock) != ns:
+                    raise ValueError(f"satellite {s.name}: sigma_clock needs {ns} values")
+                self._clock_slice[s.name] = slice(len(names_x), len(names_x) + ns)
+                names_x += [p.name for p in _par.clock_parameters(s.name, ns)]
+                sig += list(map(float, s.sigma_clock))
+        for p in self.estimated:
+            names_x.append(p.name)
+            sig.append(float(p.sigma))
+        self.names_x = tuple(names_x)
+        self.sigma_prior = np.array(sig, dtype=float)
+        if not np.all(np.isfinite(self.sigma_prior)) or not np.all(self.sigma_prior > 0.0):
+            raise ValueError("prior sigmas must be finite and positive (use run(prior=False) for information without a prior)")
+        self.n = len(self.names_x)
+        self.names_c = tuple(nm for g in self.groups for nm in g.names)
+        self.n_c = len(self.names_c)
+        self._ix = {nm: i for i, nm in enumerate(self.names_x)}
+        self._ic = {nm: i for i, nm in enumerate(self.names_c)}
+        for nm in self.names_c + tuple(p.name for p in self.estimated):
+            if nm.startswith("clka_"):
+                sat = next((s for s in self.satellites if s.name == nm[5:]), None)
+                if sat is None or sat.clock is None or sat.clock.n_states != 2:
+                    raise ValueError(f"{nm}: needs the satellite {nm[5:]} with a two-state clock")
+        if len(self._ix) != self.n:
+            raise ValueError("repeated state names")
+        both = sorted(set(self.ignore_partials) & (set(self._ix) | set(self._ic)))
+        if both:
+            raise ValueError(f"names in ignore_partials that are also estimated or considered: {both}")
+
+        # ---- reference arcs ------------------------------------------------------------
+        dyn = [dynamics_parameter(nm) for nm in self.names_x + self.names_c]
+        self.dynamics_parameters = tuple(p for p in dyn if p is not None)
+        orb = [s for s in self.satellites if s.x0 is not None]
+        self.arcs = {}
+        for s in orb:
+            if arcs is not None and s.name in arcs:
+                a = arcs[s.name]
+                if tuple(p.name for p in a.parameters) != tuple(p.name for p in self.dynamics_parameters):
+                    raise ValueError("precomputed arc has other sensitivity parameters")
+                self.arcs[s.name] = a
+            else:
+                self.arcs[s.name] = reference_arc(force, s.x0, self.et, self.dynamics_parameters, segment_s, rtol, fixed_step_s)
+        self.reference_states = {nm: a.states for nm, a in self.arcs.items()}
+        self._pname = [p.name for p in self.dynamics_parameters]
+        self._dyn_x = [(self._pname.index(nm), self._ix[nm]) for nm in self.names_x if nm in self._pname]
+        self._dyn_c = [(self._pname.index(nm), self._ic[nm]) for nm in self.names_c if nm in self._pname]
+
+        # ---- constant parts of the step quantities -------------------------------------
+        self._Phi0 = np.eye(self.n)
+        self._Psi0 = np.zeros((self.n, self.n_c))
+        Gcols = []
+        dt = self.dt
+        for s in self.satellites:
+            if s.clock is not None:
+                sl = self._clock_slice[s.name]
+                Phi, Q = s.clock.block(dt)
+                self._Phi0[sl, sl] = Phi
+                F = _noise_factor(Q)
+                Gc = np.zeros((self.n, F.shape[1]))
+                Gc[sl] = F
+                Gcols.append(Gc)
+                a = f"clka_{s.name}"
+                if s.clock.n_states == 2:       # a three-state clock has its own drift-rate state
+                    col = np.array([dt * dt / 2.0, dt])
+                    if a in self._ix:
+                        self._Phi0[sl, self._ix[a]] = col
+                    if a in self._ic:
+                        self._Psi0[sl, self._ic[a]] = col
+            if s.x0 is not None and s.orbit_psd > 0.0:
+                osl = self._orbit_slice[s.name]
+                q = s.orbit_psd
+                Q2 = q * np.array([[dt**3 / 3.0, dt**2 / 2.0], [dt**2 / 2.0, dt]])
+                F2 = np.linalg.cholesky(Q2)
+                Gc = np.zeros((self.n, 6))
+                for ax in range(3):
+                    Gc[np.ix_([osl.start + ax, osl.start + 3 + ax], [2 * ax, 2 * ax + 1])] = F2
+                Gcols.append(Gc)
+        self._G = np.hstack(Gcols) if Gcols else np.zeros((self.n, 0))
+
+        # ---- measurements ----------------------------------------------------------------
+        if callable(blocks):
+            blocks = blocks(self.reference_states)
+        self.blocks = list(blocks)
+        self._assemble_rows()
+        reach = self._used_partials | {p.name for p in self.dynamics_parameters} | \
+            {nm for nm in self.names_x + self.names_c if nm.startswith("clka_")}
+        candidates = list(self.names_c) + [p.name for p in self.estimated]
+        inert = [nm for nm in candidates if nm not in reach]
+        if inert and self._allow_inert is not True:
+            inert = [nm for nm in inert if nm not in set(self._allow_inert or ())]
+            if inert:
+                raise ValueError(f"names in x or c that reach no transition quantity and no measurement partial: {inert} "
+                                 "(typo, missing satellite or no measurement; pass allow_inert to accept)")
+
+    # -- layout helpers -----------------------------------------------------------------------
+    def index(self, names) -> np.ndarray:
+        """Positions of the state ``names`` in the state vector."""
+        return np.array([self._ix[nm] for nm in names], dtype=int)
+
+    def orbit_indices(self, sat: str) -> np.ndarray:
+        """Indices of the six orbit states of ``sat``."""
+        s = self._orbit_slice[sat]
+        return np.arange(s.start, s.stop)
+
+    def clock_indices(self, sat: str) -> np.ndarray:
+        """Indices of the clock states of ``sat``."""
+        s = self._clock_slice[sat]
+        return np.arange(s.start, s.stop)
+
+    def position_rss(self, P: np.ndarray, sat: str) -> float:
+        """sqrt(trace of the 3x3 position block of P) [km] of satellite ``sat``."""
+        i = self.orbit_indices(sat)[:3]
+        return float(np.sqrt(np.trace(P[np.ix_(i, i)])))
+
+    def velocity_rss(self, P: np.ndarray, sat: str) -> float:
+        """sqrt(trace of the 3x3 velocity block of P) [km/s]."""
+        i = self.orbit_indices(sat)[3:]
+        return float(np.sqrt(np.trace(P[np.ix_(i, i)])))
+
+    def clock_rss(self, P: np.ndarray, sat: str) -> float:
+        """Square root of the clock bias variance P[bias, bias] [s] of ``sat`` (the time error)."""
+        i = self.clock_indices(sat)[0]
+        return float(np.sqrt(P[i, i]))
+
+    # -- step quantities ----------------------------------------------------------------------
+    def step_matrices(self, k: int):
+        """(Phi, Psi, G) for the step from epoch k to k+1, in physical units."""
+        Phi = self._Phi0.copy()
+        Psi = self._Psi0.copy()
+        for name, arc in self.arcs.items():
+            osl = self._orbit_slice[name]
+            Phi[osl, osl] = arc.phi_step[k]
+            for pi, col in self._dyn_x:
+                Phi[osl, col] = arc.psi_step[k][:, pi]
+            for pi, col in self._dyn_c:
+                Psi[osl, col] = arc.psi_step[k][:, pi]
+        return Phi, Psi, self._G
+
+    # -- rows ---------------------------------------------------------------------------------
+    def _assemble_rows(self):
+        n, nc, et0, dt = self.n, self.n_c, self.et[0], self.dt
+        mats, epochs, sig, val = [], [], [], []
+        used = set()
+        self._used_partials = used
+        for blk in self.blocks:
+            idx = np.rint((blk.et - et0) / dt).astype(int)
+            if not np.allclose(et0 + idx * dt, blk.et, rtol=0.0, atol=1e-6) or idx.min() < 0 or idx.max() >= self.n_epochs:
+                raise ValueError(f"block {blk.kind} {blk.participants}: epochs are not on the grid")
+            m = len(idx)
+            H = np.zeros((m, n + nc))
+            sats = {"range": 1, "range_rate": 1, "pseudorange": 1, "crosslink_range": 2, "time_transfer": 0}[blk.kind]
+            for j in range(sats):
+                nm = blk.participants[j]
+                if nm not in self._orbit_slice:
+                    raise ValueError(f"block {blk.kind} needs the orbit of satellite {nm}")
+                sl = self._orbit_slice[nm]
+                H[:, sl] += blk.H_x[:, 6 * j:6 * j + 6]
+            for pname, arr in blk.partials.items():
+                arr = np.asarray(arr, dtype=float)
+                if pname in self._ix:
+                    H[:, self._ix[pname]] += arr
+                    used.add(pname)
+                elif pname in self._ic:
+                    H[:, n + self._ic[pname]] += arr
+                    used.add(pname)
+                elif pname in self.ignore_partials:
+                    continue
+                elif not np.any(arr):
+                    continue
+                else:
+                    raise ValueError(f"measurement {blk.kind} {blk.participants} depends on {pname}, which is "
+                                     "neither estimated nor considered nor listed in ignore_partials")
+            mats.append(sp.csr_matrix(H))
+            epochs.append(idx)
+            sig.append(np.asarray(blk.sigma, dtype=float))
+            val.append(np.asarray(blk.value, dtype=float))
+        if mats:
+            epoch = np.concatenate(epochs)
+            self._order = np.argsort(epoch, kind="stable")
+            self._H = sp.vstack(mats, format="csr")[self._order]
+            self.row_epoch = epoch[self._order]
+            self.row_sigma = np.concatenate(sig)[self._order]
+            self.row_value = np.concatenate(val)[self._order]
+        else:
+            self._order = np.zeros(0, dtype=int)
+            self._H = sp.csr_matrix((0, n + nc))
+            self.row_epoch = np.zeros(0, dtype=int)
+            self.row_sigma = np.zeros(0)
+            self.row_value = np.zeros(0)
+        self._ptr = np.searchsorted(self.row_epoch, np.arange(self.n_epochs + 1))
+        self.n_rows = len(self.row_epoch)
+
+    def stack_values(self, values: Sequence[np.ndarray]) -> np.ndarray:
+        """Concatenate per-block value arrays (one per block, in the order of ``blocks``) into the row
+        order of the filter, shape (n_rows,) (or (n_rows, K) if the arrays are (m, K))."""
+        return np.concatenate([np.asarray(v) for v in values], axis=0)[self._order]
+
+    def rows(self, k: int):
+        """(H_x (m, n), H_c (m, n_c), sigma (m,)) of the rows at epoch k."""
+        a, b = self._ptr[k], self._ptr[k + 1]
+        H = self._H[a:b].toarray()
+        return H[:, :self.n], H[:, self.n:], self.row_sigma[a:b]
+
+    # -- run ----------------------------------------------------------------------------------
+    def make_estimator(self, n_rhs: int = 1, backend: str = "srif", prior: bool = True):
+        """A fresh :class:`SRIF` (``"srif"``) or :class:`ConsiderKF` (``"kf"``) with this problem's prior.
+
+        With ``prior=False`` (SRIF only) the prior carries no information (sigma infinite) and the
+        prior sigmas only set the scaling: R then is the square root of the information of the data
+        alone, used to look for rank deficiency (datum defects).
+        """
+        if not prior:
+            if backend != "srif":
+                raise ValueError("a prior-free run needs the information form")
+            return SRIF(self.names_x, self.groups, np.full(self.n, np.inf), n_rhs=n_rhs, x_scale=self.sigma_prior)
+        cls = {"srif": SRIF, "kf": ConsiderKF}[backend]
+        return cls(self.names_x, self.groups, self.sigma_prior, n_rhs=n_rhs)
+
+    def run(self, y=None, backend: str = "srif", output: Sequence[int] | None = None, n_rhs: int | None = None,
+            prior: bool = True) -> RunResult:
+        """Run the filter over the arc.
+
+        Parameters
+        ----------
+        y : (n_rows,) or (n_rows, n_rhs), optional
+            Residuals (data minus reference prediction), in the row order of :attr:`row_value`
+            (:meth:`stack_values`). None runs the covariance recursion alone (zero residuals).
+        backend : ``"srif"`` or ``"kf"``
+        prior : bool
+            False for a run without prior information (:meth:`make_estimator`); the consider and
+            covariance outputs of such a run are not defined while R is singular.
+        output : epoch indices at which to record a :class:`Snapshot` (after the update at that
+            epoch); default the last epoch. Negative indices count from the end.
+        """
+        if y is None:
+            K = 1 if n_rhs is None else n_rhs
+            y = np.zeros((self.n_rows, K))
+        y = np.asarray(y, dtype=float)
+        if y.ndim == 1:
+            y = y[:, None]
+        if y.shape[0] != self.n_rows:
+            raise ValueError(f"y must have {self.n_rows} rows")
+        K = y.shape[1]
+        out = {int(k) % self.n_epochs for k in (output if output is not None else [-1])}
+        est = self.make_estimator(K, backend, prior)
+        rss = np.zeros((self.n_epochs, K))
+        snaps = []
+        for k in range(self.n_epochs):
+            if k > 0:
+                Phi, Psi, G = self.step_matrices(k - 1)
+                est.time_update(Phi, Psi, G)
+            a, b = self._ptr[k], self._ptr[k + 1]
+            if b > a:
+                Hx, Hc, sg = self.rows(k)
+                rss[k] = est.measurement_update(y[a:b], Hx, Hc, sg)
+            if k in out:
+                if not prior:
+                    snaps.append(Snapshot(k, float(self.et[k]), None, None, None, None, None, est.condition_number()))
+                else:
+                    snaps.append(Snapshot(k, float(self.et[k]), est.estimate(), est.covariance(), est.sensitivity(),
+                                          est.consider_covariance(), est.group_contributions(),
+                                          est.condition_number() if backend == "srif" else None))
+        return RunResult(snaps, rss, est)
