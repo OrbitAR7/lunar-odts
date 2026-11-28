@@ -433,13 +433,184 @@ is the truncation of the integrals at 200 chip-rate units). Values: 23.0 m, 9.5 
 | Light time (1.28 s Earth-Moon) | the Moon moves about 1.3 km (1.02 km/s times 1.28 s); the line of sight to an Earth station or GPS satellite turns by about 3 microrad | for the partial derivatives negligible; for the range it is a bias of order 1 km if not modelled, so real data needs the light-time iteration |
 | Troposphere | zenith delay about 2.3 m, about 13 m at 10 degrees elevation before calibration | textbook estimate, not computed; DSN calibrations leave centimetres |
 | Ionosphere, solar plasma | metres at S band, centimetres at X and Ka band; GNSS L1 through the plasmasphere not computed | not computed |
-| Relativistic range delay, clock rate | not computed | see the clocks section |
+| Relativistic range delay (Shapiro) | not computed; 2GM/c^2 ln[(r1+r2+rho)/(r1+r2-rho)]: crosslink up to 0.26 mm (Moon, grazing, rho 20 000 km), Earth station to a lunar satellite about 36 mm (Earth, satellite overhead) and about 7.6 m from the Sun's potential on the Earth-Moon path (a coordinate-time effect common to all links) | order-of-magnitude values from the formula; belongs to the measurement model, not to the clock model |
+| Relativistic clock rate | in `relativity.py`, see the proper-time section | |
 | Plate motion of the DSN stations | applied (0.8 m by 2026) | |
 
 
 ## Clocks
 
-To be written.
+Code: `clocks.py`; filter parameters in `parameters.py` (`clock_parameters`). Units: seconds throughout.
+
+### State and noise model
+
+State x = [b, d] (two-state) or [b, d, a] (three-state): phase (time) offset b [s], fractional frequency
+offset d [s/s], drift rate a [1/s]. Continuous model (Zucca and Tavella 2005): db/dt = d + w1,
+dd/dt = a + w2, da/dt = w3, white noises with two-sided densities q1 [s] (white FM), q2 [1/s]
+(random-walk FM), q3 [1/s^3] (random-run FM). Exact discretisation x_{k+1} = Phi(dt) x_k + w_k,
+Phi = [[1, dt, dt^2/2], [0, 1, dt], [0, 0, 1]], w_k ~ N(0, Q(dt)) with
+
+    Q11 = q1 dt + q2 dt^3/3 + q3 dt^5/20,  Q12 = q2 dt^2/2 + q3 dt^4/8,  Q13 = q3 dt^3/6,
+    Q22 = q2 dt + q3 dt^3/3,               Q23 = q3 dt^2/2,               Q33 = q3 dt
+
+(two-state: q3 = 0, upper-left 2x2). These are the integrals of Phi(s) diag(q) Phi(s)^T over [0, dt]; the
+printed equations of the paper could not be read (paywalled), so no equation number is cited. They are
+verified by (i) the semigroup identity Q(2 dt) = Phi Q(dt) Phi^T + Q(dt) to 1e-13 (dt from 1 s to one day), (ii) exact
+rational arithmetic: the variance of the second difference of the discretised phase equals
+q1/tau + q2 tau/3 exactly (and q3 tau^3/20 after the drift level is removed), and (iii) a sample-covariance test of the simulator. Q spans some 40 orders of
+magnitude between entries (for the CSAC at dt = 1 s Q11 is 1e-19 s^2 and Q22 about 3e-27); it is factored
+as D L L^T D with D = sqrt(diag Q) and L the Cholesky factor of the unit-diagonal correlation matrix; a matrix that
+is not positive definite raises.
+
+Model Allan variance: sigma_y^2(tau) = q1/tau + q2 tau/3 + q3 tau^3/20.
+
+**The q3 term is conditional.** The Allan variance of random-run noise (frequency exponent -4) does not
+converge. q3 tau^3/20 is the value conditional on the drift-rate realisation: it is the variance of the second
+difference of the phase once the drift level a at the window centre is removed (proved by exact rational
+arithmetic in the tests). The unconditioned Allan variance of a simulated three-state clock grows with time since the
+start: a(t) is a random walk with Var a = q3 t, its level adds a(t)^2 tau^2/2 to a window centred at t, and for a window at the
+start with a(0) = 0 the exact coefficient is 23/60, not 1/20. For q3 = 1e-40 the mean overlapping Allan variance of
+a 1e5 s series is 54 to 5.7e4 times q3 tau^3/20 at tau = 1e4 to 10 s (measured, K = 200); a Monte Carlo of the conditional form (K = 2000)
+reproduces q3 tau^3/20. `ClockModel.adev` returns the conditional value when q3 > 0. None of the four clock classes uses q3, so
+no acceptance test is run on an unconditioned random-run ADEV.
+
+Flicker FM, flicker PM, white PM and the deterministic drift are not represented. A flicker floor is not
+a feature of the model: q1/tau + q2 tau/3 has a minimum 2 sqrt(q1 q2/3) at tau = sqrt(3 q1/q2) and no flat part.
+
+### Estimator, edf and intervals
+
+`overlapping_adev(x, tau0, m)`: NIST SP 1065 (Riley 2008) section 5.2.4, eq. (11), from phase data (checked
+against an explicit-loop implementation of eq. (10) from frequency data, hand examples and the exact
+result D tau/sqrt(2) for a quadratic phase). The chi-square interval is section 5.3.2, eq. (44)-(45).
+
+*Exact edf.* For the exactly sampled two-state clock the second differences D_k = x_{k+2m} - 2 x_{k+m} + x_k are stationary
+and Gaussian, with autocovariance gamma(h) = sum_{j=h}^{2m-1} g_j^T Q g_{j-h} (support lag 2m - 1; g_j = (-1, (1+j) tau0) for
+j < m and (+1, (2m-1-j) tau0) for j >= m, Q = Q(tau0); white-FM and RW-FM parts are summed in Q). With n = N - 2m the estimate is a quadratic form and
+edf = (tr C)^2/tr(C^2) = [n gamma(0)]^2 / [n gamma(0)^2 + 2 sum_{h=1}^{2m-1} (n-h) gamma(h)^2], O(m) per averaging factor
+(`ClockModel.edf`; it equals the brute-force N x N covariance form to 1e-10 in the tests). This is what the confidence
+intervals of the reproduction test use.
+
+*NIST Table 5.* `adev_edf_nist` keeps the approximations of section 5.4.1 Table 5 (read in the document): white FM edf =
+[3(N-1)/(2m) - 2(N-2)/N] 4m^2/(4m^2 + 5); random-walk FM edf = (N-2)/m [(N-1)^2 - 3m(N-1) + 4m^2]/(N-3)^2, N phase points. They
+are the formulas for discretely sampled power-law noise (RW FM: the phase is the cumulative sum of a discrete random walk of the
+frequency). Finding: for an exactly sampled continuous clock they differ from the exact edf. NIST/exact for RW FM (N = 1001):
+1.126, 1.066, 1.013 at m = 1, 10, 50 (1000.0 against 888.1, 97.3 against 91.3, 17.25 against 17.03), i.e. Table 5 overestimates
+the edf by 13 % at m = 1; for white FM it is within 0.1 % at m = 1, 10 and 0.7 % at m = 50. Monte Carlo (K = 2000, tolerance 3 sqrt((2 + 12/nu)/K)):
+exact edf against the exactly sampled process, MC/exact = 1.005, 0.986, 1.021 (white FM) and 1.000, 0.975, 0.972 (RW FM);
+Table 5 against its own discrete processes, MC/formula = 1.006, 0.985, 1.014 (white FM) and 1.003, 0.955, 1.018 (RW FM). All within tolerance.
+
+### Clock classes
+
+Everything not in the anchor column is an assumption. `drift_rate_sigma` is the prior sigma of the
+deterministic drift rate, never part of q3.
+
+| class | anchor (source) | q1 [s] | q2 [1/s] | assumption |
+|---|---|---|---|---|
+| `csac` | SA.45s table: 3e-10, 1e-10, 3e-11, 1e-11 at 1, 10, 100, 1000 s | 9.487e-20 | 2.846e-27 | q1 by least squares of ln ADEV on the white-FM law (log residuals +-0.026); q2 from the crossover rule with tau_c = 1e4 s. Aging < 9e-10 per month (30 d) = 3.47e-16 /s as `drift_rate_sigma`. |
+| `uso` | GRAIL, "below 1e-13 over 1 to 100 s" (secondary) | 9.901e-27 | 2.970e-28 | model ADEV exactly 1e-13 at 1 s and 100 s |
+| `rafs` | Safran RAFS "< 3e-14 at 1e4 s" | 9e-24 | 2.7e-33 | q1 = (3e-14)^2 1e4; tau_c = 1e5 s |
+| `phm` | SpectraTime PHM "< 7e-15 at 1e4 s", floor "< 3e-15", drift < 1e-15/day | 4.9e-25 | 1.47e-34 | q1 = (7e-15)^2 1e4; tau_c = 1e5 s; drift prior 1e-15/day |
+
+Crossover rule: q2 = 3 q1/tau_c^2 (white-FM and RW-FM variances are equal at tau_c).
+
+Model ADEV (the anchors in the sources are quoted above; model values below):
+
+| class | 1 s | 10 s | 100 s | 1e3 s | 1e4 s | 1e5 s | 1 day |
+|---|---|---|---|---|---|---|---|
+| `uso` | 1.00e-13 | 4.45e-14 | 1.00e-13 | 3.15e-13 | 9.95e-13 | 3.15e-12 | 2.92e-12 |
+| `csac` | 3.08e-10 | 9.74e-11 | 3.08e-11 | 9.79e-12 | 4.36e-12 | 9.79e-12 | 9.11e-12 |
+| `rafs` | 3.00e-12 | 9.49e-13 | 3.00e-13 | 9.49e-14 | 3.01e-14 | 1.34e-14 | 1.35e-14 |
+| `phm` | 7.00e-13 | 2.21e-13 | 7.00e-14 | 2.21e-14 | 7.03e-15 | 3.13e-15 | 3.15e-15 |
+
+Departure from a flat or published floor: the USO model dips to 4.45e-14 at 10 s, 0.45 of the stated flat 1e-13
+(minimum 2 sqrt(q1 q2/3) at tau = 10 s), because a flicker floor cannot be represented; the PHM model
+minimum is 3.13e-15 at 1e5 s against the stated floor "< 3e-15" (4 % above), which is the justification of
+tau_c = 1e5 s for the maser; the CSAC curve is 3 % off the table at the four anchors (alternating residuals, the table is
+3, 1, 3, 1 times a power of ten rather than tau^(-1/2)). The CSAC model rises beyond tau_c = 1e4 s to 9.8e-12 at
+1e5 s, which is unpublished extrapolation.
+
+### Filter interface
+
+`clock_parameters(id, n_states)`: `clk_<id>` (`clock_bias`, s), `clkd_<id>` (`clock_drift`, s/s) and, for three
+states, `clka_<id>` (`clock_drift_rate`, 1/s). The bias name is the one the measurement functions use
+(`clk_<satellite>`, `clk_rx`; the partial is +-c), so callers need no change. `ClockModel.block(dt)` returns
+(Phi, Q).
+
+## Relativistic proper time
+
+Code: `relativity.py`, `gravity.harmonic_potential`. Units km, s, km^2/s^2; frame MCI (ICRF axes, Moon-centred), time argument
+ET (TDB seconds past J2000).
+
+### Equations
+
+Proper time tau of the satellite clock against lunar coordinate time TCL, to order c^-2:
+d tau/d TCL = 1 - [U + v^2/2]/c^2, with U = U_moon + U_tid,Earth + U_tid,Sun. U_moon is GRGM1200A to the
+degree of the force model (positive: GM/r + ...) in the same MOON_PA rotation as the force; for an external body of mass
+GM_b at r_b relative to the Moon the exact tidal form is U_tid = GM_b[1/|r_b - x| - 1/|r_b| - x.r_b/|r_b|^3] (the external
+potential minus its value and gradient at the Moon's centre, which belong to the definition of TCL and to the free fall
+of the LCRS). `tidal_potential` evaluates it without cancellation: with q = x.(x - 2 r_b)/r_b^2, s = sqrt(1+q),
+delta = |x|^2/r_b^2, U_tid = (GM_b/r_b)[h(q) - delta/2], h = q^2 (s+2)/(2 s (1+s)^2) (exact identity for 1/s - 1 + q/2). It agrees with a 60-digit
+decimal evaluation to 1e-12 relative and with the Legendre series sum_{n=2}^{8} GM_b x^n/d^{n+1} P_n(cos psi) to the bound of the
+remaining terms, at x = 2000, 10 000 and 20 000 km for the Earth and the Sun. `harmonic_potential` uses the same normalised
+recursion as the acceleration (U = (GM/R) Re sum K_nm Z_nm); its gradient equals `harmonic_acceleration` to 6e-12 relative
+(50 random points, degree 50, r = 1750 to 20 000 km), the degree-2 hand value to 1e-14 and an independent
+implementation (`tests/sh_reference.py`) to 1e-12.
+
+Integration constant: tau - TCL = 0 at the first epoch of the arc (the clock is synchronised at the start). Quadrature:
+composite 8-node Gauss-Legendre per 3600 s interval, states at the nodes from one `propagate` call; halving to 1800 s changes tau - TCL over 14 days
+by 1.1e-15 s (full model, S-ELFO satellite 1); the interval of 7200 s was rejected because it gave 1.1e-11 s near day 7. The tables
+use ET as the argument of tau - TCL.
+
+Composition: tau - TDB = (tau - TCL) + (TCL - TCB) + (TCB - TDB), with TCL - TCB at the satellite from `timescales.tcl_minus_tcb_at` (including the
+-v_M . r/c^2 position term) and TCB - TDB from `timescales.tcb_minus_tdb`; `proper_minus_tdb` is that sum.
+
+Keplerian closed form (derived in the docstring of `keplerian_periodic_term`): tau - t = -[(3 mu/(2a))(t - t0) + 2 sqrt(mu a) e (sin E - sin E0)]/c^2,
+mean rate -3 mu/(2 a c^2) and periodic term -2 r.v/c^2. Two-body S-ELFO satellite 1 (a = 9750.73 km, e = 0.67207): amplitude 103.41 ns, mean rate
+-8.392e-12 (-0.7251 us/day); the integrated periodic part agrees with the closed form to 3.6e-13 s = 3.5e-6 of the amplitude over 14 days (limit 1 %);
+the mean rate over whole orbits agrees to better than 1e-6 (tests).
+
+### Sizes, 14 days, full truth model (degree 50, Earth, Sun, SRP, tide), ranges over the six satellites of each design
+
+Rates are dimensionless, integrals over the worst half-orbit window (12 h S-ELFO, 6 h CLFO) of the term itself.
+
+| term | S-ELFO max rate | S-ELFO half-orbit integral | CLFO max rate | CLFO half-orbit integral |
+|---|---|---|---|---|
+| GM/r | 1.7e-11 to 1.9e-11 | 330 ns, 99 m | 8.9e-12 | 192 ns, 58 m |
+| lunar harmonics, degree >= 2 | 4.7e-16 to 8.3e-16 | 0.0015 ns | 1.2e-16 | 0.001 ns |
+| Earth tidal | 8.9e-15 to 1.07e-14 | 0.28 to 0.35 ns, 0.08 to 0.10 m | 2.6e-15 to 3.1e-15 | 0.017 ns |
+| Sun tidal | 3e-17 to 6e-17 | 0.002 ns | 1e-17 to 2e-17 | 1e-4 ns |
+| v^2/2 | 1.4e-11 to 1.6e-11 | 210 ns, 63 m | 4.5e-12 | 96 ns, 29 m |
+| sum | 3.1e-11 to 3.6e-11 | 540 ns, 162 m | 1.33e-11 | 288 ns, 86 m |
+
+(The effect on the periodic part, with the mean removed over the window, is 87 to 92 ns for each of GM/r and v^2/2 for S-ELFO and 0.1 ns for CLFO.) The Earth tidal term
+confirms the analytic estimate (about 1e-14 at 9750 km, below 1 ns per half orbit); the lunar harmonic term is a thousand times smaller still.
+
+Mean rate of tau - TCL over 14 days: S-ELFO -0.7243 to -0.7309 us/day (satellites 1 to 6: -0.7309, -0.7244, -0.7264, -0.7243, -0.7248, -0.7251);
+CLFO -1.1511 to -1.1513 us/day. Relative to a clock at rest on the lunar surface, whose rate against TCL is -L_L with
+L_L = GM/(R c^2) = 3.1398e-11 (2.713 us/day; GM DE440, R the IAU mean radius 1737.4 km; monopole only, no rotation or
+topography, close to the 3.14e-11 of Defraigne et al.), the satellites gain +1.982 to +1.989 us/day (S-ELFO) and +1.562 us/day (CLFO).
+
+Periodic part: (tau - TCL) minus a linear fit over the 14-day arc compared with -2 r.v/c^2 (detrended by the same fit): S-ELFO amplitude 105 to 111 ns
+(half the range; the actual eccentricity varies between 0.631 and 0.708), maximum residual 0.73 to 1.71 ns (0.22 to 0.51 m); CLFO
+residual 0.23 to 0.37 ns (0.07 to 0.11 m). The residual is the Earth's third-body perturbation of the orbit: for S-ELFO satellite 1 the field-only model (degree 50, no third body,
+SRP or tide) leaves 0.020 ns, Earth only 1.703 ns, Sun only 0.004 ns, SRP only 0.014 ns. J2-type terms contribute
+through the potential at most 0.003 ns, the Earth tidal potential term up to 0.45 ns. CLFO is nominally circular but its eccentricity grows to 0.0014 to 0.0018 over the arc, so
+the periodic term is 0.26 to 0.37 ns (0.08 to 0.11 m) instead of zero.
+
+Orbit-clock coupling: an orbit error (dr, dv) changes the correction -2 r.v/c^2 by 2(v.dr + r.dv)/c^2. For dr = 10 m and dv = 1 mm/s at the largest |v| and |r| of the arc this
+is at most 4.5e-13 s (0.13 mm) for S-ELFO and 3.4e-13 s (0.10 mm) for CLFO, three orders of magnitude below
+the 0.3 m crosslink noise: the relativistic correction needs no partial derivatives in the filter.
+
+Run time: 11 to 16 s per 14-day satellite (one propagation with 2688 nodes, rtol 1e-12, degree 50), 150 s for the 12 satellites.
+
+### Neglected, with sizes
+
+- dTCL/dET - 1 = 6.8e-10 multiplying the rate: 5e-21 in rate, 7e-15 s over 14 days.
+- Order c^-4 terms: of order (U/c^2)^2 ~ 1e-22 in rate, about 1e-16 s over 14 days.
+- The potential of the lunar solid tide (k2 times the tidal potential, below 1e-3 of the Earth tidal term).
+- Shapiro delay of the signals (measurement model, not omitted from the physics but not present in the measurement code; see the table of neglected measurement effects): about 0.26 mm for a crosslink,
+  36 mm for an Earth station to a lunar satellite from the Earth's potential, 7.6 m from the Sun's potential on the Earth-Moon path.
+- The choice of ET instead of TCL as the argument of tau - TCL (rate times the 1 s difference, 1e-11 s).
 
 ## Estimator
 

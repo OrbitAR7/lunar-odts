@@ -60,7 +60,7 @@ from . import constants as K
 from . import data
 
 __all__ = [
-    "GravityField", "harmonic_acceleration", "coefficient_partials", "degree_spectrum",
+    "GravityField", "harmonic_acceleration", "harmonic_potential", "coefficient_partials", "degree_spectrum",
     "normalisation", "tide_unit_coefficients", "TIDE_TERMS",
 ]
 
@@ -294,6 +294,31 @@ def harmonic_acceleration(r_bf, cbar, sbar, gm: float, r_ref: float, n_max: int 
             w2 = _adjoint(W1[j], i, t)
             G[i, j] = G[j, i] = np.sum((w2 * Z).real)
     return a, G * (gm / r_ref**3)
+
+
+def harmonic_potential(r_bf, cbar, sbar, gm: float, r_ref: float, n_max: int | None = None,
+                       central: bool = True) -> float:
+    """Gravitational potential U [km^2/s^2] (positive: U = GM/r + ...) at a body-fixed position.
+
+    Parameters as in :func:`harmonic_acceleration`; ``central=False`` drops the (0, 0) term (the
+    result is then the potential of degrees 1 and above, degree 1 being zero to the accuracy of
+    the coefficients when the origin is the centre of mass).
+
+    Notes
+    -----
+    U = (GM/R) sum_nm [C_nm V_nm + S_nm W_nm] = (GM/R) Re sum_nm K_nm Z_nm with K_nm = C_nm - i S_nm and
+    Z_nm = V_nm + i W_nm (M&G 2000, eq. 3.25-3.27); the same normalised recursion and weights as the
+    acceleration (module docstring): the normalised Zbar_nm = N_nm Z_nm = (R/r)^(n+1) Pbar_nm(sin phi)
+    e^(i m lambda), so U = (GM/R) sum (Cbar_nm Re Zbar_nm + Sbar_nm Im Zbar_nm) up to the
+    normalisation, which the code removes exactly as for the acceleration.
+    """
+    r_bf = np.asarray(r_bf, dtype=float)
+    if n_max is None:
+        n_max = cbar.shape[0] - 1
+    t = _tables(n_max)
+    Z = _recursion(r_bf, r_ref, t)
+    W0 = _weights(cbar, sbar, n_max, t, central)
+    return float(np.sum((W0 * Z).real) * (gm / r_ref))
 
 
 def _dz(Z: np.ndarray, n: int, m: int, t: _Tables) -> np.ndarray:

@@ -99,3 +99,18 @@ def acceleration_gradient(r_vec, cbar, sbar, gm, r_ref, n_max, central=True, gra
     H = np.triu(H) + np.triu(H, 1).T
     E = np.array([er, ep, el])
     return a, E.T @ H @ E
+
+
+def potential(r_vec, cbar, sbar, gm, r_ref, n_max, central=True):
+    """Potential U [km^2/s^2] = (GM/r) sum_n (R/r)^n sum_m Pbar_nm(sin phi) (Cbar_nm cos m lam + Sbar_nm sin m lam)."""
+    x, y, z = r_vec
+    r = np.sqrt(x * x + y * y + z * z)
+    phi = np.arcsin(z / r)
+    lam = np.arctan2(y, x)
+    P = legendre(n_max, phi)[0]
+    m_idx = np.arange(n_max + 1)
+    gc = cbar[: n_max + 1, : n_max + 1] * np.cos(m_idx * lam) + sbar[: n_max + 1, : n_max + 1] * np.sin(m_idx * lam)
+    total = 0.0
+    for n in range(0 if central else 1, n_max + 1):
+        total += (r_ref / r) ** n * np.sum(P[n, : n + 1] * gc[n, : n + 1])
+    return gm / r * total

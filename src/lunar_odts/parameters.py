@@ -23,9 +23,12 @@ kind                  meaning                                     names
 ``k2``                offset of the lunar Love number k2 [-]      ``k2``
 ``station_offset``    station position offset [km], body-fixed    ``stn_<name>_x/y/z``
 ``eop_rotation``      ITRF93 -> J2000 error angles [rad]          ``eop_rot_x/y/z``
-``gnss_orbit_offset`` GNSS satellite offset [km], J2000 axes      ``gps_<prn>_x/y/z``
-``gnss_clock``        GNSS satellite clock offset [s]             ``gps_<prn>_clk``
+``gnss_orbit_offset`` GNSS satellite offset [km], J2000 axes      ``gps_<slot>_x/y/z``
+``gnss_clock``        GNSS satellite clock offset [s]             ``gps_<slot>_clk``
 ``range_bias``        range bias of a station [km]                ``rbias_<name>``
+``clock_bias``        clock phase (time) offset [s]               ``clk_<id>``
+``clock_drift``       clock fractional frequency offset [s/s]     ``clkd_<id>``
+``clock_drift_rate``  clock frequency drift rate [1/s]            ``clka_<id>``
 ====================  ==========================================  ==========================
 """
 
@@ -37,7 +40,7 @@ __all__ = [
     "Parameter", "srp_scale_parameter", "gravity_parameter", "pa_rotation_parameters",
     "earth_offset_parameters", "sun_offset_parameters", "gm_moon_parameter", "k2_parameter",
     "station_offset_parameters", "eop_rotation_parameters", "gnss_orbit_offset_parameters",
-    "gnss_clock_parameter", "range_bias_parameter",
+    "gnss_clock_parameter", "range_bias_parameter", "clock_parameters",
 ]
 
 _AXES = "xyz"
@@ -124,16 +127,32 @@ def eop_rotation_parameters() -> list[Parameter]:
     return [Parameter(f"eop_rot_{a}", "eop_rotation", axis=i) for i, a in enumerate(_AXES)]
 
 
-def gnss_orbit_offset_parameters(prn: str) -> list[Parameter]:
-    """Offsets [km] of a GNSS satellite's position in J2000 axes (orbit error), nominal 0."""
-    return [Parameter(f"gps_{prn}_{a}", "gnss_orbit_offset", axis=i) for i, a in enumerate(_AXES)]
+def gnss_orbit_offset_parameters(slot: str) -> list[Parameter]:
+    """Offsets [km] of the position of a GNSS satellite (slot ID such as "A1") in J2000 axes, nominal 0."""
+    return [Parameter(f"gps_{slot}_{a}", "gnss_orbit_offset", axis=i) for i, a in enumerate(_AXES)]
 
 
-def gnss_clock_parameter(prn: str) -> Parameter:
+def gnss_clock_parameter(slot: str) -> Parameter:
     """Clock offset [s] of a GNSS satellite (the pseudorange changes by -c times it), nominal 0."""
-    return Parameter(f"gps_{prn}_clk", "gnss_clock")
+    return Parameter(f"gps_{slot}_clk", "gnss_clock")
 
 
 def range_bias_parameter(station: str) -> Parameter:
     """Range bias [km] of a ground station, nominal 0."""
     return Parameter(f"rbias_{station}", "range_bias")
+
+
+def clock_parameters(clock_id: str, n_states: int = 2) -> list[Parameter]:
+    """Clock state parameters of the clock ``clock_id`` (a satellite name or ``"rx"``).
+
+    Two states: phase offset ``clk_<id>`` [s] and fractional frequency offset ``clkd_<id>`` [s/s];
+    three states add the drift rate ``clka_<id>`` [1/s]. The bias name is the one the measurement
+    functions already use (``clk_<id>``, partial +-c in :mod:`lunar_odts.measurements`).
+    Nominal 0; no dynamics partials (the clock is propagated by :mod:`lunar_odts.clocks`).
+    """
+    if n_states not in (2, 3):
+        raise ValueError("n_states must be 2 or 3")
+    out = [Parameter(f"clk_{clock_id}", "clock_bias"), Parameter(f"clkd_{clock_id}", "clock_drift")]
+    if n_states == 3:
+        out.append(Parameter(f"clka_{clock_id}", "clock_drift_rate"))
+    return out
