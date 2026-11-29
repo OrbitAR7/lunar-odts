@@ -139,9 +139,11 @@ def markdown_table(manifest: dict) -> str:
         "Downloads go to a `.part` file and are renamed only after the size matches; a mismatch "
         "deletes the partial file and exits with a non-zero status. For a file whose SHA-256 is "
         "still pending, `--record` writes the digest, size and date into `data/manifest.json`, and "
-        "`--write-markdown` regenerates this table from it. The size of "
-        "`earth_000101_270222_261126.bpc` is taken from the NAIF listing of the rolling "
-        "high-precision Earth file and is checked on first download. An entry with a parent "
+        "`--write-markdown` regenerates this table from it. NAIF replaces the high-precision Earth "
+        "file every few days and does not keep old versions, so the copy used here "
+        "(`earth_000101_270222_261126.bpc`, from "
+        "<https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/>) is downloaded from the "
+        "`data-v1` release of this repository. An entry with a parent "
         "(`grgm1200a_n100.tab`, from `gggrx_1200a_sha.tab`) is not downloaded: the fetch script "
         "regenerates it by degree truncation when it is missing, and its URL is the parent's.",
     ]

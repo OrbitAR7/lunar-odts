@@ -75,11 +75,12 @@
     {
       "name": "earth_000101_270222_261126.bpc",
       "path": "kernels/earth_000101_270222_261126.bpc",
-      "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/earth_000101_270222_261126.bpc",
+      "url": "https://github.com/OrbitAR7/lunar-odts/releases/download/data-v1/earth_000101_270222_261126.bpc",
       "size": 5170176,
       "sha256": "43998668331dfb9223ea3e196a6cb10daf0171aab66759237af246136c98a14b",
-      "retrieved": "2026-11-27",
-      "purpose": "High-precision Earth orientation (ITRF93) for Earth stations"
+      "retrieved": "2026-11-27 (from NAIF; mirrored in the data-v1 release)",
+      "purpose": "High-precision Earth orientation (ITRF93) for Earth stations",
+      "source": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/earth_000101_270222_261126.bpc"
     },
     {
       "name": "gggrx_1200a_sha.tab",

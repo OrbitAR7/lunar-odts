@@ -37,7 +37,7 @@ class DataFile:
     path : str
         Path relative to the data directory, with forward slashes.
     url : str
-        Source URL (https).
+        Download URL (https).
     size : int
         Size in bytes of the file as served by the source.
     sha256 : str or None
@@ -49,6 +49,8 @@ class DataFile:
     derived_from : str or None
         Name of the manifest entry this file is computed from (for example by degree truncation)
         instead of being downloaded. ``url`` is then the parent's URL. Default None.
+    source : str or None
+        Original URL when ``url`` is a mirror (the original is no longer served). Default None.
     """
 
     name: str
@@ -59,6 +61,7 @@ class DataFile:
     retrieved: str | None
     purpose: str
     derived_from: str | None = None
+    source: str | None = None
 
 
 def _repo_data_dir() -> Path:

@@ -16,7 +16,7 @@ LOCAL_KERNELS = [
     "pck00011.tpc",
 ]
 KEYS = {"name", "path", "url", "size", "sha256", "retrieved", "purpose"}
-OPTIONAL_KEYS = {"derived_from"}
+OPTIONAL_KEYS = {"derived_from", "source"}
 
 
 def _load_fetch_module():
