@@ -1,0 +1,156 @@
+[
+ {
+  "design": "s_elfo",
+  "arch": "A1+A3",
+  "clock": "uso",
+  "age_2mm_h": 10.451591183742096,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1+A3",
+  "clock": "csac",
+  "age_2mm_h": 0.0,
+  "age_1cm_h": 9.149666213873925
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1+A3",
+  "clock": "rafs",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1+A3",
+  "clock": "phm",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1+A2+A3+A4",
+  "clock": "uso",
+  "age_2mm_h": 10.473182272301202,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1+A2+A3+A4",
+  "clock": "csac",
+  "age_2mm_h": 0.0,
+  "age_1cm_h": 9.1506843428921
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1+A2+A3+A4",
+  "clock": "rafs",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1+A2+A3+A4",
+  "clock": "phm",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A2+A3",
+  "clock": "uso",
+  "age_2mm_h": 10.193854393655739,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A2+A3",
+  "clock": "csac",
+  "age_2mm_h": 0.0,
+  "age_1cm_h": 9.132067082040754
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A2+A3",
+  "clock": "rafs",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A2+A3",
+  "clock": "phm",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1",
+  "clock": "uso",
+  "age_2mm_h": 7.640353198505544,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1",
+  "clock": "csac",
+  "age_2mm_h": 0.0,
+  "age_1cm_h": 6.893792827258213
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1",
+  "clock": "rafs",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1",
+  "clock": "phm",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "clfo",
+  "arch": "A1+A3",
+  "clock": "uso",
+  "age_2mm_h": 10.460691170774759,
+  "age_1cm_h": null
+ },
+ {
+  "design": "clfo",
+  "arch": "A1+A3",
+  "clock": "csac",
+  "age_2mm_h": 0.0,
+  "age_1cm_h": 9.149791887448204
+ },
+ {
+  "design": "clfo",
+  "arch": "A1+A3",
+  "clock": "rafs",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "clfo",
+  "arch": "A1+A3",
+  "clock": "phm",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1",
+  "clock": "rafs",
+  "age_2mm_h": null,
+  "age_1cm_h": null
+ },
+ {
+  "design": "s_elfo",
+  "arch": "A1",
+  "clock": "uso",
+  "age_2mm_h": 4.769886090300889,
+  "age_1cm_h": null
+ }
+]

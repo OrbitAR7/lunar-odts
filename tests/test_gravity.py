@@ -245,3 +245,32 @@ def test_degree_spectrum_against_sphere_average(field100):
 def test_recursion_is_finite_at_high_degree(field100):
     a = G.harmonic_acceleration([0.0, 0.0, 1740.0], field100.cbar, field100.sbar, field100.gm, field100.r_ref, 100)
     assert np.all(np.isfinite(a)) and a[2] < 0
+
+
+def _coefficient_partials_loop(r_bf, coeffs, gm, r_ref):
+    # Per-coefficient reference form (the original implementation): one _dz call per coefficient.
+    nmax = max(n for _, n, _ in coeffs)
+    t = G._tables(nmax)
+    Z = G._recursion(np.asarray(r_bf, dtype=float), r_ref, t)
+    out = np.zeros((3, len(coeffs)))
+    for j, (kind, n, m) in enumerate(coeffs):
+        if kind == "S" and m == 0:
+            continue
+        d = G._dz(Z, n, m, t)
+        out[:, j] = (d.real if kind == "C" else d.imag) * (gm / r_ref**2) * t.N[n, m]
+    return out
+
+
+def test_coefficient_partials_vectorised_equals_per_coefficient_form():
+    # Bit-identical to the per-coefficient form, for a degree 2-30 set including S with m = 0 (zero partial).
+    coeffs = [(k, n, m) for n in range(2, 31) for m in range(n + 1) for k in ("C", "S")]
+    rng = np.random.default_rng(4)
+    for _ in range(40):
+        r = rng.standard_normal(3)
+        r *= rng.uniform(1750.0, 20000.0) / np.linalg.norm(r)
+        got = G.coefficient_partials(r, coeffs, 4902.8, 1738.0)
+        assert np.array_equal(got, _coefficient_partials_loop(r, coeffs, 4902.8, 1738.0))
+    assert np.all(got[:, [j for j, c in enumerate(coeffs) if c[0] == "S" and c[2] == 0]] == 0.0)
+    for bad in [("X", 2, 0), ("C", 2, 3), ("S", 3, -1)]:
+        with pytest.raises(ValueError):
+            G.coefficient_partials(np.array([2000.0, 0.0, 0.0]), [bad], 4902.8, 1738.0)

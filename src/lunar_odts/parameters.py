@@ -14,7 +14,8 @@ a rotation R from inertial to body axes (lunar PA frame, ITRF93).
 ====================  ==========================================  ==========================
 kind                  meaning                                     names
 ====================  ==========================================  ==========================
-``srp_scale``         SRP scale eta [-], nominal 1                ``srp_scale``
+``srp_scale``         SRP scale eta [-], nominal 1                ``srp_scale``, or per
+                                                                  satellite ``srp_scale_<sat>``
 ``gravity_C/S``       additive offset of Cbar_nm, Sbar_nm [-]     ``C_n_m``, ``S_n_m``
 ``pa_rotation``       lunar orientation error theta [rad]         ``pa_rot_x/y/z``
 ``earth_offset``      Earth MCI position offset [km]              ``earth_off_x/y/z``
@@ -37,7 +38,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 __all__ = [
-    "Parameter", "srp_scale_parameter", "gravity_parameter", "pa_rotation_parameters",
+    "Parameter", "srp_scale_parameter", "SRP_SCALE_SAT_PREFIX", "gravity_parameter", "pa_rotation_parameters",
     "earth_offset_parameters", "sun_offset_parameters", "gm_moon_parameter", "k2_parameter",
     "station_offset_parameters", "eop_rotation_parameters", "gnss_orbit_offset_parameters",
     "gnss_clock_parameter", "range_bias_parameter", "clock_parameters",
@@ -78,9 +79,21 @@ class Parameter:
     axis: int = 0
 
 
-def srp_scale_parameter() -> Parameter:
-    """SRP scale eta (dimensionless, nominal 1)."""
-    return Parameter("srp_scale", "srp_scale", nominal=1.0, scale=1.0)
+SRP_SCALE_SAT_PREFIX = "srp_scale_"
+
+
+def srp_scale_parameter(sat: str | None = None) -> Parameter:
+    """SRP scale eta (dimensionless, nominal 1).
+
+    Without ``sat`` the name is ``srp_scale``: one scale shared by every satellite. With ``sat`` it is
+    ``srp_scale_<sat>``, the scale of that satellite alone (a constellation has one cannonball
+    area-to-mass ratio and reflectivity per spacecraft); both have kind ``srp_scale`` and the same
+    sensitivity of the satellite's own orbit, d x / d eta = (the response to the acceleration a_srp1 of
+    nominal scale 1). A problem holds either the shared parameter or per-satellite ones, not both
+    (:class:`lunar_odts.odts.OdProblem`).
+    """
+    name = "srp_scale" if sat is None else f"{SRP_SCALE_SAT_PREFIX}{sat}"
+    return Parameter(name, "srp_scale", nominal=1.0, scale=1.0)
 
 
 def gravity_parameter(kind: str, n: int, m: int) -> Parameter:

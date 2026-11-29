@@ -7,3 +7,14 @@ __pycache__/
 .coverage
 build/
 *.egg-info/
+
+# Regenerable bulk outputs of the experiment scripts (rerun the scripts to rebuild them)
+results/e1/cache/
+results/e1/cache_quick/
+results/e4/runs/
+results/e4/stats/
+results/*/quick/
+results/**/*_quick.*
+results/**/*_quick_*
+results/**/*.quick.*
+.DS_Store

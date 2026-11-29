@@ -1,0 +1,21 @@
+{
+ "scenario_60s_sise_pos_p95_window_0_24h": 5.76175583780365,
+ "se": 0.000896180029689503,
+ "scenario_60s_position_rss_age0_mean_m": 2.5065794589906925,
+ "scenario_60s_position_rss_age24h_mean_m": 2.5398825562698986,
+ "runtime_s": {
+  "total": 212.78376483917236,
+  "filter": 25.90035128593445,
+  "prediction": 9.617127895355225,
+  "representation": 2.584944009780884
+ },
+ "peak_rss_mib": {
+  "main": 2041.875,
+  "children_max": 980.375
+ },
+ "part_c_300s_sise_pos_p95_window_0_24h_tau0": 5.579751591170655,
+ "part_c_300s_position_rss_age0_age24h_tau0": [
+  2.4367327754943795,
+  2.472314940619514
+ ]
+}

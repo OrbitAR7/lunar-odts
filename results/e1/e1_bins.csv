@@ -1,0 +1,1537 @@
+design,architecture,clock,kind,age_lo_h,sise_95,se
+s_elfo,A1,rafs,pos,0,7.2545,0.00724
+s_elfo,A1,rafs,pos,1,7.30147,0.00711
+s_elfo,A1,rafs,pos,2,7.32102,0.00686
+s_elfo,A1,rafs,pos,3,7.36552,0.0065
+s_elfo,A1,rafs,pos,4,7.32248,0.00639
+s_elfo,A1,rafs,pos,5,7.25904,0.0065
+s_elfo,A1,rafs,pos,6,7.21544,0.00688
+s_elfo,A1,rafs,pos,7,7.82024,0.00803
+s_elfo,A1,rafs,pos,8,9.39319,0.0109
+s_elfo,A1,rafs,pos,9,9.57288,0.0111
+s_elfo,A1,rafs,pos,10,9.4778,0.0101
+s_elfo,A1,rafs,pos,11,10.0074,0.00981
+s_elfo,A1,rafs,pos,12,10.2615,0.00998
+s_elfo,A1,rafs,pos,13,9.65355,0.00914
+s_elfo,A1,rafs,pos,14,9.2002,0.00867
+s_elfo,A1,rafs,pos,15,8.89219,0.00834
+s_elfo,A1,rafs,pos,16,8.6597,0.00789
+s_elfo,A1,rafs,pos,17,8.4803,0.00737
+s_elfo,A1,rafs,pos,18,8.33203,0.00688
+s_elfo,A1,rafs,pos,19,8.33569,0.007
+s_elfo,A1,rafs,pos,20,8.61011,0.00707
+s_elfo,A1,rafs,pos,21,8.90429,0.00714
+s_elfo,A1,rafs,pos,22,9.17697,0.00712
+s_elfo,A1,rafs,pos,23,9.45106,0.00706
+s_elfo,A1,rafs,vel,0,0.000461266,6.47e-07
+s_elfo,A1,rafs,vel,1,0.000345016,3.87e-07
+s_elfo,A1,rafs,vel,2,0.000349239,3.53e-07
+s_elfo,A1,rafs,vel,3,0.000556419,1.14e-06
+s_elfo,A1,rafs,vel,4,0.000522901,8.05e-07
+s_elfo,A1,rafs,vel,5,0.00039191,4.7e-07
+s_elfo,A1,rafs,vel,6,0.000538241,1.05e-06
+s_elfo,A1,rafs,vel,7,0.00124687,2.79e-06
+s_elfo,A1,rafs,vel,8,0.00201069,4.58e-06
+s_elfo,A1,rafs,vel,9,0.000974534,2.27e-06
+s_elfo,A1,rafs,vel,10,0.000747552,1.01e-06
+s_elfo,A1,rafs,vel,11,0.00132869,3.12e-06
+s_elfo,A1,rafs,vel,12,0.00139798,3.21e-06
+s_elfo,A1,rafs,vel,13,0.000676634,1.19e-06
+s_elfo,A1,rafs,vel,14,0.000484593,4.62e-07
+s_elfo,A1,rafs,vel,15,0.000478356,4.38e-07
+s_elfo,A1,rafs,vel,16,0.000430696,4.37e-07
+s_elfo,A1,rafs,vel,17,0.000515601,9.94e-07
+s_elfo,A1,rafs,vel,18,0.000893408,1.85e-06
+s_elfo,A1,rafs,vel,19,0.00126886,2.45e-06
+s_elfo,A1,rafs,vel,20,0.000661914,1.42e-06
+s_elfo,A1,rafs,vel,21,0.000425908,6.42e-07
+s_elfo,A1,rafs,vel,22,0.000421691,4.91e-07
+s_elfo,A1,rafs,vel,23,0.000654212,1.01e-06
+s_elfo,A2,rafs,pos,0,7.96815,0.00712
+s_elfo,A2,rafs,pos,1,8.05837,0.00709
+s_elfo,A2,rafs,pos,2,8.07333,0.00708
+s_elfo,A2,rafs,pos,3,7.94715,0.00719
+s_elfo,A2,rafs,pos,4,7.74858,0.00741
+s_elfo,A2,rafs,pos,5,7.62249,0.00742
+s_elfo,A2,rafs,pos,6,7.5521,0.00743
+s_elfo,A2,rafs,pos,7,7.7301,0.00762
+s_elfo,A2,rafs,pos,8,8.31186,0.00848
+s_elfo,A2,rafs,pos,9,8.54787,0.00876
+s_elfo,A2,rafs,pos,10,8.71426,0.00862
+s_elfo,A2,rafs,pos,11,9.11646,0.00847
+s_elfo,A2,rafs,pos,12,9.50701,0.00864
+s_elfo,A2,rafs,pos,13,9.54059,0.00851
+s_elfo,A2,rafs,pos,14,9.61966,0.00833
+s_elfo,A2,rafs,pos,15,9.75235,0.00828
+s_elfo,A2,rafs,pos,16,9.9104,0.00833
+s_elfo,A2,rafs,pos,17,10.1006,0.0084
+s_elfo,A2,rafs,pos,18,10.3355,0.0085
+s_elfo,A2,rafs,pos,19,10.7464,0.00881
+s_elfo,A2,rafs,pos,20,11.3392,0.00948
+s_elfo,A2,rafs,pos,21,11.8416,0.0101
+s_elfo,A2,rafs,pos,22,12.2904,0.0106
+s_elfo,A2,rafs,pos,23,12.8136,0.0109
+s_elfo,A2,rafs,vel,0,0.000530148,8.45e-07
+s_elfo,A2,rafs,vel,1,0.000357097,3.59e-07
+s_elfo,A2,rafs,vel,2,0.000406471,6.42e-07
+s_elfo,A2,rafs,vel,3,0.000680981,1.4e-06
+s_elfo,A2,rafs,vel,4,0.000533264,8.3e-07
+s_elfo,A2,rafs,vel,5,0.000367136,4.44e-07
+s_elfo,A2,rafs,vel,6,0.000475665,1.03e-06
+s_elfo,A2,rafs,vel,7,0.00102123,2.43e-06
+s_elfo,A2,rafs,vel,8,0.00147425,3.32e-06
+s_elfo,A2,rafs,vel,9,0.000767392,1.74e-06
+s_elfo,A2,rafs,vel,10,0.000601062,8.38e-07
+s_elfo,A2,rafs,vel,11,0.0010126,2.21e-06
+s_elfo,A2,rafs,vel,12,0.00112615,2.54e-06
+s_elfo,A2,rafs,vel,13,0.000588918,1.06e-06
+s_elfo,A2,rafs,vel,14,0.000460512,4.79e-07
+s_elfo,A2,rafs,vel,15,0.00056514,8.78e-07
+s_elfo,A2,rafs,vel,16,0.000485491,5.85e-07
+s_elfo,A2,rafs,vel,17,0.000418961,5.05e-07
+s_elfo,A2,rafs,vel,18,0.000657706,1.37e-06
+s_elfo,A2,rafs,vel,19,0.00130449,2.74e-06
+s_elfo,A2,rafs,vel,20,0.000882947,1.98e-06
+s_elfo,A2,rafs,vel,21,0.000566456,9.95e-07
+s_elfo,A2,rafs,vel,22,0.000673794,8.76e-07
+s_elfo,A2,rafs,vel,23,0.00116679,2.05e-06
+s_elfo,A2,uso,pos,0,19.0155,0.015
+s_elfo,A2,uso,pos,1,19.5236,0.015
+s_elfo,A2,uso,pos,2,20.4993,0.0149
+s_elfo,A2,uso,pos,3,22.3334,0.0162
+s_elfo,A2,uso,pos,4,25.1471,0.0183
+s_elfo,A2,uso,pos,5,28.8039,0.0215
+s_elfo,A2,uso,pos,6,33.2019,0.0256
+s_elfo,A2,uso,pos,7,38.2753,0.0299
+s_elfo,A2,uso,pos,8,43.9806,0.0343
+s_elfo,A2,uso,pos,9,49.9344,0.0392
+s_elfo,A2,uso,pos,10,56.2038,0.0442
+s_elfo,A2,uso,pos,11,62.84,0.0496
+s_elfo,A2,uso,pos,12,69.7863,0.055
+s_elfo,A2,uso,pos,13,76.9728,0.061
+s_elfo,A2,uso,pos,14,84.4171,0.067
+s_elfo,A2,uso,pos,15,92.1274,0.0732
+s_elfo,A2,uso,pos,16,100.117,0.0796
+s_elfo,A2,uso,pos,17,108.371,0.0863
+s_elfo,A2,uso,pos,18,116.868,0.0929
+s_elfo,A2,uso,pos,19,125.592,0.0999
+s_elfo,A2,uso,pos,20,134.564,0.107
+s_elfo,A2,uso,pos,21,143.752,0.115
+s_elfo,A2,uso,pos,22,153.144,0.122
+s_elfo,A2,uso,pos,23,162.739,0.129
+s_elfo,A2,uso,vel,0,0.0013541,1.38e-06
+s_elfo,A2,uso,vel,1,0.00131758,9.77e-07
+s_elfo,A2,uso,vel,2,0.0015234,1.29e-06
+s_elfo,A2,uso,vel,3,0.00187737,1.96e-06
+s_elfo,A2,uso,vel,4,0.00180019,1.4e-06
+s_elfo,A2,uso,vel,5,0.00171384,1.26e-06
+s_elfo,A2,uso,vel,6,0.00184834,1.38e-06
+s_elfo,A2,uso,vel,7,0.00245556,2.91e-06
+s_elfo,A2,uso,vel,8,0.00347078,6.56e-06
+s_elfo,A2,uso,vel,9,0.00248001,2.28e-06
+s_elfo,A2,uso,vel,10,0.00231218,1.65e-06
+s_elfo,A2,uso,vel,11,0.00275686,2.48e-06
+s_elfo,A2,uso,vel,12,0.00296484,2.9e-06
+s_elfo,A2,uso,vel,13,0.00256677,1.88e-06
+s_elfo,A2,uso,vel,14,0.0025889,1.93e-06
+s_elfo,A2,uso,vel,15,0.00274526,2.04e-06
+s_elfo,A2,uso,vel,16,0.0027158,2.03e-06
+s_elfo,A2,uso,vel,17,0.00274224,2.12e-06
+s_elfo,A2,uso,vel,18,0.00285033,2.16e-06
+s_elfo,A2,uso,vel,19,0.00323778,2.55e-06
+s_elfo,A2,uso,vel,20,0.00311726,2.34e-06
+s_elfo,A2,uso,vel,21,0.00305139,2.32e-06
+s_elfo,A2,uso,vel,22,0.0031516,2.37e-06
+s_elfo,A2,uso,vel,23,0.00343568,2.54e-06
+s_elfo,A2,csac,pos,0,38.7985,0.0272
+s_elfo,A2,csac,pos,1,44.7312,0.0321
+s_elfo,A2,csac,pos,2,55.3014,0.042
+s_elfo,A2,csac,pos,3,70.7395,0.0558
+s_elfo,A2,csac,pos,4,90.1074,0.0718
+s_elfo,A2,csac,pos,5,112.761,0.0906
+s_elfo,A2,csac,pos,6,138.541,0.111
+s_elfo,A2,csac,pos,7,167.207,0.134
+s_elfo,A2,csac,pos,8,198.788,0.159
+s_elfo,A2,csac,pos,9,232.963,0.186
+s_elfo,A2,csac,pos,10,269.893,0.217
+s_elfo,A2,csac,pos,11,309.638,0.248
+s_elfo,A2,csac,pos,12,352.07,0.282
+s_elfo,A2,csac,pos,13,397.082,0.318
+s_elfo,A2,csac,pos,14,444.778,0.357
+s_elfo,A2,csac,pos,15,495.124,0.397
+s_elfo,A2,csac,pos,16,548.123,0.439
+s_elfo,A2,csac,pos,17,603.832,0.484
+s_elfo,A2,csac,pos,18,662.2,0.531
+s_elfo,A2,csac,pos,19,723.201,0.579
+s_elfo,A2,csac,pos,20,786.928,0.63
+s_elfo,A2,csac,pos,21,853.341,0.684
+s_elfo,A2,csac,pos,22,922.33,0.739
+s_elfo,A2,csac,pos,23,994.023,0.795
+s_elfo,A2,csac,vel,0,0.00424033,3.86e-06
+s_elfo,A2,csac,vel,1,0.0045684,3.55e-06
+s_elfo,A2,csac,vel,2,0.00539725,4.12e-06
+s_elfo,A2,csac,vel,3,0.00669004,5.21e-06
+s_elfo,A2,csac,vel,4,0.00736931,5.61e-06
+s_elfo,A2,csac,vel,5,0.00763479,5.98e-06
+s_elfo,A2,csac,vel,6,0.00837911,6.62e-06
+s_elfo,A2,csac,vel,7,0.00969591,7.69e-06
+s_elfo,A2,csac,vel,8,0.0112112,9.36e-06
+s_elfo,A2,csac,vel,9,0.0107725,8.33e-06
+s_elfo,A2,csac,vel,10,0.0114202,8.97e-06
+s_elfo,A2,csac,vel,11,0.0128769,1.01e-05
+s_elfo,A2,csac,vel,12,0.0138081,1.07e-05
+s_elfo,A2,csac,vel,13,0.0137078,1.08e-05
+s_elfo,A2,csac,vel,14,0.0143999,1.13e-05
+s_elfo,A2,csac,vel,15,0.0152195,1.19e-05
+s_elfo,A2,csac,vel,16,0.0159035,1.25e-05
+s_elfo,A2,csac,vel,17,0.0165785,1.32e-05
+s_elfo,A2,csac,vel,18,0.0173512,1.37e-05
+s_elfo,A2,csac,vel,19,0.0182674,1.42e-05
+s_elfo,A2,csac,vel,20,0.0188398,1.49e-05
+s_elfo,A2,csac,vel,21,0.0195374,1.55e-05
+s_elfo,A2,csac,vel,22,0.0203038,1.61e-05
+s_elfo,A2,csac,vel,23,0.0212428,1.66e-05
+s_elfo,A2,phm,pos,0,6.0292,0.00515
+s_elfo,A2,phm,pos,1,6.03181,0.00485
+s_elfo,A2,phm,pos,2,5.98925,0.00463
+s_elfo,A2,phm,pos,3,5.88649,0.0044
+s_elfo,A2,phm,pos,4,5.71908,0.0043
+s_elfo,A2,phm,pos,5,5.56935,0.00413
+s_elfo,A2,phm,pos,6,5.48638,0.00407
+s_elfo,A2,phm,pos,7,5.62518,0.00443
+s_elfo,A2,phm,pos,8,6.11698,0.00588
+s_elfo,A2,phm,pos,9,6.29316,0.00644
+s_elfo,A2,phm,pos,10,6.40929,0.00654
+s_elfo,A2,phm,pos,11,6.71733,0.00675
+s_elfo,A2,phm,pos,12,6.87959,0.007
+s_elfo,A2,phm,pos,13,6.79995,0.00702
+s_elfo,A2,phm,pos,14,6.84308,0.00713
+s_elfo,A2,phm,pos,15,6.93316,0.00724
+s_elfo,A2,phm,pos,16,7.02327,0.00733
+s_elfo,A2,phm,pos,17,7.08964,0.00725
+s_elfo,A2,phm,pos,18,7.11491,0.00714
+s_elfo,A2,phm,pos,19,7.06111,0.00705
+s_elfo,A2,phm,pos,20,7.01481,0.00678
+s_elfo,A2,phm,pos,21,6.95997,0.00662
+s_elfo,A2,phm,pos,22,6.8989,0.00663
+s_elfo,A2,phm,pos,23,6.91555,0.00642
+s_elfo,A2,phm,vel,0,0.000428695,8.15e-07
+s_elfo,A2,phm,vel,1,0.000240266,2.63e-07
+s_elfo,A2,phm,vel,2,0.000256668,2.85e-07
+s_elfo,A2,phm,vel,3,0.000438616,8.25e-07
+s_elfo,A2,phm,vel,4,0.000424116,6.45e-07
+s_elfo,A2,phm,vel,5,0.000311347,3.61e-07
+s_elfo,A2,phm,vel,6,0.000400829,8.36e-07
+s_elfo,A2,phm,vel,7,0.000904831,2.16e-06
+s_elfo,A2,phm,vel,8,0.00134562,3.01e-06
+s_elfo,A2,phm,vel,9,0.000695846,1.58e-06
+s_elfo,A2,phm,vel,10,0.000518646,7.32e-07
+s_elfo,A2,phm,vel,11,0.00080631,1.66e-06
+s_elfo,A2,phm,vel,12,0.000853319,1.94e-06
+s_elfo,A2,phm,vel,13,0.000456154,7.93e-07
+s_elfo,A2,phm,vel,14,0.000355146,3.79e-07
+s_elfo,A2,phm,vel,15,0.000440397,6.44e-07
+s_elfo,A2,phm,vel,16,0.000361396,4.95e-07
+s_elfo,A2,phm,vel,17,0.00028448,2.96e-07
+s_elfo,A2,phm,vel,18,0.000466995,9.17e-07
+s_elfo,A2,phm,vel,19,0.000823589,1.54e-06
+s_elfo,A2,phm,vel,20,0.000489034,9.54e-07
+s_elfo,A2,phm,vel,21,0.00036294,4.63e-07
+s_elfo,A2,phm,vel,22,0.000518227,8.68e-07
+s_elfo,A2,phm,vel,23,0.000895796,1.58e-06
+s_elfo,A2 (10 dB),rafs,pos,0,20.3711,0.0207
+s_elfo,A2 (10 dB),rafs,pos,1,20.4028,0.0205
+s_elfo,A2 (10 dB),rafs,pos,2,20.2475,0.0198
+s_elfo,A2 (10 dB),rafs,pos,3,19.8967,0.0193
+s_elfo,A2 (10 dB),rafs,pos,4,19.3759,0.0186
+s_elfo,A2 (10 dB),rafs,pos,5,18.726,0.0182
+s_elfo,A2 (10 dB),rafs,pos,6,18.0983,0.0182
+s_elfo,A2 (10 dB),rafs,pos,7,18.1004,0.0188
+s_elfo,A2 (10 dB),rafs,pos,8,19.1326,0.0211
+s_elfo,A2 (10 dB),rafs,pos,9,19.3412,0.0221
+s_elfo,A2 (10 dB),rafs,pos,10,19.4633,0.0228
+s_elfo,A2 (10 dB),rafs,pos,11,19.94,0.0224
+s_elfo,A2 (10 dB),rafs,pos,12,20.4665,0.0224
+s_elfo,A2 (10 dB),rafs,pos,13,20.3646,0.0232
+s_elfo,A2 (10 dB),rafs,pos,14,20.3209,0.0237
+s_elfo,A2 (10 dB),rafs,pos,15,20.2899,0.0244
+s_elfo,A2 (10 dB),rafs,pos,16,20.2749,0.0256
+s_elfo,A2 (10 dB),rafs,pos,17,20.4125,0.0264
+s_elfo,A2 (10 dB),rafs,pos,18,20.7523,0.0271
+s_elfo,A2 (10 dB),rafs,pos,19,21.7573,0.0267
+s_elfo,A2 (10 dB),rafs,pos,20,23.3659,0.0267
+s_elfo,A2 (10 dB),rafs,pos,21,24.4947,0.0275
+s_elfo,A2 (10 dB),rafs,pos,22,25.3218,0.0279
+s_elfo,A2 (10 dB),rafs,pos,23,26.0951,0.0274
+s_elfo,A2 (10 dB),rafs,vel,0,0.00119698,1.94e-06
+s_elfo,A2 (10 dB),rafs,vel,1,0.000845235,8.75e-07
+s_elfo,A2 (10 dB),rafs,vel,2,0.000893983,1.04e-06
+s_elfo,A2 (10 dB),rafs,vel,3,0.00131206,2.38e-06
+s_elfo,A2 (10 dB),rafs,vel,4,0.00112496,1.45e-06
+s_elfo,A2 (10 dB),rafs,vel,5,0.000921531,1.57e-06
+s_elfo,A2 (10 dB),rafs,vel,6,0.00132417,3.01e-06
+s_elfo,A2 (10 dB),rafs,vel,7,0.00267611,6.42e-06
+s_elfo,A2 (10 dB),rafs,vel,8,0.00362786,8.35e-06
+s_elfo,A2 (10 dB),rafs,vel,9,0.00188462,4.31e-06
+s_elfo,A2 (10 dB),rafs,vel,10,0.00144389,2.02e-06
+s_elfo,A2 (10 dB),rafs,vel,11,0.00212991,3.83e-06
+s_elfo,A2 (10 dB),rafs,vel,12,0.00225132,4.75e-06
+s_elfo,A2 (10 dB),rafs,vel,13,0.00129012,1.85e-06
+s_elfo,A2 (10 dB),rafs,vel,14,0.00107839,1.08e-06
+s_elfo,A2 (10 dB),rafs,vel,15,0.00130596,2.02e-06
+s_elfo,A2 (10 dB),rafs,vel,16,0.00114557,1.35e-06
+s_elfo,A2 (10 dB),rafs,vel,17,0.00105624,1.29e-06
+s_elfo,A2 (10 dB),rafs,vel,18,0.00151696,3.26e-06
+s_elfo,A2 (10 dB),rafs,vel,19,0.00303129,6.75e-06
+s_elfo,A2 (10 dB),rafs,vel,20,0.00205681,4.75e-06
+s_elfo,A2 (10 dB),rafs,vel,21,0.00128288,2.48e-06
+s_elfo,A2 (10 dB),rafs,vel,22,0.00142688,1.84e-06
+s_elfo,A2 (10 dB),rafs,vel,23,0.00254502,4.94e-06
+s_elfo,A2 (10 dB),uso,pos,0,33.2725,0.0288
+s_elfo,A2 (10 dB),uso,pos,1,33.6397,0.0278
+s_elfo,A2 (10 dB),uso,pos,2,34.2945,0.0266
+s_elfo,A2 (10 dB),uso,pos,3,35.6524,0.0261
+s_elfo,A2 (10 dB),uso,pos,4,37.9322,0.0267
+s_elfo,A2 (10 dB),uso,pos,5,40.903,0.0283
+s_elfo,A2 (10 dB),uso,pos,6,44.661,0.0312
+s_elfo,A2 (10 dB),uso,pos,7,49.2876,0.0349
+s_elfo,A2 (10 dB),uso,pos,8,54.9247,0.0396
+s_elfo,A2 (10 dB),uso,pos,9,60.6675,0.0446
+s_elfo,A2 (10 dB),uso,pos,10,66.7951,0.05
+s_elfo,A2 (10 dB),uso,pos,11,73.439,0.0555
+s_elfo,A2 (10 dB),uso,pos,12,80.4733,0.0612
+s_elfo,A2 (10 dB),uso,pos,13,87.6139,0.0671
+s_elfo,A2 (10 dB),uso,pos,14,95.069,0.0738
+s_elfo,A2 (10 dB),uso,pos,15,102.84,0.0803
+s_elfo,A2 (10 dB),uso,pos,16,110.962,0.0869
+s_elfo,A2 (10 dB),uso,pos,17,119.394,0.094
+s_elfo,A2 (10 dB),uso,pos,18,128.067,0.101
+s_elfo,A2 (10 dB),uso,pos,19,136.997,0.108
+s_elfo,A2 (10 dB),uso,pos,20,146.25,0.116
+s_elfo,A2 (10 dB),uso,pos,21,155.663,0.123
+s_elfo,A2 (10 dB),uso,pos,22,165.281,0.131
+s_elfo,A2 (10 dB),uso,pos,23,175.136,0.139
+s_elfo,A2 (10 dB),uso,vel,0,0.00251967,3.4e-06
+s_elfo,A2 (10 dB),uso,vel,1,0.0020666,1.95e-06
+s_elfo,A2 (10 dB),uso,vel,2,0.0021844,2.22e-06
+s_elfo,A2 (10 dB),uso,vel,3,0.00278955,4.2e-06
+s_elfo,A2 (10 dB),uso,vel,4,0.00254749,2.72e-06
+s_elfo,A2 (10 dB),uso,vel,5,0.00214752,1.48e-06
+s_elfo,A2 (10 dB),uso,vel,6,0.00235945,2.01e-06
+s_elfo,A2 (10 dB),uso,vel,7,0.00390927,8.42e-06
+s_elfo,A2 (10 dB),uso,vel,8,0.0058819,1.3e-05
+s_elfo,A2 (10 dB),uso,vel,9,0.00336253,4.81e-06
+s_elfo,A2 (10 dB),uso,vel,10,0.00302707,2.42e-06
+s_elfo,A2 (10 dB),uso,vel,11,0.00435057,7.21e-06
+s_elfo,A2 (10 dB),uso,vel,12,0.00487085,8.74e-06
+s_elfo,A2 (10 dB),uso,vel,13,0.00332702,3e-06
+s_elfo,A2 (10 dB),uso,vel,14,0.00310325,2.22e-06
+s_elfo,A2 (10 dB),uso,vel,15,0.00336299,2.93e-06
+s_elfo,A2 (10 dB),uso,vel,16,0.00312306,2.22e-06
+s_elfo,A2 (10 dB),uso,vel,17,0.00298343,2.09e-06
+s_elfo,A2 (10 dB),uso,vel,18,0.00331705,2.64e-06
+s_elfo,A2 (10 dB),uso,vel,19,0.00449144,6.35e-06
+s_elfo,A2 (10 dB),uso,vel,20,0.00381302,3.72e-06
+s_elfo,A2 (10 dB),uso,vel,21,0.00343948,2.47e-06
+s_elfo,A2 (10 dB),uso,vel,22,0.00367135,2.74e-06
+s_elfo,A2 (10 dB),uso,vel,23,0.00486249,5.78e-06
+s_elfo,A2 (10 dB),csac,pos,0,71.9774,0.0526
+s_elfo,A2 (10 dB),csac,pos,1,77.2995,0.0533
+s_elfo,A2 (10 dB),csac,pos,2,86.4234,0.0588
+s_elfo,A2 (10 dB),csac,pos,3,100.465,0.0723
+s_elfo,A2 (10 dB),csac,pos,4,119.567,0.0915
+s_elfo,A2 (10 dB),csac,pos,5,142.962,0.113
+s_elfo,A2 (10 dB),csac,pos,6,169.961,0.135
+s_elfo,A2 (10 dB),csac,pos,7,200.521,0.16
+s_elfo,A2 (10 dB),csac,pos,8,234.481,0.186
+s_elfo,A2 (10 dB),csac,pos,9,270.669,0.215
+s_elfo,A2 (10 dB),csac,pos,10,309.719,0.247
+s_elfo,A2 (10 dB),csac,pos,11,351.716,0.281
+s_elfo,A2 (10 dB),csac,pos,12,396.414,0.316
+s_elfo,A2 (10 dB),csac,pos,13,443.512,0.354
+s_elfo,A2 (10 dB),csac,pos,14,493.265,0.395
+s_elfo,A2 (10 dB),csac,pos,15,545.799,0.437
+s_elfo,A2 (10 dB),csac,pos,16,601.127,0.482
+s_elfo,A2 (10 dB),csac,pos,17,659.335,0.53
+s_elfo,A2 (10 dB),csac,pos,18,720.168,0.578
+s_elfo,A2 (10 dB),csac,pos,19,783.598,0.629
+s_elfo,A2 (10 dB),csac,pos,20,849.883,0.682
+s_elfo,A2 (10 dB),csac,pos,21,918.72,0.737
+s_elfo,A2 (10 dB),csac,pos,22,990.263,0.794
+s_elfo,A2 (10 dB),csac,pos,23,1064.5,0.854
+s_elfo,A2 (10 dB),csac,vel,0,0.00646635,7.03e-06
+s_elfo,A2 (10 dB),csac,vel,1,0.00594902,4.32e-06
+s_elfo,A2 (10 dB),csac,vel,2,0.00682994,5.31e-06
+s_elfo,A2 (10 dB),csac,vel,3,0.00863555,8.14e-06
+s_elfo,A2 (10 dB),csac,vel,4,0.00882793,6.95e-06
+s_elfo,A2 (10 dB),csac,vel,5,0.00856267,6.43e-06
+s_elfo,A2 (10 dB),csac,vel,6,0.00942653,7.15e-06
+s_elfo,A2 (10 dB),csac,vel,7,0.0124381,1.39e-05
+s_elfo,A2 (10 dB),csac,vel,8,0.0164497,2.71e-05
+s_elfo,A2 (10 dB),csac,vel,9,0.0127526,1.06e-05
+s_elfo,A2 (10 dB),csac,vel,10,0.0125964,9.43e-06
+s_elfo,A2 (10 dB),csac,vel,11,0.0156214,1.47e-05
+s_elfo,A2 (10 dB),csac,vel,12,0.0169025,1.66e-05
+s_elfo,A2 (10 dB),csac,vel,13,0.0149831,1.13e-05
+s_elfo,A2 (10 dB),csac,vel,14,0.015421,1.19e-05
+s_elfo,A2 (10 dB),csac,vel,15,0.0164155,1.25e-05
+s_elfo,A2 (10 dB),csac,vel,16,0.0168049,1.3e-05
+s_elfo,A2 (10 dB),csac,vel,17,0.0173768,1.37e-05
+s_elfo,A2 (10 dB),csac,vel,18,0.0182495,1.43e-05
+s_elfo,A2 (10 dB),csac,vel,19,0.0202466,1.58e-05
+s_elfo,A2 (10 dB),csac,vel,20,0.0200927,1.56e-05
+s_elfo,A2 (10 dB),csac,vel,21,0.020408,1.61e-05
+s_elfo,A2 (10 dB),csac,vel,22,0.0212036,1.66e-05
+s_elfo,A2 (10 dB),csac,vel,23,0.0226839,1.72e-05
+s_elfo,A2 (10 dB),phm,pos,0,13.1632,0.0147
+s_elfo,A2 (10 dB),phm,pos,1,13.0876,0.0135
+s_elfo,A2 (10 dB),phm,pos,2,13.0193,0.0125
+s_elfo,A2 (10 dB),phm,pos,3,12.8497,0.0118
+s_elfo,A2 (10 dB),phm,pos,4,12.5462,0.0113
+s_elfo,A2 (10 dB),phm,pos,5,12.1838,0.011
+s_elfo,A2 (10 dB),phm,pos,6,11.8722,0.0108
+s_elfo,A2 (10 dB),phm,pos,7,12.076,0.0113
+s_elfo,A2 (10 dB),phm,pos,8,12.9891,0.0135
+s_elfo,A2 (10 dB),phm,pos,9,13.2612,0.0141
+s_elfo,A2 (10 dB),phm,pos,10,13.5017,0.0141
+s_elfo,A2 (10 dB),phm,pos,11,14.0981,0.0142
+s_elfo,A2 (10 dB),phm,pos,12,14.4422,0.0146
+s_elfo,A2 (10 dB),phm,pos,13,14.2914,0.0151
+s_elfo,A2 (10 dB),phm,pos,14,14.318,0.0157
+s_elfo,A2 (10 dB),phm,pos,15,14.4391,0.0165
+s_elfo,A2 (10 dB),phm,pos,16,14.5913,0.0172
+s_elfo,A2 (10 dB),phm,pos,17,14.7843,0.0179
+s_elfo,A2 (10 dB),phm,pos,18,14.9505,0.0183
+s_elfo,A2 (10 dB),phm,pos,19,15.0519,0.0185
+s_elfo,A2 (10 dB),phm,pos,20,15.1153,0.0184
+s_elfo,A2 (10 dB),phm,pos,21,15.1624,0.0183
+s_elfo,A2 (10 dB),phm,pos,22,15.2018,0.018
+s_elfo,A2 (10 dB),phm,pos,23,15.2373,0.017
+s_elfo,A2 (10 dB),phm,vel,0,0.000925463,1.76e-06
+s_elfo,A2 (10 dB),phm,vel,1,0.000577075,7.71e-07
+s_elfo,A2 (10 dB),phm,vel,2,0.000557849,5.51e-07
+s_elfo,A2 (10 dB),phm,vel,3,0.000820246,1.29e-06
+s_elfo,A2 (10 dB),phm,vel,4,0.000857265,1.12e-06
+s_elfo,A2 (10 dB),phm,vel,5,0.000697561,9.16e-07
+s_elfo,A2 (10 dB),phm,vel,6,0.000937526,2.04e-06
+s_elfo,A2 (10 dB),phm,vel,7,0.00198999,4.77e-06
+s_elfo,A2 (10 dB),phm,vel,8,0.0027838,6.34e-06
+s_elfo,A2 (10 dB),phm,vel,9,0.00143576,3.2e-06
+s_elfo,A2 (10 dB),phm,vel,10,0.00114666,1.48e-06
+s_elfo,A2 (10 dB),phm,vel,11,0.00175769,3.48e-06
+s_elfo,A2 (10 dB),phm,vel,12,0.00184958,4.14e-06
+s_elfo,A2 (10 dB),phm,vel,13,0.00102702,1.68e-06
+s_elfo,A2 (10 dB),phm,vel,14,0.000802387,8.44e-07
+s_elfo,A2 (10 dB),phm,vel,15,0.000907048,1.17e-06
+s_elfo,A2 (10 dB),phm,vel,16,0.000754894,7.91e-07
+s_elfo,A2 (10 dB),phm,vel,17,0.000652333,7.37e-07
+s_elfo,A2 (10 dB),phm,vel,18,0.00101986,2.09e-06
+s_elfo,A2 (10 dB),phm,vel,19,0.00175421,3.65e-06
+s_elfo,A2 (10 dB),phm,vel,20,0.00104176,2.17e-06
+s_elfo,A2 (10 dB),phm,vel,21,0.000777867,9.99e-07
+s_elfo,A2 (10 dB),phm,vel,22,0.00103041,1.54e-06
+s_elfo,A2 (10 dB),phm,vel,23,0.00180525,3.22e-06
+s_elfo,A3,rafs,pos,0,6262.51,5.01
+s_elfo,A3,rafs,pos,1,6348.8,5.08
+s_elfo,A3,rafs,pos,2,6435.03,5.15
+s_elfo,A3,rafs,pos,3,6521.25,5.22
+s_elfo,A3,rafs,pos,4,6607.55,5.29
+s_elfo,A3,rafs,pos,5,6693.86,5.35
+s_elfo,A3,rafs,pos,6,6780.11,5.42
+s_elfo,A3,rafs,pos,7,6866.52,5.49
+s_elfo,A3,rafs,pos,8,6952.76,5.56
+s_elfo,A3,rafs,pos,9,7039.2,5.63
+s_elfo,A3,rafs,pos,10,7125.44,5.7
+s_elfo,A3,rafs,pos,11,7211.72,5.77
+s_elfo,A3,rafs,pos,12,7298.23,5.84
+s_elfo,A3,rafs,pos,13,7384.52,5.91
+s_elfo,A3,rafs,pos,14,7470.81,5.98
+s_elfo,A3,rafs,pos,15,7557.11,6.05
+s_elfo,A3,rafs,pos,16,7643.4,6.12
+s_elfo,A3,rafs,pos,17,7729.76,6.19
+s_elfo,A3,rafs,pos,18,7816,6.25
+s_elfo,A3,rafs,pos,19,7902.27,6.32
+s_elfo,A3,rafs,pos,20,7988.5,6.39
+s_elfo,A3,rafs,pos,21,8074.79,6.46
+s_elfo,A3,rafs,pos,22,8161.05,6.53
+s_elfo,A3,rafs,pos,23,8247.35,6.6
+s_elfo,A3,rafs,vel,0,0.0239789,1.92e-05
+s_elfo,A3,rafs,vel,1,0.0239789,1.92e-05
+s_elfo,A3,rafs,vel,2,0.0239789,1.92e-05
+s_elfo,A3,rafs,vel,3,0.0239789,1.92e-05
+s_elfo,A3,rafs,vel,4,0.0239789,1.92e-05
+s_elfo,A3,rafs,vel,5,0.0239789,1.92e-05
+s_elfo,A3,rafs,vel,6,0.023979,1.92e-05
+s_elfo,A3,rafs,vel,7,0.023979,1.92e-05
+s_elfo,A3,rafs,vel,8,0.023979,1.92e-05
+s_elfo,A3,rafs,vel,9,0.023979,1.92e-05
+s_elfo,A3,rafs,vel,10,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,11,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,12,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,13,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,14,0.023979,1.92e-05
+s_elfo,A3,rafs,vel,15,0.023979,1.92e-05
+s_elfo,A3,rafs,vel,16,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,17,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,18,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,19,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,20,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,21,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,22,0.0239791,1.92e-05
+s_elfo,A3,rafs,vel,23,0.0239791,1.92e-05
+s_elfo,A4,rafs,pos,0,68.6725,0.0904
+s_elfo,A4,rafs,pos,1,68.6246,0.0895
+s_elfo,A4,rafs,pos,2,68.726,0.0865
+s_elfo,A4,rafs,pos,3,68.3419,0.0809
+s_elfo,A4,rafs,pos,4,68.2276,0.0719
+s_elfo,A4,rafs,pos,5,68.4973,0.067
+s_elfo,A4,rafs,pos,6,68.3992,0.067
+s_elfo,A4,rafs,pos,7,67.7303,0.0711
+s_elfo,A4,rafs,pos,8,67.321,0.0812
+s_elfo,A4,rafs,pos,9,67.6557,0.0907
+s_elfo,A4,rafs,pos,10,67.4068,0.0985
+s_elfo,A4,rafs,pos,11,66.8315,0.104
+s_elfo,A4,rafs,pos,12,66.7577,0.109
+s_elfo,A4,rafs,pos,13,67.9208,0.108
+s_elfo,A4,rafs,pos,14,69.2409,0.101
+s_elfo,A4,rafs,pos,15,70.425,0.0899
+s_elfo,A4,rafs,pos,16,72.2194,0.0809
+s_elfo,A4,rafs,pos,17,73.652,0.0756
+s_elfo,A4,rafs,pos,18,73.9914,0.0737
+s_elfo,A4,rafs,pos,19,73.0283,0.0744
+s_elfo,A4,rafs,pos,20,71.4789,0.0799
+s_elfo,A4,rafs,pos,21,70.7846,0.0885
+s_elfo,A4,rafs,pos,22,70.185,0.0913
+s_elfo,A4,rafs,pos,23,69.3576,0.0911
+s_elfo,A4,rafs,vel,0,0.00296887,4.27e-06
+s_elfo,A4,rafs,vel,1,0.00376067,5.31e-06
+s_elfo,A4,rafs,vel,2,0.00416853,5.7e-06
+s_elfo,A4,rafs,vel,3,0.00419464,5.91e-06
+s_elfo,A4,rafs,vel,4,0.00287248,3.49e-06
+s_elfo,A4,rafs,vel,5,0.00288396,2.86e-06
+s_elfo,A4,rafs,vel,6,0.00312671,2.97e-06
+s_elfo,A4,rafs,vel,7,0.00316697,3.22e-06
+s_elfo,A4,rafs,vel,8,0.00338847,4.08e-06
+s_elfo,A4,rafs,vel,9,0.00376386,5.03e-06
+s_elfo,A4,rafs,vel,10,0.00375789,5.99e-06
+s_elfo,A4,rafs,vel,11,0.00276634,3.45e-06
+s_elfo,A4,rafs,vel,12,0.0032191,4.78e-06
+s_elfo,A4,rafs,vel,13,0.0041538,6.17e-06
+s_elfo,A4,rafs,vel,14,0.00434078,5.83e-06
+s_elfo,A4,rafs,vel,15,0.00403612,5.49e-06
+s_elfo,A4,rafs,vel,16,0.00267165,3.29e-06
+s_elfo,A4,rafs,vel,17,0.00266884,2.58e-06
+s_elfo,A4,rafs,vel,18,0.00275053,2.85e-06
+s_elfo,A4,rafs,vel,19,0.00370576,4.65e-06
+s_elfo,A4,rafs,vel,20,0.00422331,5.48e-06
+s_elfo,A4,rafs,vel,21,0.00420253,6.74e-06
+s_elfo,A4,rafs,vel,22,0.0046611,1.01e-05
+s_elfo,A4,rafs,vel,23,0.00300491,5.17e-06
+s_elfo,A1+A3,rafs,pos,0,5.35235,0.00485
+s_elfo,A1+A3,rafs,pos,1,5.39744,0.0048
+s_elfo,A1+A3,rafs,pos,2,5.3956,0.00475
+s_elfo,A1+A3,rafs,pos,3,5.35257,0.00469
+s_elfo,A1+A3,rafs,pos,4,5.2766,0.00452
+s_elfo,A1+A3,rafs,pos,5,5.20555,0.0043
+s_elfo,A1+A3,rafs,pos,6,5.1509,0.00416
+s_elfo,A1+A3,rafs,pos,7,5.11341,0.004
+s_elfo,A1+A3,rafs,pos,8,5.1185,0.004
+s_elfo,A1+A3,rafs,pos,9,5.17341,0.0042
+s_elfo,A1+A3,rafs,pos,10,5.26292,0.00445
+s_elfo,A1+A3,rafs,pos,11,5.37424,0.00462
+s_elfo,A1+A3,rafs,pos,12,5.47823,0.00461
+s_elfo,A1+A3,rafs,pos,13,5.55887,0.00458
+s_elfo,A1+A3,rafs,pos,14,5.61314,0.00444
+s_elfo,A1+A3,rafs,pos,15,5.65189,0.00426
+s_elfo,A1+A3,rafs,pos,16,5.6947,0.0041
+s_elfo,A1+A3,rafs,pos,17,5.76452,0.0039
+s_elfo,A1+A3,rafs,pos,18,5.86957,0.00371
+s_elfo,A1+A3,rafs,pos,19,6.02207,0.00373
+s_elfo,A1+A3,rafs,pos,20,6.23332,0.00384
+s_elfo,A1+A3,rafs,pos,21,6.49411,0.00409
+s_elfo,A1+A3,rafs,pos,22,6.78466,0.00432
+s_elfo,A1+A3,rafs,pos,23,7.08782,0.00457
+s_elfo,A1+A3,rafs,vel,0,0.000257257,2.63e-07
+s_elfo,A1+A3,rafs,vel,1,0.000260155,2.69e-07
+s_elfo,A1+A3,rafs,vel,2,0.000258279,2.66e-07
+s_elfo,A1+A3,rafs,vel,3,0.00025024,2.66e-07
+s_elfo,A1+A3,rafs,vel,4,0.00027842,3.85e-07
+s_elfo,A1+A3,rafs,vel,5,0.000282919,3.39e-07
+s_elfo,A1+A3,rafs,vel,6,0.000286765,3.24e-07
+s_elfo,A1+A3,rafs,vel,7,0.00033736,5.36e-07
+s_elfo,A1+A3,rafs,vel,8,0.000368685,6.58e-07
+s_elfo,A1+A3,rafs,vel,9,0.000313005,3.54e-07
+s_elfo,A1+A3,rafs,vel,10,0.000315174,3.72e-07
+s_elfo,A1+A3,rafs,vel,11,0.000348318,5.75e-07
+s_elfo,A1+A3,rafs,vel,12,0.000310805,4.22e-07
+s_elfo,A1+A3,rafs,vel,13,0.000284139,2.91e-07
+s_elfo,A1+A3,rafs,vel,14,0.000272206,2.62e-07
+s_elfo,A1+A3,rafs,vel,15,0.00026236,2.66e-07
+s_elfo,A1+A3,rafs,vel,16,0.00029258,3.65e-07
+s_elfo,A1+A3,rafs,vel,17,0.000299863,3.36e-07
+s_elfo,A1+A3,rafs,vel,18,0.000318102,3.99e-07
+s_elfo,A1+A3,rafs,vel,19,0.000357337,6.1e-07
+s_elfo,A1+A3,rafs,vel,20,0.000311688,3.67e-07
+s_elfo,A1+A3,rafs,vel,21,0.000293466,3.06e-07
+s_elfo,A1+A3,rafs,vel,22,0.00031426,4.35e-07
+s_elfo,A1+A3,rafs,vel,23,0.000301954,4.56e-07
+s_elfo,A2+A3,rafs,pos,0,3.47821,0.00276
+s_elfo,A2+A3,rafs,pos,1,3.4938,0.00278
+s_elfo,A2+A3,rafs,pos,2,3.51878,0.0028
+s_elfo,A2+A3,rafs,pos,3,3.55424,0.00283
+s_elfo,A2+A3,rafs,pos,4,3.60085,0.00286
+s_elfo,A2+A3,rafs,pos,5,3.65995,0.00291
+s_elfo,A2+A3,rafs,pos,6,3.73243,0.00297
+s_elfo,A2+A3,rafs,pos,7,3.8182,0.00304
+s_elfo,A2+A3,rafs,pos,8,3.91828,0.00312
+s_elfo,A2+A3,rafs,pos,9,4.03278,0.00321
+s_elfo,A2+A3,rafs,pos,10,4.16253,0.00331
+s_elfo,A2+A3,rafs,pos,11,4.30734,0.00343
+s_elfo,A2+A3,rafs,pos,12,4.46751,0.00356
+s_elfo,A2+A3,rafs,pos,13,4.64225,0.0037
+s_elfo,A2+A3,rafs,pos,14,4.83144,0.00386
+s_elfo,A2+A3,rafs,pos,15,5.03515,0.00402
+s_elfo,A2+A3,rafs,pos,16,5.25299,0.00419
+s_elfo,A2+A3,rafs,pos,17,5.48489,0.00438
+s_elfo,A2+A3,rafs,pos,18,5.73048,0.00458
+s_elfo,A2+A3,rafs,pos,19,5.98957,0.00479
+s_elfo,A2+A3,rafs,pos,20,6.26155,0.005
+s_elfo,A2+A3,rafs,pos,21,6.54628,0.00523
+s_elfo,A2+A3,rafs,pos,22,6.84323,0.00547
+s_elfo,A2+A3,rafs,pos,23,7.15267,0.00572
+s_elfo,A2+A3,rafs,vel,0,4.75946e-05,3.52e-08
+s_elfo,A2+A3,rafs,vel,1,4.95175e-05,3.69e-08
+s_elfo,A2+A3,rafs,vel,2,5.16328e-05,3.87e-08
+s_elfo,A2+A3,rafs,vel,3,5.50036e-05,4.07e-08
+s_elfo,A2+A3,rafs,vel,4,5.82963e-05,4.3e-08
+s_elfo,A2+A3,rafs,vel,5,5.90304e-05,4.41e-08
+s_elfo,A2+A3,rafs,vel,6,6.11857e-05,4.6e-08
+s_elfo,A2+A3,rafs,vel,7,6.45845e-05,4.79e-08
+s_elfo,A2+A3,rafs,vel,8,6.62625e-05,5.01e-08
+s_elfo,A2+A3,rafs,vel,9,6.78424e-05,5.25e-08
+s_elfo,A2+A3,rafs,vel,10,7.02376e-05,5.44e-08
+s_elfo,A2+A3,rafs,vel,11,7.25947e-05,5.63e-08
+s_elfo,A2+A3,rafs,vel,12,7.49101e-05,5.82e-08
+s_elfo,A2+A3,rafs,vel,13,7.72011e-05,6.04e-08
+s_elfo,A2+A3,rafs,vel,14,7.95716e-05,6.24e-08
+s_elfo,A2+A3,rafs,vel,15,8.23969e-05,6.36e-08
+s_elfo,A2+A3,rafs,vel,16,8.50686e-05,6.5e-08
+s_elfo,A2+A3,rafs,vel,17,8.70133e-05,6.77e-08
+s_elfo,A2+A3,rafs,vel,18,8.96031e-05,6.95e-08
+s_elfo,A2+A3,rafs,vel,19,9.30761e-05,7.41e-08
+s_elfo,A2+A3,rafs,vel,20,9.39114e-05,7.38e-08
+s_elfo,A2+A3,rafs,vel,21,9.62635e-05,7.56e-08
+s_elfo,A2+A3,rafs,vel,22,9.8725e-05,7.77e-08
+s_elfo,A2+A3,rafs,vel,23,0.000101085,7.96e-08
+s_elfo,A3+A4,rafs,pos,0,2.20413,0.00226
+s_elfo,A3+A4,rafs,pos,1,2.19042,0.00218
+s_elfo,A3+A4,rafs,pos,2,2.16501,0.00208
+s_elfo,A3+A4,rafs,pos,3,2.13393,0.00195
+s_elfo,A3+A4,rafs,pos,4,2.11665,0.00185
+s_elfo,A3+A4,rafs,pos,5,2.12566,0.00183
+s_elfo,A3+A4,rafs,pos,6,2.17227,0.0018
+s_elfo,A3+A4,rafs,pos,7,2.26016,0.00182
+s_elfo,A3+A4,rafs,pos,8,2.38506,0.00184
+s_elfo,A3+A4,rafs,pos,9,2.52629,0.00187
+s_elfo,A3+A4,rafs,pos,10,2.67495,0.0019
+s_elfo,A3+A4,rafs,pos,11,2.83075,0.00197
+s_elfo,A3+A4,rafs,pos,12,2.99523,0.00203
+s_elfo,A3+A4,rafs,pos,13,3.16989,0.00216
+s_elfo,A3+A4,rafs,pos,14,3.3621,0.00234
+s_elfo,A3+A4,rafs,pos,15,3.57878,0.00253
+s_elfo,A3+A4,rafs,pos,16,3.82008,0.00276
+s_elfo,A3+A4,rafs,pos,17,4.08855,0.00301
+s_elfo,A3+A4,rafs,pos,18,4.37524,0.00326
+s_elfo,A3+A4,rafs,pos,19,4.67841,0.00351
+s_elfo,A3+A4,rafs,pos,20,4.99098,0.00377
+s_elfo,A3+A4,rafs,pos,21,5.31367,0.00404
+s_elfo,A3+A4,rafs,pos,22,5.64418,0.00432
+s_elfo,A3+A4,rafs,pos,23,5.98432,0.00461
+s_elfo,A3+A4,rafs,vel,0,0.000104288,1.24e-07
+s_elfo,A3+A4,rafs,vel,1,0.000107134,1.3e-07
+s_elfo,A3+A4,rafs,vel,2,0.000106498,1.25e-07
+s_elfo,A3+A4,rafs,vel,3,0.000118462,1.66e-07
+s_elfo,A3+A4,rafs,vel,4,0.000132815,2.18e-07
+s_elfo,A3+A4,rafs,vel,5,0.000119828,1.49e-07
+s_elfo,A3+A4,rafs,vel,6,0.000119825,1.43e-07
+s_elfo,A3+A4,rafs,vel,7,0.000132555,1.92e-07
+s_elfo,A3+A4,rafs,vel,8,0.000116475,1.32e-07
+s_elfo,A3+A4,rafs,vel,9,0.00011324,1.18e-07
+s_elfo,A3+A4,rafs,vel,10,0.000115635,1.23e-07
+s_elfo,A3+A4,rafs,vel,11,0.000103646,8.77e-08
+s_elfo,A3+A4,rafs,vel,12,0.000108113,9.63e-08
+s_elfo,A3+A4,rafs,vel,13,0.000117875,1.17e-07
+s_elfo,A3+A4,rafs,vel,14,0.000118792,1.12e-07
+s_elfo,A3+A4,rafs,vel,15,0.000130829,1.49e-07
+s_elfo,A3+A4,rafs,vel,16,0.000142002,1.81e-07
+s_elfo,A3+A4,rafs,vel,17,0.000134918,1.37e-07
+s_elfo,A3+A4,rafs,vel,18,0.000140597,1.6e-07
+s_elfo,A3+A4,rafs,vel,19,0.000133603,1.36e-07
+s_elfo,A3+A4,rafs,vel,20,0.000123417,9.94e-08
+s_elfo,A3+A4,rafs,vel,21,0.000126114,1.05e-07
+s_elfo,A3+A4,rafs,vel,22,0.000125497,1e-07
+s_elfo,A3+A4,rafs,vel,23,0.00011457,7.84e-08
+s_elfo,A1+A2+A3+A4,rafs,pos,0,5.57319,0.00497
+s_elfo,A1+A2+A3+A4,rafs,pos,1,5.62171,0.00495
+s_elfo,A1+A2+A3+A4,rafs,pos,2,5.62076,0.00492
+s_elfo,A1+A2+A3+A4,rafs,pos,3,5.57788,0.00486
+s_elfo,A1+A2+A3+A4,rafs,pos,4,5.49983,0.0047
+s_elfo,A1+A2+A3+A4,rafs,pos,5,5.42218,0.0045
+s_elfo,A1+A2+A3+A4,rafs,pos,6,5.36451,0.00433
+s_elfo,A1+A2+A3+A4,rafs,pos,7,5.31906,0.00414
+s_elfo,A1+A2+A3+A4,rafs,pos,8,5.31883,0.00414
+s_elfo,A1+A2+A3+A4,rafs,pos,9,5.37057,0.00434
+s_elfo,A1+A2+A3+A4,rafs,pos,10,5.45941,0.00461
+s_elfo,A1+A2+A3+A4,rafs,pos,11,5.56953,0.00476
+s_elfo,A1+A2+A3+A4,rafs,pos,12,5.67309,0.00475
+s_elfo,A1+A2+A3+A4,rafs,pos,13,5.75132,0.00477
+s_elfo,A1+A2+A3+A4,rafs,pos,14,5.79841,0.00467
+s_elfo,A1+A2+A3+A4,rafs,pos,15,5.82842,0.00448
+s_elfo,A1+A2+A3+A4,rafs,pos,16,5.85729,0.0043
+s_elfo,A1+A2+A3+A4,rafs,pos,17,5.90909,0.00409
+s_elfo,A1+A2+A3+A4,rafs,pos,18,5.99707,0.00386
+s_elfo,A1+A2+A3+A4,rafs,pos,19,6.13391,0.00383
+s_elfo,A1+A2+A3+A4,rafs,pos,20,6.33246,0.00393
+s_elfo,A1+A2+A3+A4,rafs,pos,21,6.58177,0.00415
+s_elfo,A1+A2+A3+A4,rafs,pos,22,6.86439,0.00437
+s_elfo,A1+A2+A3+A4,rafs,pos,23,7.16171,0.00461
+s_elfo,A1+A2+A3+A4,rafs,vel,0,0.000265046,2.67e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,1,0.000268933,2.75e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,2,0.000267615,2.74e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,3,0.000259247,2.76e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,4,0.000290549,3.99e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,5,0.000296305,3.52e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,6,0.000300178,3.38e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,7,0.000351575,5.55e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,8,0.00038231,6.86e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,9,0.000325652,3.7e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,10,0.000327483,3.84e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,11,0.000359012,5.85e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,12,0.000318933,4.24e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,13,0.000293138,2.96e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,14,0.000281609,2.7e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,15,0.000271609,2.75e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,16,0.000305274,3.8e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,17,0.000313637,3.48e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,18,0.000332163,4.15e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,19,0.000370862,6.37e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,20,0.000324027,3.86e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,21,0.000305361,3.21e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,22,0.000325944,4.48e-07
+s_elfo,A1+A2+A3+A4,rafs,vel,23,0.000309358,4.58e-07
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,0,47.9075,0.0496
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,1,47.5053,0.0479
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,2,46.7788,0.046
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,3,45.8338,0.0431
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,4,45.0444,0.0415
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,5,44.6529,0.0418
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,6,44.6922,0.0433
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,7,45.2658,0.0447
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,8,46.2802,0.0472
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,9,47.195,0.0488
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,10,47.6878,0.0501
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,11,47.7256,0.0512
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,12,47.2991,0.0506
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,13,46.535,0.0483
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,14,45.4968,0.0456
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,15,44.2436,0.0431
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,16,43.3541,0.0409
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,17,43.1916,0.0412
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,18,43.6127,0.0419
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,19,44.5901,0.0438
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,20,45.9954,0.0458
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,21,47.1658,0.0476
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,22,47.8995,0.0496
+s_elfo,A1+A2+A3+A4 [station considered],rafs,pos,23,48.225,0.0503
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,0,0.00221014,2.8e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,1,0.00227498,2.94e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,2,0.00223756,2.82e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,3,0.00243683,3.5e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,4,0.0027231,4.55e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,5,0.00248457,3.3e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,6,0.00249056,3.19e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,7,0.00273863,4.18e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,8,0.00232771,2.89e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,9,0.00229219,2.76e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,10,0.00233938,2.9e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,11,0.00195551,2.25e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,12,0.00208169,2.46e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,13,0.00236262,2.99e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,14,0.00235599,2.88e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,15,0.00258783,3.53e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,16,0.00282682,4.19e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,17,0.00267457,3.4e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,18,0.0027955,3.95e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,19,0.00252634,3.37e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,20,0.00226499,2.63e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,21,0.0023201,2.9e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,22,0.00223313,2.79e-06
+s_elfo,A1+A2+A3+A4 [station considered],rafs,vel,23,0.00176229,1.97e-06
+clfo,A1,rafs,pos,0,9.54173,0.015
+clfo,A1,rafs,pos,1,16.3374,0.0231
+clfo,A1,rafs,pos,2,19.3211,0.0264
+clfo,A1,rafs,pos,3,17.3459,0.0238
+clfo,A1,rafs,pos,4,11.1421,0.0166
+clfo,A1,rafs,pos,5,5.61391,0.00631
+clfo,A1,rafs,pos,6,10.2387,0.0147
+clfo,A1,rafs,pos,7,17.1156,0.0237
+clfo,A1,rafs,pos,8,20.2173,0.0273
+clfo,A1,rafs,pos,9,18.39,0.0249
+clfo,A1,rafs,pos,10,12.4673,0.0174
+clfo,A1,rafs,pos,11,6.94995,0.00694
+clfo,A1,rafs,pos,12,10.2538,0.0151
+clfo,A1,rafs,pos,13,16.6762,0.0232
+clfo,A1,rafs,pos,14,19.5438,0.0263
+clfo,A1,rafs,pos,15,17.5857,0.0237
+clfo,A1,rafs,pos,16,11.6466,0.0163
+clfo,A1,rafs,pos,17,7.1912,0.0063
+clfo,A1,rafs,pos,18,11.2052,0.0145
+clfo,A1,rafs,pos,19,17.7902,0.0239
+clfo,A1,rafs,pos,20,20.8707,0.0275
+clfo,A1,rafs,pos,21,19.1796,0.0252
+clfo,A1,rafs,pos,22,13.7451,0.0175
+clfo,A1,rafs,pos,23,9.54216,0.00769
+clfo,A1,rafs,vel,0,0.00254265,3.49e-06
+clfo,A1,rafs,vel,1,0.00161863,2.44e-06
+clfo,A1,rafs,vel,2,0.000675657,9.25e-07
+clfo,A1,rafs,vel,3,0.00137926,2.21e-06
+clfo,A1,rafs,vel,4,0.00239444,3.39e-06
+clfo,A1,rafs,vel,5,0.00284545,3.89e-06
+clfo,A1,rafs,vel,6,0.00258029,3.54e-06
+clfo,A1,rafs,vel,7,0.00172313,2.51e-06
+clfo,A1,rafs,vel,8,0.000986851,1.1e-06
+clfo,A1,rafs,vel,9,0.00151909,2.22e-06
+clfo,A1,rafs,vel,10,0.00246363,3.46e-06
+clfo,A1,rafs,vel,11,0.00287843,3.93e-06
+clfo,A1,rafs,vel,12,0.00258168,3.54e-06
+clfo,A1,rafs,vel,13,0.00167119,2.48e-06
+clfo,A1,rafs,vel,14,0.000784324,9.93e-07
+clfo,A1,rafs,vel,15,0.00144049,2.24e-06
+clfo,A1,rafs,vel,16,0.00243443,3.44e-06
+clfo,A1,rafs,vel,17,0.0028818,3.93e-06
+clfo,A1,rafs,vel,18,0.00262757,3.6e-06
+clfo,A1,rafs,vel,19,0.00180965,2.59e-06
+clfo,A1,rafs,vel,20,0.00114419,1.3e-06
+clfo,A1,rafs,vel,21,0.00164046,2.32e-06
+clfo,A1,rafs,vel,22,0.00253994,3.55e-06
+clfo,A1,rafs,vel,23,0.00293846,4.01e-06
+clfo,A2,rafs,pos,0,5.9894,0.00413
+clfo,A2,rafs,pos,1,7.78008,0.0085
+clfo,A2,rafs,pos,2,9.04318,0.011
+clfo,A2,rafs,pos,3,8.40844,0.00995
+clfo,A2,rafs,pos,4,6.5447,0.0055
+clfo,A2,rafs,pos,5,5.65423,0.0037
+clfo,A2,rafs,pos,6,6.27744,0.00438
+clfo,A2,rafs,pos,7,7.96321,0.008
+clfo,A2,rafs,pos,8,9.19693,0.0104
+clfo,A2,rafs,pos,9,8.82646,0.0088
+clfo,A2,rafs,pos,10,7.73225,0.0057
+clfo,A2,rafs,pos,11,7.36319,0.0053
+clfo,A2,rafs,pos,12,7.90505,0.00558
+clfo,A2,rafs,pos,13,9.10734,0.0074
+clfo,A2,rafs,pos,14,9.9284,0.00945
+clfo,A2,rafs,pos,15,9.51339,0.0085
+clfo,A2,rafs,pos,16,8.45713,0.00627
+clfo,A2,rafs,pos,17,8.17179,0.00597
+clfo,A2,rafs,pos,18,8.73523,0.00629
+clfo,A2,rafs,pos,19,9.94278,0.00765
+clfo,A2,rafs,pos,20,10.9178,0.00899
+clfo,A2,rafs,pos,21,10.9979,0.00844
+clfo,A2,rafs,pos,22,10.7283,0.00784
+clfo,A2,rafs,pos,23,10.9721,0.00838
+clfo,A2,rafs,vel,0,0.00115893,1.55e-06
+clfo,A2,rafs,vel,1,0.000791462,1.09e-06
+clfo,A2,rafs,vel,2,0.000443952,3.4e-07
+clfo,A2,rafs,vel,3,0.000619419,8.3e-07
+clfo,A2,rafs,vel,4,0.00104698,1.41e-06
+clfo,A2,rafs,vel,5,0.00125498,1.68e-06
+clfo,A2,rafs,vel,6,0.00115243,1.55e-06
+clfo,A2,rafs,vel,7,0.000779983,1.08e-06
+clfo,A2,rafs,vel,8,0.00045892,3.33e-07
+clfo,A2,rafs,vel,9,0.000646151,7.27e-07
+clfo,A2,rafs,vel,10,0.00105711,1.38e-06
+clfo,A2,rafs,vel,11,0.0012685,1.67e-06
+clfo,A2,rafs,vel,12,0.0011742,1.55e-06
+clfo,A2,rafs,vel,13,0.000824277,1.03e-06
+clfo,A2,rafs,vel,14,0.000522295,3.88e-07
+clfo,A2,rafs,vel,15,0.000658126,7.88e-07
+clfo,A2,rafs,vel,16,0.00106595,1.42e-06
+clfo,A2,rafs,vel,17,0.00126869,1.69e-06
+clfo,A2,rafs,vel,18,0.00116608,1.56e-06
+clfo,A2,rafs,vel,19,0.000801556,1.07e-06
+clfo,A2,rafs,vel,20,0.000523377,3.75e-07
+clfo,A2,rafs,vel,21,0.00071171,6.95e-07
+clfo,A2,rafs,vel,22,0.00108614,1.33e-06
+clfo,A2,rafs,vel,23,0.00128992,1.64e-06
+clfo,A2,uso,pos,0,11.8318,0.00922
+clfo,A2,uso,pos,1,14.8637,0.012
+clfo,A2,uso,pos,2,17.4818,0.0134
+clfo,A2,uso,pos,3,19.0383,0.0132
+clfo,A2,uso,pos,4,20.8638,0.0142
+clfo,A2,uso,pos,5,24.5215,0.0183
+clfo,A2,uso,pos,6,29.5812,0.0225
+clfo,A2,uso,pos,7,35.222,0.0268
+clfo,A2,uso,pos,8,41.0472,0.0313
+clfo,A2,uso,pos,9,46.9571,0.0363
+clfo,A2,uso,pos,10,53.128,0.0417
+clfo,A2,uso,pos,11,59.7228,0.0473
+clfo,A2,uso,pos,12,66.76,0.0528
+clfo,A2,uso,pos,13,74.1436,0.0585
+clfo,A2,uso,pos,14,81.7419,0.0645
+clfo,A2,uso,pos,15,89.4871,0.0708
+clfo,A2,uso,pos,16,97.4346,0.0773
+clfo,A2,uso,pos,17,105.659,0.084
+clfo,A2,uso,pos,18,114.188,0.0908
+clfo,A2,uso,pos,19,122.985,0.0977
+clfo,A2,uso,pos,20,131.978,0.105
+clfo,A2,uso,pos,21,141.117,0.112
+clfo,A2,uso,pos,22,150.434,0.12
+clfo,A2,uso,pos,23,159.995,0.128
+clfo,A2,uso,vel,0,0.00225478,2.08e-06
+clfo,A2,uso,vel,1,0.0019411,1.64e-06
+clfo,A2,uso,vel,2,0.00172525,1.18e-06
+clfo,A2,uso,vel,3,0.00190604,1.3e-06
+clfo,A2,uso,vel,4,0.00229863,1.65e-06
+clfo,A2,uso,vel,5,0.00256819,1.91e-06
+clfo,A2,uso,vel,6,0.00255682,1.84e-06
+clfo,A2,uso,vel,7,0.00235871,1.56e-06
+clfo,A2,uso,vel,8,0.00223316,1.44e-06
+clfo,A2,uso,vel,9,0.00235775,1.53e-06
+clfo,A2,uso,vel,10,0.00263776,1.73e-06
+clfo,A2,uso,vel,11,0.00285654,1.92e-06
+clfo,A2,uso,vel,12,0.00286903,1.94e-06
+clfo,A2,uso,vel,13,0.00273781,1.83e-06
+clfo,A2,uso,vel,14,0.0026623,1.83e-06
+clfo,A2,uso,vel,15,0.00277972,1.89e-06
+clfo,A2,uso,vel,16,0.00302178,1.99e-06
+clfo,A2,uso,vel,17,0.00321168,2.1e-06
+clfo,A2,uso,vel,18,0.00322655,2.11e-06
+clfo,A2,uso,vel,19,0.00311897,2.1e-06
+clfo,A2,uso,vel,20,0.00307115,2.18e-06
+clfo,A2,uso,vel,21,0.00316381,2.22e-06
+clfo,A2,uso,vel,22,0.00335447,2.26e-06
+clfo,A2,uso,vel,23,0.00351855,2.35e-06
+clfo,A2,csac,pos,0,28.4352,0.0178
+clfo,A2,csac,pos,1,34.1449,0.0212
+clfo,A2,csac,pos,2,46.2489,0.0345
+clfo,A2,csac,pos,3,63.4301,0.0499
+clfo,A2,csac,pos,4,84.0495,0.067
+clfo,A2,csac,pos,5,107.678,0.0865
+clfo,A2,csac,pos,6,134.051,0.108
+clfo,A2,csac,pos,7,163.2,0.13
+clfo,A2,csac,pos,8,195.09,0.156
+clfo,A2,csac,pos,9,229.716,0.184
+clfo,A2,csac,pos,10,267.039,0.213
+clfo,A2,csac,pos,11,307.07,0.245
+clfo,A2,csac,pos,12,349.694,0.279
+clfo,A2,csac,pos,13,394.977,0.314
+clfo,A2,csac,pos,14,442.882,0.353
+clfo,A2,csac,pos,15,493.422,0.394
+clfo,A2,csac,pos,16,546.746,0.436
+clfo,A2,csac,pos,17,602.729,0.481
+clfo,A2,csac,pos,18,661.262,0.527
+clfo,A2,csac,pos,19,722.477,0.577
+clfo,A2,csac,pos,20,786.395,0.627
+clfo,A2,csac,pos,21,852.927,0.68
+clfo,A2,csac,pos,22,922.207,0.735
+clfo,A2,csac,pos,23,994.188,0.793
+clfo,A2,csac,vel,0,0.00438324,2.61e-06
+clfo,A2,csac,vel,1,0.00494752,3.2e-06
+clfo,A2,csac,vel,2,0.00560236,3.91e-06
+clfo,A2,csac,vel,3,0.00633644,4.58e-06
+clfo,A2,csac,vel,4,0.00709615,5.24e-06
+clfo,A2,csac,vel,5,0.00784773,5.85e-06
+clfo,A2,csac,vel,6,0.0085785,6.49e-06
+clfo,A2,csac,vel,7,0.00930896,7.12e-06
+clfo,A2,csac,vel,8,0.0100473,7.73e-06
+clfo,A2,csac,vel,9,0.0108038,8.34e-06
+clfo,A2,csac,vel,10,0.0115654,8.93e-06
+clfo,A2,csac,vel,11,0.0123144,9.51e-06
+clfo,A2,csac,vel,12,0.013048,1.01e-05
+clfo,A2,csac,vel,13,0.0137719,1.08e-05
+clfo,A2,csac,vel,14,0.0144985,1.14e-05
+clfo,A2,csac,vel,15,0.0152344,1.2e-05
+clfo,A2,csac,vel,16,0.0159744,1.25e-05
+clfo,A2,csac,vel,17,0.0167161,1.31e-05
+clfo,A2,csac,vel,18,0.0174499,1.37e-05
+clfo,A2,csac,vel,19,0.0181825,1.43e-05
+clfo,A2,csac,vel,20,0.0189219,1.49e-05
+clfo,A2,csac,vel,21,0.0196707,1.55e-05
+clfo,A2,csac,vel,22,0.020422,1.61e-05
+clfo,A2,csac,vel,23,0.0211671,1.67e-05
+clfo,A2,phm,pos,0,5.23318,0.00381
+clfo,A2,phm,pos,1,6.98317,0.00781
+clfo,A2,phm,pos,2,8.12264,0.00981
+clfo,A2,phm,pos,3,7.56928,0.00888
+clfo,A2,phm,pos,4,5.8106,0.00495
+clfo,A2,phm,pos,5,4.77851,0.00295
+clfo,A2,phm,pos,6,5.2203,0.00354
+clfo,A2,phm,pos,7,6.83661,0.0073
+clfo,A2,phm,pos,8,8.04086,0.00958
+clfo,A2,phm,pos,9,7.63045,0.00881
+clfo,A2,phm,pos,10,6.0969,0.00541
+clfo,A2,phm,pos,11,5.09126,0.00333
+clfo,A2,phm,pos,12,5.54222,0.00406
+clfo,A2,phm,pos,13,7.18179,0.00801
+clfo,A2,phm,pos,14,8.2517,0.00993
+clfo,A2,phm,pos,15,7.66708,0.00892
+clfo,A2,phm,pos,16,5.95163,0.00496
+clfo,A2,phm,pos,17,4.98594,0.00309
+clfo,A2,phm,pos,18,5.41596,0.00363
+clfo,A2,phm,pos,19,6.93652,0.00719
+clfo,A2,phm,pos,20,8.12386,0.00958
+clfo,A2,phm,pos,21,7.77392,0.00883
+clfo,A2,phm,pos,22,6.40325,0.00564
+clfo,A2,phm,pos,23,5.54183,0.00375
+clfo,A2,phm,vel,0,0.00104838,1.4e-06
+clfo,A2,phm,vel,1,0.000730124,1.02e-06
+clfo,A2,phm,vel,2,0.000395315,3.61e-07
+clfo,A2,phm,vel,3,0.000548959,7.4e-07
+clfo,A2,phm,vel,4,0.000925912,1.25e-06
+clfo,A2,phm,vel,5,0.00111616,1.49e-06
+clfo,A2,phm,vel,6,0.00103271,1.39e-06
+clfo,A2,phm,vel,7,0.000710761,9.81e-07
+clfo,A2,phm,vel,8,0.00040624,3.32e-07
+clfo,A2,phm,vel,9,0.000560922,7.42e-07
+clfo,A2,phm,vel,10,0.000944757,1.26e-06
+clfo,A2,phm,vel,11,0.00114107,1.52e-06
+clfo,A2,phm,vel,12,0.0010661,1.43e-06
+clfo,A2,phm,vel,13,0.000755533,1.05e-06
+clfo,A2,phm,vel,14,0.000433837,4.09e-07
+clfo,A2,phm,vel,15,0.000575151,7.5e-07
+clfo,A2,phm,vel,16,0.000938587,1.26e-06
+clfo,A2,phm,vel,17,0.00112363,1.5e-06
+clfo,A2,phm,vel,18,0.00103978,1.39e-06
+clfo,A2,phm,vel,19,0.000724042,9.8e-07
+clfo,A2,phm,vel,20,0.000438977,3.6e-07
+clfo,A2,phm,vel,21,0.000593679,7.56e-07
+clfo,A2,phm,vel,22,0.000968506,1.29e-06
+clfo,A2,phm,vel,23,0.0011629,1.54e-06
+clfo,A2 (10 dB),rafs,pos,0,13.7938,0.0145
+clfo,A2 (10 dB),rafs,pos,1,22.3248,0.03
+clfo,A2 (10 dB),rafs,pos,2,26.6053,0.0356
+clfo,A2 (10 dB),rafs,pos,3,24.2554,0.0328
+clfo,A2 (10 dB),rafs,pos,4,16.4759,0.0221
+clfo,A2 (10 dB),rafs,pos,5,11.2011,0.00945
+clfo,A2 (10 dB),rafs,pos,6,15.0407,0.0172
+clfo,A2 (10 dB),rafs,pos,7,23.0797,0.0308
+clfo,A2 (10 dB),rafs,pos,8,26.9682,0.036
+clfo,A2 (10 dB),rafs,pos,9,24.3352,0.0326
+clfo,A2 (10 dB),rafs,pos,10,17.1883,0.0176
+clfo,A2 (10 dB),rafs,pos,11,14.1616,0.0117
+clfo,A2 (10 dB),rafs,pos,12,16.8324,0.0141
+clfo,A2 (10 dB),rafs,pos,13,23.0577,0.0281
+clfo,A2 (10 dB),rafs,pos,14,27.1188,0.0358
+clfo,A2 (10 dB),rafs,pos,15,25.0334,0.0332
+clfo,A2 (10 dB),rafs,pos,16,18.4575,0.0216
+clfo,A2 (10 dB),rafs,pos,17,15.094,0.0127
+clfo,A2 (10 dB),rafs,pos,18,18.1398,0.018
+clfo,A2 (10 dB),rafs,pos,19,24.5208,0.0314
+clfo,A2 (10 dB),rafs,pos,20,27.9174,0.0365
+clfo,A2 (10 dB),rafs,pos,21,25.4295,0.0311
+clfo,A2 (10 dB),rafs,pos,22,20.5902,0.0175
+clfo,A2 (10 dB),rafs,pos,23,19.3221,0.0163
+clfo,A2 (10 dB),rafs,vel,0,0.00345964,4.73e-06
+clfo,A2 (10 dB),rafs,vel,1,0.00222189,3.29e-06
+clfo,A2 (10 dB),rafs,vel,2,0.000980296,8.81e-07
+clfo,A2 (10 dB),rafs,vel,3,0.0018556,2.86e-06
+clfo,A2 (10 dB),rafs,vel,4,0.00325243,4.46e-06
+clfo,A2 (10 dB),rafs,vel,5,0.00387558,5.25e-06
+clfo,A2 (10 dB),rafs,vel,6,0.00350817,4.81e-06
+clfo,A2 (10 dB),rafs,vel,7,0.00227701,3.35e-06
+clfo,A2 (10 dB),rafs,vel,8,0.00107905,9.62e-07
+clfo,A2 (10 dB),rafs,vel,9,0.0018727,2.7e-06
+clfo,A2 (10 dB),rafs,vel,10,0.00322723,4.4e-06
+clfo,A2 (10 dB),rafs,vel,11,0.00383924,5.17e-06
+clfo,A2 (10 dB),rafs,vel,12,0.00347323,4.73e-06
+clfo,A2 (10 dB),rafs,vel,13,0.0022645,3.2e-06
+clfo,A2 (10 dB),rafs,vel,14,0.00122015,9.99e-07
+clfo,A2 (10 dB),rafs,vel,15,0.00195939,2.88e-06
+clfo,A2 (10 dB),rafs,vel,16,0.00332603,4.55e-06
+clfo,A2 (10 dB),rafs,vel,17,0.00393919,5.33e-06
+clfo,A2 (10 dB),rafs,vel,18,0.00357717,4.89e-06
+clfo,A2 (10 dB),rafs,vel,19,0.00237744,3.44e-06
+clfo,A2 (10 dB),rafs,vel,20,0.00131519,1.15e-06
+clfo,A2 (10 dB),rafs,vel,21,0.00201524,2.47e-06
+clfo,A2 (10 dB),rafs,vel,22,0.00327144,4.39e-06
+clfo,A2 (10 dB),rafs,vel,23,0.00386258,5.16e-06
+clfo,A2 (10 dB),uso,pos,0,20.3782,0.0229
+clfo,A2 (10 dB),uso,pos,1,31.2785,0.0398
+clfo,A2 (10 dB),uso,pos,2,36.2022,0.0457
+clfo,A2 (10 dB),uso,pos,3,33.2507,0.0374
+clfo,A2 (10 dB),uso,pos,4,28.0182,0.0209
+clfo,A2 (10 dB),uso,pos,5,29.1097,0.0217
+clfo,A2 (10 dB),uso,pos,6,35.9771,0.0262
+clfo,A2 (10 dB),uso,pos,7,44.9337,0.0329
+clfo,A2 (10 dB),uso,pos,8,51.7106,0.0376
+clfo,A2 (10 dB),uso,pos,9,55.3713,0.04
+clfo,A2 (10 dB),uso,pos,10,59.3499,0.0456
+clfo,A2 (10 dB),uso,pos,11,65.6443,0.0517
+clfo,A2 (10 dB),uso,pos,12,73.2242,0.0573
+clfo,A2 (10 dB),uso,pos,13,81.5433,0.0624
+clfo,A2 (10 dB),uso,pos,14,89.5392,0.0685
+clfo,A2 (10 dB),uso,pos,15,96.8687,0.0753
+clfo,A2 (10 dB),uso,pos,16,104.341,0.0822
+clfo,A2 (10 dB),uso,pos,17,112.511,0.0894
+clfo,A2 (10 dB),uso,pos,18,121.391,0.0962
+clfo,A2 (10 dB),uso,pos,19,130.68,0.103
+clfo,A2 (10 dB),uso,pos,20,139.963,0.11
+clfo,A2 (10 dB),uso,pos,21,149.061,0.118
+clfo,A2 (10 dB),uso,pos,22,158.236,0.126
+clfo,A2 (10 dB),uso,pos,23,167.825,0.134
+clfo,A2 (10 dB),uso,vel,0,0.00459144,6.08e-06
+clfo,A2 (10 dB),uso,vel,1,0.00305831,3.73e-06
+clfo,A2 (10 dB),uso,vel,2,0.00201641,1.38e-06
+clfo,A2 (10 dB),uso,vel,3,0.0029732,3.33e-06
+clfo,A2 (10 dB),uso,vel,4,0.00454098,5.76e-06
+clfo,A2 (10 dB),uso,vel,5,0.00522216,6.68e-06
+clfo,A2 (10 dB),uso,vel,6,0.00467476,5.89e-06
+clfo,A2 (10 dB),uso,vel,7,0.00326048,3.25e-06
+clfo,A2 (10 dB),uso,vel,8,0.00246746,1.56e-06
+clfo,A2 (10 dB),uso,vel,9,0.00323312,2.96e-06
+clfo,A2 (10 dB),uso,vel,10,0.00466352,5.67e-06
+clfo,A2 (10 dB),uso,vel,11,0.00533311,6.66e-06
+clfo,A2 (10 dB),uso,vel,12,0.0048207,5.83e-06
+clfo,A2 (10 dB),uso,vel,13,0.00356321,3.13e-06
+clfo,A2 (10 dB),uso,vel,14,0.00290343,1.85e-06
+clfo,A2 (10 dB),uso,vel,15,0.00355451,2.92e-06
+clfo,A2 (10 dB),uso,vel,16,0.00481623,5.38e-06
+clfo,A2 (10 dB),uso,vel,17,0.00544075,6.45e-06
+clfo,A2 (10 dB),uso,vel,18,0.00494709,5.45e-06
+clfo,A2 (10 dB),uso,vel,19,0.00384145,3.05e-06
+clfo,A2 (10 dB),uso,vel,20,0.00328564,2.14e-06
+clfo,A2 (10 dB),uso,vel,21,0.00387491,2.95e-06
+clfo,A2 (10 dB),uso,vel,22,0.0050069,5.17e-06
+clfo,A2 (10 dB),uso,vel,23,0.00560125,6.26e-06
+clfo,A2 (10 dB),csac,pos,0,48.1888,0.0369
+clfo,A2 (10 dB),csac,pos,1,62.5075,0.0504
+clfo,A2 (10 dB),csac,pos,2,74.1582,0.0552
+clfo,A2 (10 dB),csac,pos,3,83.7789,0.058
+clfo,A2 (10 dB),csac,pos,4,98.9172,0.0747
+clfo,A2 (10 dB),csac,pos,5,122.363,0.097
+clfo,A2 (10 dB),csac,pos,6,150.447,0.119
+clfo,A2 (10 dB),csac,pos,7,181.522,0.142
+clfo,A2 (10 dB),csac,pos,8,214.681,0.169
+clfo,A2 (10 dB),csac,pos,9,249.911,0.198
+clfo,A2 (10 dB),csac,pos,10,287.823,0.229
+clfo,A2 (10 dB),csac,pos,11,328.818,0.262
+clfo,A2 (10 dB),csac,pos,12,372.885,0.297
+clfo,A2 (10 dB),csac,pos,13,419.622,0.334
+clfo,A2 (10 dB),csac,pos,14,468.902,0.373
+clfo,A2 (10 dB),csac,pos,15,520.514,0.414
+clfo,A2 (10 dB),csac,pos,16,574.74,0.458
+clfo,A2 (10 dB),csac,pos,17,631.834,0.504
+clfo,A2 (10 dB),csac,pos,18,691.764,0.552
+clfo,A2 (10 dB),csac,pos,19,754.432,0.602
+clfo,A2 (10 dB),csac,pos,20,819.64,0.655
+clfo,A2 (10 dB),csac,pos,21,887.35,0.708
+clfo,A2 (10 dB),csac,pos,22,957.682,0.765
+clfo,A2 (10 dB),csac,pos,23,1030.79,0.824
+clfo,A2 (10 dB),csac,vel,0,0.00854729,7.88e-06
+clfo,A2 (10 dB),csac,vel,1,0.00712727,4.94e-06
+clfo,A2 (10 dB),csac,vel,2,0.00670573,4.14e-06
+clfo,A2 (10 dB),csac,vel,3,0.00794369,5.26e-06
+clfo,A2 (10 dB),csac,vel,4,0.00971829,7.11e-06
+clfo,A2 (10 dB),csac,vel,5,0.0107705,7.89e-06
+clfo,A2 (10 dB),csac,vel,6,0.0107499,7.37e-06
+clfo,A2 (10 dB),csac,vel,7,0.0103746,7.1e-06
+clfo,A2 (10 dB),csac,vel,8,0.0106806,7.8e-06
+clfo,A2 (10 dB),csac,vel,9,0.0116882,8.25e-06
+clfo,A2 (10 dB),csac,vel,10,0.0130537,8.96e-06
+clfo,A2 (10 dB),csac,vel,11,0.0140433,9.56e-06
+clfo,A2 (10 dB),csac,vel,12,0.0143592,9.98e-06
+clfo,A2 (10 dB),csac,vel,13,0.014525,1.07e-05
+clfo,A2 (10 dB),csac,vel,14,0.0150479,1.15e-05
+clfo,A2 (10 dB),csac,vel,15,0.0158993,1.2e-05
+clfo,A2 (10 dB),csac,vel,16,0.016963,1.23e-05
+clfo,A2 (10 dB),csac,vel,17,0.0178571,1.28e-05
+clfo,A2 (10 dB),csac,vel,18,0.0183641,1.36e-05
+clfo,A2 (10 dB),csac,vel,19,0.0188026,1.44e-05
+clfo,A2 (10 dB),csac,vel,20,0.0194237,1.51e-05
+clfo,A2 (10 dB),csac,vel,21,0.0202645,1.56e-05
+clfo,A2 (10 dB),csac,vel,22,0.0212238,1.61e-05
+clfo,A2 (10 dB),csac,vel,23,0.022083,1.65e-05
+clfo,A2 (10 dB),phm,pos,0,9.64289,0.0124
+clfo,A2 (10 dB),phm,pos,1,15.6247,0.0208
+clfo,A2 (10 dB),phm,pos,2,18.2412,0.0242
+clfo,A2 (10 dB),phm,pos,3,16.3965,0.0218
+clfo,A2 (10 dB),phm,pos,4,10.8429,0.014
+clfo,A2 (10 dB),phm,pos,5,7.08575,0.00478
+clfo,A2 (10 dB),phm,pos,6,9.91545,0.0113
+clfo,A2 (10 dB),phm,pos,7,15.6248,0.0207
+clfo,A2 (10 dB),phm,pos,8,18.2643,0.0242
+clfo,A2 (10 dB),phm,pos,9,16.5069,0.0219
+clfo,A2 (10 dB),phm,pos,10,11.2208,0.0145
+clfo,A2 (10 dB),phm,pos,11,7.45748,0.00537
+clfo,A2 (10 dB),phm,pos,12,10.2237,0.0123
+clfo,A2 (10 dB),phm,pos,13,15.9343,0.021
+clfo,A2 (10 dB),phm,pos,14,18.4721,0.0244
+clfo,A2 (10 dB),phm,pos,15,16.6283,0.022
+clfo,A2 (10 dB),phm,pos,16,11.2587,0.0139
+clfo,A2 (10 dB),phm,pos,17,7.87293,0.0056
+clfo,A2 (10 dB),phm,pos,18,10.5485,0.0115
+clfo,A2 (10 dB),phm,pos,19,15.9315,0.0209
+clfo,A2 (10 dB),phm,pos,20,18.5014,0.0244
+clfo,A2 (10 dB),phm,pos,21,16.7893,0.0222
+clfo,A2 (10 dB),phm,pos,22,11.7843,0.0148
+clfo,A2 (10 dB),phm,pos,23,8.55929,0.00662
+clfo,A2 (10 dB),phm,vel,0,0.00235577,3.21e-06
+clfo,A2 (10 dB),phm,vel,1,0.00152842,2.22e-06
+clfo,A2 (10 dB),phm,vel,2,0.0007421,7.35e-07
+clfo,A2 (10 dB),phm,vel,3,0.00132991,1.94e-06
+clfo,A2 (10 dB),phm,vel,4,0.00223507,3.05e-06
+clfo,A2 (10 dB),phm,vel,5,0.00262448,3.55e-06
+clfo,A2 (10 dB),phm,vel,6,0.00235434,3.21e-06
+clfo,A2 (10 dB),phm,vel,7,0.00152803,2.17e-06
+clfo,A2 (10 dB),phm,vel,8,0.000805001,7.19e-07
+clfo,A2 (10 dB),phm,vel,9,0.0013586,1.95e-06
+clfo,A2 (10 dB),phm,vel,10,0.00225669,3.08e-06
+clfo,A2 (10 dB),phm,vel,11,0.00264807,3.57e-06
+clfo,A2 (10 dB),phm,vel,12,0.00238779,3.25e-06
+clfo,A2 (10 dB),phm,vel,13,0.00158095,2.26e-06
+clfo,A2 (10 dB),phm,vel,14,0.000846913,8.4e-07
+clfo,A2 (10 dB),phm,vel,15,0.00139509,1.97e-06
+clfo,A2 (10 dB),phm,vel,16,0.00227343,3.1e-06
+clfo,A2 (10 dB),phm,vel,17,0.00265475,3.58e-06
+clfo,A2 (10 dB),phm,vel,18,0.00238666,3.24e-06
+clfo,A2 (10 dB),phm,vel,19,0.00158181,2.19e-06
+clfo,A2 (10 dB),phm,vel,20,0.000911984,8.22e-07
+clfo,A2 (10 dB),phm,vel,21,0.00143587,2e-06
+clfo,A2 (10 dB),phm,vel,22,0.00230561,3.13e-06
+clfo,A2 (10 dB),phm,vel,23,0.00268927,3.63e-06
+clfo,A3,rafs,pos,0,6262.51,5.01
+clfo,A3,rafs,pos,1,6348.8,5.08
+clfo,A3,rafs,pos,2,6435.04,5.15
+clfo,A3,rafs,pos,3,6521.25,5.22
+clfo,A3,rafs,pos,4,6607.55,5.29
+clfo,A3,rafs,pos,5,6693.86,5.35
+clfo,A3,rafs,pos,6,6780.11,5.42
+clfo,A3,rafs,pos,7,6866.52,5.49
+clfo,A3,rafs,pos,8,6952.77,5.56
+clfo,A3,rafs,pos,9,7039.2,5.63
+clfo,A3,rafs,pos,10,7125.44,5.7
+clfo,A3,rafs,pos,11,7211.72,5.77
+clfo,A3,rafs,pos,12,7298.23,5.84
+clfo,A3,rafs,pos,13,7384.52,5.91
+clfo,A3,rafs,pos,14,7470.81,5.98
+clfo,A3,rafs,pos,15,7557.11,6.05
+clfo,A3,rafs,pos,16,7643.4,6.12
+clfo,A3,rafs,pos,17,7729.76,6.19
+clfo,A3,rafs,pos,18,7816,6.25
+clfo,A3,rafs,pos,19,7902.27,6.32
+clfo,A3,rafs,pos,20,7988.51,6.39
+clfo,A3,rafs,pos,21,8074.79,6.46
+clfo,A3,rafs,pos,22,8161.05,6.53
+clfo,A3,rafs,pos,23,8247.35,6.6
+clfo,A3,rafs,vel,0,0.023991,1.92e-05
+clfo,A3,rafs,vel,1,0.0239876,1.92e-05
+clfo,A3,rafs,vel,2,0.0239859,1.92e-05
+clfo,A3,rafs,vel,3,0.0239881,1.92e-05
+clfo,A3,rafs,vel,4,0.023991,1.92e-05
+clfo,A3,rafs,vel,5,0.0239926,1.92e-05
+clfo,A3,rafs,vel,6,0.0239911,1.92e-05
+clfo,A3,rafs,vel,7,0.0239876,1.92e-05
+clfo,A3,rafs,vel,8,0.023986,1.92e-05
+clfo,A3,rafs,vel,9,0.0239881,1.92e-05
+clfo,A3,rafs,vel,10,0.0239911,1.92e-05
+clfo,A3,rafs,vel,11,0.0239926,1.92e-05
+clfo,A3,rafs,vel,12,0.0239911,1.92e-05
+clfo,A3,rafs,vel,13,0.0239877,1.92e-05
+clfo,A3,rafs,vel,14,0.023986,1.92e-05
+clfo,A3,rafs,vel,15,0.0239882,1.92e-05
+clfo,A3,rafs,vel,16,0.0239912,1.92e-05
+clfo,A3,rafs,vel,17,0.0239927,1.92e-05
+clfo,A3,rafs,vel,18,0.0239911,1.92e-05
+clfo,A3,rafs,vel,19,0.0239878,1.92e-05
+clfo,A3,rafs,vel,20,0.0239861,1.92e-05
+clfo,A3,rafs,vel,21,0.0239883,1.92e-05
+clfo,A3,rafs,vel,22,0.0239912,1.92e-05
+clfo,A3,rafs,vel,23,0.0239927,1.92e-05
+clfo,A4,rafs,pos,0,126.777,0.106
+clfo,A4,rafs,pos,1,128.561,0.11
+clfo,A4,rafs,pos,2,133.872,0.128
+clfo,A4,rafs,pos,3,136.347,0.137
+clfo,A4,rafs,pos,4,133.496,0.129
+clfo,A4,rafs,pos,5,129.43,0.115
+clfo,A4,rafs,pos,6,126.821,0.106
+clfo,A4,rafs,pos,7,128.604,0.11
+clfo,A4,rafs,pos,8,133.923,0.128
+clfo,A4,rafs,pos,9,136.385,0.138
+clfo,A4,rafs,pos,10,133.478,0.128
+clfo,A4,rafs,pos,11,129.374,0.114
+clfo,A4,rafs,pos,12,126.659,0.106
+clfo,A4,rafs,pos,13,128.408,0.109
+clfo,A4,rafs,pos,14,133.744,0.128
+clfo,A4,rafs,pos,15,136.265,0.138
+clfo,A4,rafs,pos,16,133.436,0.129
+clfo,A4,rafs,pos,17,129.35,0.115
+clfo,A4,rafs,pos,18,126.707,0.106
+clfo,A4,rafs,pos,19,128.457,0.11
+clfo,A4,rafs,pos,20,133.825,0.128
+clfo,A4,rafs,pos,21,136.327,0.138
+clfo,A4,rafs,pos,22,133.437,0.128
+clfo,A4,rafs,pos,23,129.324,0.115
+clfo,A4,rafs,vel,0,0.0198498,2e-05
+clfo,A4,rafs,vel,1,0.0194285,1.87e-05
+clfo,A4,rafs,vel,2,0.0188296,1.67e-05
+clfo,A4,rafs,vel,3,0.0184512,1.53e-05
+clfo,A4,rafs,vel,4,0.018711,1.6e-05
+clfo,A4,rafs,vel,5,0.0194964,1.86e-05
+clfo,A4,rafs,vel,6,0.0198477,2e-05
+clfo,A4,rafs,vel,7,0.0194186,1.87e-05
+clfo,A4,rafs,vel,8,0.0188059,1.67e-05
+clfo,A4,rafs,vel,9,0.0184105,1.53e-05
+clfo,A4,rafs,vel,10,0.0186706,1.59e-05
+clfo,A4,rafs,vel,11,0.0194559,1.87e-05
+clfo,A4,rafs,vel,12,0.0198348,2e-05
+clfo,A4,rafs,vel,13,0.0194162,1.87e-05
+clfo,A4,rafs,vel,14,0.0188187,1.67e-05
+clfo,A4,rafs,vel,15,0.0184307,1.53e-05
+clfo,A4,rafs,vel,16,0.0186851,1.6e-05
+clfo,A4,rafs,vel,17,0.0194761,1.86e-05
+clfo,A4,rafs,vel,18,0.0198316,2e-05
+clfo,A4,rafs,vel,19,0.019407,1.87e-05
+clfo,A4,rafs,vel,20,0.0187955,1.67e-05
+clfo,A4,rafs,vel,21,0.0183924,1.53e-05
+clfo,A4,rafs,vel,22,0.018649,1.59e-05
+clfo,A4,rafs,vel,23,0.0194347,1.86e-05
+clfo,A1+A3,rafs,pos,0,1.78183,0.00159
+clfo,A1+A3,rafs,pos,1,2.38126,0.00194
+clfo,A1+A3,rafs,pos,2,2.64602,0.0021
+clfo,A1+A3,rafs,pos,3,2.41453,0.00195
+clfo,A1+A3,rafs,pos,4,1.83985,0.00151
+clfo,A1+A3,rafs,pos,5,1.54932,0.00113
+clfo,A1+A3,rafs,pos,6,1.95408,0.00143
+clfo,A1+A3,rafs,pos,7,2.53187,0.0018
+clfo,A1+A3,rafs,pos,8,2.82112,0.00195
+clfo,A1+A3,rafs,pos,9,2.71158,0.00176
+clfo,A1+A3,rafs,pos,10,2.46945,0.00159
+clfo,A1+A3,rafs,pos,11,2.51111,0.00179
+clfo,A1+A3,rafs,pos,12,2.86176,0.00196
+clfo,A1+A3,rafs,pos,13,3.31955,0.00209
+clfo,A1+A3,rafs,pos,14,3.64058,0.00226
+clfo,A1+A3,rafs,pos,15,3.74988,0.00252
+clfo,A1+A3,rafs,pos,16,3.84067,0.00284
+clfo,A1+A3,rafs,pos,17,4.06697,0.00314
+clfo,A1+A3,rafs,pos,18,4.41231,0.00335
+clfo,A1+A3,rafs,pos,19,4.81251,0.00354
+clfo,A1+A3,rafs,pos,20,5.16337,0.00377
+clfo,A1+A3,rafs,pos,21,5.42916,0.00408
+clfo,A1+A3,rafs,pos,22,5.68402,0.00439
+clfo,A1+A3,rafs,pos,23,5.9962,0.00472
+clfo,A1+A3,rafs,vel,0,0.000347014,2.82e-07
+clfo,A1+A3,rafs,vel,1,0.000258537,2.22e-07
+clfo,A1+A3,rafs,vel,2,0.000202381,1.85e-07
+clfo,A1+A3,rafs,vel,3,0.000259953,2.31e-07
+clfo,A1+A3,rafs,vel,4,0.000346092,2.83e-07
+clfo,A1+A3,rafs,vel,5,0.000383035,3.05e-07
+clfo,A1+A3,rafs,vel,6,0.000347061,2.83e-07
+clfo,A1+A3,rafs,vel,7,0.000258275,2.2e-07
+clfo,A1+A3,rafs,vel,8,0.000202773,1.85e-07
+clfo,A1+A3,rafs,vel,9,0.000260822,2.31e-07
+clfo,A1+A3,rafs,vel,10,0.000346477,2.82e-07
+clfo,A1+A3,rafs,vel,11,0.000383397,3.04e-07
+clfo,A1+A3,rafs,vel,12,0.000348037,2.81e-07
+clfo,A1+A3,rafs,vel,13,0.000260311,2.21e-07
+clfo,A1+A3,rafs,vel,14,0.000205081,1.83e-07
+clfo,A1+A3,rafs,vel,15,0.000262014,2.29e-07
+clfo,A1+A3,rafs,vel,16,0.000347505,2.82e-07
+clfo,A1+A3,rafs,vel,17,0.000384119,3.03e-07
+clfo,A1+A3,rafs,vel,18,0.000348357,2.81e-07
+clfo,A1+A3,rafs,vel,19,0.000260416,2.19e-07
+clfo,A1+A3,rafs,vel,20,0.000206492,1.82e-07
+clfo,A1+A3,rafs,vel,21,0.000263772,2.28e-07
+clfo,A1+A3,rafs,vel,22,0.000348557,2.81e-07
+clfo,A1+A3,rafs,vel,23,0.000385122,3.02e-07
+clfo,A2+A3,rafs,pos,0,3.47169,0.00277
+clfo,A2+A3,rafs,pos,1,3.48939,0.00279
+clfo,A2+A3,rafs,pos,2,3.51605,0.00281
+clfo,A2+A3,rafs,pos,3,3.55145,0.00283
+clfo,A2+A3,rafs,pos,4,3.59721,0.00287
+clfo,A2+A3,rafs,pos,5,3.6557,0.00292
+clfo,A2+A3,rafs,pos,6,3.72918,0.00297
+clfo,A2+A3,rafs,pos,7,3.81724,0.00304
+clfo,A2+A3,rafs,pos,8,3.9186,0.00312
+clfo,A2+A3,rafs,pos,9,4.03359,0.00321
+clfo,A2+A3,rafs,pos,10,4.16251,0.00332
+clfo,A2+A3,rafs,pos,11,4.30681,0.00344
+clfo,A2+A3,rafs,pos,12,4.4678,0.00357
+clfo,A2+A3,rafs,pos,13,4.64462,0.00371
+clfo,A2+A3,rafs,pos,14,4.83536,0.00386
+clfo,A2+A3,rafs,pos,15,5.0392,0.00402
+clfo,A2+A3,rafs,pos,16,5.2563,0.0042
+clfo,A2+A3,rafs,pos,17,5.48795,0.00438
+clfo,A2+A3,rafs,pos,18,5.73438,0.00458
+clfo,A2+A3,rafs,pos,19,5.99458,0.00479
+clfo,A2+A3,rafs,pos,20,6.26759,0.005
+clfo,A2+A3,rafs,pos,21,6.55219,0.00523
+clfo,A2+A3,rafs,pos,22,6.84867,0.00547
+clfo,A2+A3,rafs,pos,23,7.15757,0.00572
+clfo,A2+A3,rafs,vel,0,6.5563e-05,3.6e-08
+clfo,A2+A3,rafs,vel,1,6.16463e-05,3.59e-08
+clfo,A2+A3,rafs,vel,2,5.94948e-05,3.55e-08
+clfo,A2+A3,rafs,vel,3,6.17917e-05,3.65e-08
+clfo,A2+A3,rafs,vel,4,6.78172e-05,3.78e-08
+clfo,A2+A3,rafs,vel,5,7.30854e-05,4.02e-08
+clfo,A2+A3,rafs,vel,6,7.34406e-05,4.15e-08
+clfo,A2+A3,rafs,vel,7,7.10798e-05,4.39e-08
+clfo,A2+A3,rafs,vel,8,7.01931e-05,4.7e-08
+clfo,A2+A3,rafs,vel,9,7.26541e-05,4.88e-08
+clfo,A2+A3,rafs,vel,10,7.77191e-05,4.9e-08
+clfo,A2+A3,rafs,vel,11,8.2365e-05,4.97e-08
+clfo,A2+A3,rafs,vel,12,8.35406e-05,5.22e-08
+clfo,A2+A3,rafs,vel,13,8.2752e-05,5.55e-08
+clfo,A2+A3,rafs,vel,14,8.30953e-05,5.92e-08
+clfo,A2+A3,rafs,vel,15,8.57016e-05,6.12e-08
+clfo,A2+A3,rafs,vel,16,9.00331e-05,6.16e-08
+clfo,A2+A3,rafs,vel,17,9.40538e-05,6.21e-08
+clfo,A2+A3,rafs,vel,18,9.55342e-05,6.45e-08
+clfo,A2+A3,rafs,vel,19,9.56989e-05,6.83e-08
+clfo,A2+A3,rafs,vel,20,9.65432e-05,7.12e-08
+clfo,A2+A3,rafs,vel,21,9.91701e-05,7.31e-08
+clfo,A2+A3,rafs,vel,22,0.000103117,7.43e-08
+clfo,A2+A3,rafs,vel,23,0.000106745,7.53e-08
+clfo,A3+A4,rafs,pos,0,1.14811,0.000888
+clfo,A3+A4,rafs,pos,1,1.17302,0.000843
+clfo,A3+A4,rafs,pos,2,1.21896,0.000813
+clfo,A3+A4,rafs,pos,3,1.25572,0.000799
+clfo,A3+A4,rafs,pos,4,1.29476,0.000794
+clfo,A3+A4,rafs,pos,5,1.37336,0.00085
+clfo,A3+A4,rafs,pos,6,1.49331,0.000913
+clfo,A3+A4,rafs,pos,7,1.65149,0.00103
+clfo,A3+A4,rafs,pos,8,1.83568,0.0012
+clfo,A3+A4,rafs,pos,9,2.02465,0.00139
+clfo,A3+A4,rafs,pos,10,2.22282,0.0016
+clfo,A3+A4,rafs,pos,11,2.43997,0.00181
+clfo,A3+A4,rafs,pos,12,2.67755,0.00202
+clfo,A3+A4,rafs,pos,13,2.93416,0.00222
+clfo,A3+A4,rafs,pos,14,3.20013,0.00243
+clfo,A3+A4,rafs,pos,15,3.4693,0.00266
+clfo,A3+A4,rafs,pos,16,3.74284,0.0029
+clfo,A3+A4,rafs,pos,17,4.02695,0.00314
+clfo,A3+A4,rafs,pos,18,4.32531,0.00339
+clfo,A3+A4,rafs,pos,19,4.63804,0.00364
+clfo,A3+A4,rafs,pos,20,4.95908,0.00389
+clfo,A3+A4,rafs,pos,21,5.285,0.00415
+clfo,A3+A4,rafs,pos,22,5.61617,0.00443
+clfo,A3+A4,rafs,pos,23,5.95725,0.00471
+clfo,A3+A4,rafs,vel,0,0.000175046,1.22e-07
+clfo,A3+A4,rafs,vel,1,0.000171745,1.26e-07
+clfo,A3+A4,rafs,vel,2,0.00016931,1.3e-07
+clfo,A3+A4,rafs,vel,3,0.000168729,1.28e-07
+clfo,A3+A4,rafs,vel,4,0.000171233,1.23e-07
+clfo,A3+A4,rafs,vel,5,0.000175702,1.2e-07
+clfo,A3+A4,rafs,vel,6,0.000176261,1.21e-07
+clfo,A3+A4,rafs,vel,7,0.000172982,1.26e-07
+clfo,A3+A4,rafs,vel,8,0.000170477,1.28e-07
+clfo,A3+A4,rafs,vel,9,0.000169909,1.27e-07
+clfo,A3+A4,rafs,vel,10,0.000172418,1.21e-07
+clfo,A3+A4,rafs,vel,11,0.000177063,1.19e-07
+clfo,A3+A4,rafs,vel,12,0.000178019,1.19e-07
+clfo,A3+A4,rafs,vel,13,0.000174994,1.23e-07
+clfo,A3+A4,rafs,vel,14,0.000172694,1.27e-07
+clfo,A3+A4,rafs,vel,15,0.000172278,1.25e-07
+clfo,A3+A4,rafs,vel,16,0.000174985,1.2e-07
+clfo,A3+A4,rafs,vel,17,0.000179531,1.17e-07
+clfo,A3+A4,rafs,vel,18,0.000180441,1.18e-07
+clfo,A3+A4,rafs,vel,19,0.000177479,1.22e-07
+clfo,A3+A4,rafs,vel,20,0.000175342,1.24e-07
+clfo,A3+A4,rafs,vel,21,0.000174974,1.22e-07
+clfo,A3+A4,rafs,vel,22,0.0001778,1.18e-07
+clfo,A3+A4,rafs,vel,23,0.000182503,1.15e-07
+clfo,A1+A2+A3+A4,rafs,pos,0,1.2249,0.0011
+clfo,A1+A2+A3+A4,rafs,pos,1,1.61927,0.0013
+clfo,A1+A2+A3+A4,rafs,pos,2,1.79986,0.00142
+clfo,A1+A2+A3+A4,rafs,pos,3,1.66265,0.00133
+clfo,A1+A2+A3+A4,rafs,pos,4,1.33732,0.000989
+clfo,A1+A2+A3+A4,rafs,pos,5,1.25178,0.000848
+clfo,A1+A2+A3+A4,rafs,pos,6,1.53308,0.001
+clfo,A1+A2+A3+A4,rafs,pos,7,1.90812,0.00121
+clfo,A1+A2+A3+A4,rafs,pos,8,2.14497,0.00132
+clfo,A1+A2+A3+A4,rafs,pos,9,2.19885,0.00139
+clfo,A1+A2+A3+A4,rafs,pos,10,2.23104,0.00159
+clfo,A1+A2+A3+A4,rafs,pos,11,2.40073,0.00182
+clfo,A1+A2+A3+A4,rafs,pos,12,2.67802,0.002
+clfo,A1+A2+A3+A4,rafs,pos,13,2.99869,0.00216
+clfo,A1+A2+A3+A4,rafs,pos,14,3.28252,0.00236
+clfo,A1+A2+A3+A4,rafs,pos,15,3.50634,0.0026
+clfo,A1+A2+A3+A4,rafs,pos,16,3.72848,0.00287
+clfo,A1+A2+A3+A4,rafs,pos,17,3.99498,0.00314
+clfo,A1+A2+A3+A4,rafs,pos,18,4.31393,0.00337
+clfo,A1+A2+A3+A4,rafs,pos,19,4.65762,0.00359
+clfo,A1+A2+A3+A4,rafs,pos,20,4.9887,0.00383
+clfo,A1+A2+A3+A4,rafs,pos,21,5.29584,0.00411
+clfo,A1+A2+A3+A4,rafs,pos,22,5.60005,0.00442
+clfo,A1+A2+A3+A4,rafs,pos,23,5.93059,0.00471
+clfo,A1+A2+A3+A4,rafs,vel,0,0.000232757,1.88e-07
+clfo,A1+A2+A3+A4,rafs,vel,1,0.000175815,1.5e-07
+clfo,A1+A2+A3+A4,rafs,vel,2,0.000140966,1.24e-07
+clfo,A1+A2+A3+A4,rafs,vel,3,0.000178104,1.56e-07
+clfo,A1+A2+A3+A4,rafs,vel,4,0.000233535,1.88e-07
+clfo,A1+A2+A3+A4,rafs,vel,5,0.000256937,2.03e-07
+clfo,A1+A2+A3+A4,rafs,vel,6,0.000233019,1.88e-07
+clfo,A1+A2+A3+A4,rafs,vel,7,0.000175995,1.49e-07
+clfo,A1+A2+A3+A4,rafs,vel,8,0.00014191,1.28e-07
+clfo,A1+A2+A3+A4,rafs,vel,9,0.00018016,1.59e-07
+clfo,A1+A2+A3+A4,rafs,vel,10,0.000235071,1.9e-07
+clfo,A1+A2+A3+A4,rafs,vel,11,0.000258349,2.03e-07
+clfo,A1+A2+A3+A4,rafs,vel,12,0.000234832,1.87e-07
+clfo,A1+A2+A3+A4,rafs,vel,13,0.000179,1.47e-07
+clfo,A1+A2+A3+A4,rafs,vel,14,0.000145602,1.19e-07
+clfo,A1+A2+A3+A4,rafs,vel,15,0.000181475,1.51e-07
+clfo,A1+A2+A3+A4,rafs,vel,16,0.000235886,1.85e-07
+clfo,A1+A2+A3+A4,rafs,vel,17,0.000259008,2e-07
+clfo,A1+A2+A3+A4,rafs,vel,18,0.000235535,1.86e-07
+clfo,A1+A2+A3+A4,rafs,vel,19,0.000180389,1.45e-07
+clfo,A1+A2+A3+A4,rafs,vel,20,0.000149568,1.2e-07
+clfo,A1+A2+A3+A4,rafs,vel,21,0.000185479,1.56e-07
+clfo,A1+A2+A3+A4,rafs,vel,22,0.000238756,1.89e-07
+clfo,A1+A2+A3+A4,rafs,vel,23,0.00026157,2.02e-07
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,0,36.0817,0.0316
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,1,49.0343,0.0403
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,2,55.865,0.0445
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,3,52.3014,0.0423
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,4,40.2358,0.0344
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,5,30.2333,0.0272
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,6,36.361,0.0319
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,7,49.2063,0.0405
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,8,55.9384,0.0446
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,9,52.2808,0.0422
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,10,40.1413,0.0344
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,11,29.9681,0.027
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,12,36.0673,0.0316
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,13,49.0149,0.0403
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,14,55.8183,0.0445
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,15,52.2447,0.0422
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,16,40.1987,0.0343
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,17,30.2694,0.0271
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,18,36.4035,0.0319
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,19,49.2226,0.0405
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,20,55.9167,0.0445
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,21,52.2434,0.0421
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,22,40.1311,0.0342
+clfo,A1+A2+A3+A4 [station considered],rafs,pos,23,30.0436,0.0267
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,0,0.0076063,6.16e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,1,0.00584753,5.02e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,2,0.00437598,3.94e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,3,0.00527188,4.63e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,4,0.00715178,5.88e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,5,0.00813969,6.49e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,6,0.00761079,6.16e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,7,0.00584619,5e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,8,0.00437535,3.93e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,9,0.00526143,4.62e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,10,0.0071329,5.86e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,11,0.00811964,6.47e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,12,0.00759382,6.15e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,13,0.00583533,5.01e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,14,0.00436944,3.93e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,15,0.00526743,4.62e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,16,0.00714667,5.87e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,17,0.00813,6.48e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,18,0.00759915,6.14e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,19,0.00583411,5e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,20,0.00437036,3.92e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,21,0.00525714,4.63e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,22,0.00712761,5.86e-06
+clfo,A1+A2+A3+A4 [station considered],rafs,vel,23,0.00810877,6.47e-06

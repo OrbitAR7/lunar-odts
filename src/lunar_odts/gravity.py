@@ -344,19 +344,33 @@ def coefficient_partials(r_bf, coeffs, gm: float, r_ref: float) -> np.ndarray:
     coeffs = list(coeffs)
     if not coeffs:
         return np.zeros((3, 0))
-    nmax = max(n for _, n, _ in coeffs)
-    t = _tables(nmax)
+    kind = np.array([c[0] for c in coeffs])
+    n = np.array([c[1] for c in coeffs], dtype=int)
+    m = np.array([c[2] for c in coeffs], dtype=int)
+    bad = ~np.isin(kind, ("C", "S")) | (m < 0) | (m > n)
+    if bad.any():
+        j = int(np.flatnonzero(bad)[0])
+        raise ValueError(f"bad coefficient {coeffs[j]}")
+    t = _tables(int(n.max()))
     Z = _recursion(np.asarray(r_bf, dtype=float), r_ref, t)
-    out = np.zeros((3, len(coeffs)))
-    for j, (kind, n, m) in enumerate(coeffs):
-        if kind not in ("C", "S") or not 0 <= m <= n:
-            raise ValueError(f"bad coefficient {(kind, n, m)}")
-        if kind == "S" and m == 0:
-            continue
-        d = _dz(Z, n, m, t)
-        v = d.real if kind == "C" else d.imag
-        out[:, j] = v * (gm / r_ref**2) * t.N[n, m]
-    return out
+    # The derivatives of _dz for all coefficients at once (same expressions, gathered by index).
+    d = np.zeros((3, len(coeffs)), dtype=complex)
+    z0 = m == 0
+    n0 = n[z0]
+    z1 = Z[n0 + 1, 1]
+    d[0, z0] = -z1.real
+    d[1, z0] = -z1.imag
+    d[2, z0] = -(n0 + 1) * Z[n0 + 1, 0].real
+    nz = ~z0
+    nn, mm = n[nz], m[nz]
+    c = (nn - mm + 1) * (nn - mm + 2)
+    up, dn = Z[nn + 1, mm + 1], Z[nn + 1, mm - 1]
+    d[0, nz] = 0.5 * (-up + c * dn)
+    d[1, nz] = 0.5j * (up + c * dn)
+    d[2, nz] = -(nn - mm + 1) * Z[nn + 1, mm]
+    out = np.where(kind == "C", d.real, d.imag)
+    out[:, (kind == "S") & z0] = 0.0
+    return out * (gm / r_ref**2) * t.N[n, m]      # same operation order as the per-coefficient form
 
 
 def degree_spectrum(field: GravityField, r: float) -> np.ndarray:

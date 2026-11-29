@@ -953,6 +953,221 @@ is not an upper bound of the user range error in general. With p = a_hat . delta
 perpendicular to a_hat); it is true whenever the clock error is zero or p and q have the same sign. The LSIS-AFS statement therefore holds under that condition only. Tested: a hand case
 attains sqrt(2) to 1e-14, 20 000 random cases never exceed it, and the exact condition is reproduced on the random cases.
 
+## Experiments: scenario and methods
+
+This chapter states the models and the statistics of the experiments E1 to E6 (`scripts/`, results in `results/`). The experiments use the
+estimator, prediction and SISE of the previous chapters on one common scenario. Where a number is an assumption or could not be verified it is
+marked "assumption" or "unverified" next to the number. Results and their discussion are in `results/summary.md` and the per-experiment files
+`results/e1/e1.md`, `results/e2/e2.md`, `results/e3/e3.md`, `results/e4/e4.md`, `results/e5/e5.md`, `results/e6/e6.md`.
+
+### Scenario (`scenario.py`)
+
+The standard scenario is six satellites of one design, a data arc of 3 d on a 60 s grid, and covariance prediction to ages of 0 to 24 h from the
+cutoff. State per satellite: orbit (6), clock (2, class from `clocks.CLOCK_CLASSES`) and the SRP scale `srp_scale_<sat>` (estimated, prior 0.2, an
+assumption). Prior 1 km and 1 m/s per axis, clock 1 us and 1e-10: weak, so the data determine the state within the first hours and the covariance at
+the cutoff does not depend on it. Check (S-ELFO, A1, RAFS, six satellites): scaling the prior by 0.1 or by 10 changes the satellite position RSS and the
+clock sigma of P_con at 0, 1, 6, 12 and 24 h of age by at most 9.5e-6 and 9e-8 relative (prior x 0.1) and 9.5e-8 and 9e-10 (prior x 10). Filter gravity
+to degree 20. Scripts call `scenario.limit_threads(1)` before any computation: with the default multi-threaded BLAS and several processes on one machine the
+square-root filter steps were about 300 times slower.
+
+**Per-satellite SRP scale.** `srp_scale_<sat>` is the SRP scale of one satellite; the sensitivity of its own reference arc is d x / d eta, the Psi (consider) or Phi
+(estimated) columns of all other satellites are zero; the shared `srp_scale` and per-satellite names cannot be combined. `odts.satellite_force_params`
+maps a parameter mapping to the one a satellite's force model sees (truth runs).
+
+**Architectures.** A1: three DSN 34 m stations, 10 deg mask, pass schedule of 8 h per satellite and day, two-way range (1 m), range rate (0.1 mm/s at 60 s)
+and ground time transfer. A2: GPS L1 C/A pseudoranges at the nominal link budget (option `shortfall_db`), satellite clock = receiver clock. A3: crosslink range (0.3 m) and
+time transfer. A4: one station at 89.5 deg S, range, range rate and time transfer. Combinations with `+` (`A3+A4` is the canonical name of A4+A3). A3 alone has a
+datum defect: the common clock offset and rate are held only by their prior (a prior of 1 us on the clock offset is 300 m).
+
+**Ground time transfer.** Value c dt_sat [km] at the epochs of the station's range measurements, sigma 1 ns (assumption; no source with a lunar-distance
+figure was found), the station clock is the time reference (zero error), no dependence on the orbit (a two-way link cancels the geometric delay to first
+order; Sagnac and relativistic terms assumed calibrated). Two-way ranging alone does not observe the satellite clock, so without this link A1 and A4 leave the
+clock at its prior.
+
+**Lunar station.** The `estimate` option moves named consider groups or parameters into the estimated state with the group sigma as prior; the default is
+`estimate=("lunar_station",)`: the three position offsets of the polar station are estimated (prior 10 m per axis, assumption) and its range bias stays considered.
+Names that no measurement reaches are skipped, so A1 and A3 results are bit-identical to those with `estimate=()`. The treatment matters a great deal for any
+architecture with A4, because the estimator ignores consider parameters (it is not a Schmidt-Kalman filter) and a heavily weighted biased data type is not
+down-weighted: S-ELFO, RAFS, A1+A2+A3+A4, SISE_pos 95% pooled over 0 to 24 h, 5.92 m with the station estimated and 46.0 m with the 10 m offset considered
+(A1 alone 8.64 m, A1+A3 5.76 m, same estimator settings). Every experiment with A4 depends on the assumed lunar-station sigma.
+
+**Physical consider groups.** Sigmas and sources are in the table below (`scenario.PHYSICAL_SOURCES`, `scenario.physical_groups`). Values marked
+"assumption" or "unverified" have no verified source.
+
+| group | parameters | sigma | source and status |
+|---|---|---|---|
+| `gravity_commission` | `C_n_m`, `S_n_m`, degrees 2..20 | GRGM1200A file sigmas, factor 1.0 | PDS label (gggrx_1200a_sha.lbl): "The uncertainties are calibrated (the formal uncertainties multiplied by a factor of 1.635)"; the factor is already in the file, so no extra factor. Goossens et al. 2020 itself was not read |
+| `gravity_omission` | degrees 21..30 | sigma_n / sqrt(2n+1) from the degree power of the file | our rule (see "Degree spectrum" above). Degrees 31..50 are not considered: RMS acceleration 1.9e-11 m/s^2 at 2847.8 km against 3.17e-9 m/s^2 for degrees 21..30 |
+| `lunar_ephemeris` | `earth_off_*`, `sun_off_*` | RMS over 2026-03-01 + 4 d of DE421 - DE440 per MCI axis (proxy): Earth 1.651, 3.076, 1.193 m; Sun 21.1, 134.3, 165.5 m | computed from the kernels (`ephemeris_proxy`). The Sun-relative values are large because they include the heliocentric ephemeris difference. A year later: Earth 3.29, 1.08, 0.57 m; Sun 16, 129, 168 m (epoch dependent) |
+| `lunar_orientation` | `pa_rot_*` | RMS of the DE421 - DE440 MOON_PA rotation angles: 0.0588, 0.851, 0.262 urad (proxy). A year later 0.019, 0.760, 0.384 urad | computed from the kernels |
+| `stations` | `stn_DSS-*_x/y/z`, `stn_LSP_x/y/z` | DSN 5 cm per axis; lunar station 10 m per axis | DSN: unverified (an older NAIF station-kernel comment lists 1 sigma 0.04 m horizontal, 0.05 m vertical for DSS-12/13; DSN 810-005 module 301 Rev. P Table 7 was not read). Lunar station: assumption (pre-surveyed site) |
+| `eop` | `eop_rot_x/y/z` | 0.07, 0.07, 0.345 mas | unverified, secondary: USNO Bulletin A rapid solution against the IERS C04 series, standard deviations 0.07 mas (pole) and 0.023 ms (UT1), from a search summary of a 2002 USNO report. Not a prediction error, but the kernel covers the measured part at this epoch |
+| `range_bias` | `rbias_<station>` | DSN 1 m; lunar station 1 m | DSN: JPL IPN Progress Report 42-177, "accuracy on the order of 1 m" (search summary, not read in full; DSN modules 203 and 214 not read). Lunar station: assumption |
+| `gnss_orbit`, `gnss_clock` | `gps_<slot>_x/y/z`, `gps_<slot>_clk` | 0.5 m per axis, isotropic; 1.5 ns | assumption for both (no radial/along/cross split found, no published SISRE value verified). The GPS SPS Performance Standard (2020) bounds the 95% signal-in-space URE at 7.0 m: a requirement, not an error estimate (from the gps.gov summary; the performance-analysis PDF returned 404) |
+| `tide` | `k2` | 1e-5 | PDS label (k2 = 0.024133 +/- 0.000010), `constants.K2_MOON_SIGMA` |
+| `clock_model` | `clka_<sat>` | drift-rate sigma: CSAC 3.47e-16 /s (datasheet aging), PHM 1.16e-20 /s (datasheet), USO 1.16e-17 /s (1e-12 per day), RAFS 1.16e-18 /s (1e-13 per day) | `clocks.py`; the USO and RAFS values are assumptions |
+| SRP scale (estimated) | `srp_scale_<sat>` | prior 0.2 | assumption |
+| state priors | | 1 km, 1 m/s, 1 us, 1e-10 | scenario definition (weak; see the prior check above) |
+
+Not verified at all: the DSN and EOP figures beyond what is stated, the GPS values, and the RAFS and USO drift rates. Every row marked assumption or unverified is open.
+
+The DE421 - DE440 differences are a proxy: they measure how much the products changed between 2008 and 2020, not how wrong DE440 is now, and a year later
+the Earth values change by a factor of up to 3 (the table is epoch dependent). Consider parameters are one constant draw over the arc.
+
+**Simplifications.** Instantaneous geometry (no light time); consider parameters constant over the arc; ground time transfer independent of the orbit and referenced to the station
+clock; white independent measurement noise with the sigmas of `measurements.py` (range 1 m, range rate 0.1 mm/s, crosslink 0.3 m); no orbit process noise by default;
+the representation error is the one of the reference trajectory.
+
+**SISE statistics.** The stored covariances are 8 x 8 per satellite and age (r, v, c b, c d) in SI units for P_x, P_con and the contribution of every group, and the
+deterministic representation error of the message (default Chebyshev, S-ELFO T = 1 h, N = 16, CLFO T = 1 h, N = 6: the smallest with a 1 cm maximum
+residual in the trade-off table). The 95th percentile is the time-mixture percentile over a window of ages and the satellites, by sampling, with the exact
+Imhof value on a subsample as a check (S-ELFO, RAFS, message included, 24-epoch subsample: agreement within 0.02 m for A1 and 0.03 m for A1+A3).
+
+### SISE against age, error budget and design comparison (E1, E2, E6)
+
+Source: `scripts/e1_sise_vs_age.py`, `scripts/e2_error_budget.py`; results in `results/e1/e1.md`, `results/e2/e2.md`, `results/e6/e6.md`.
+
+#### Statistic
+
+The SISE_pos and SISE_vel percentiles are the 95th percentile of the time mixture of the 4-D SISE (position or velocity error plus c times the clock error or drift error) over the
+satellites and a window of ages [0, U) after the cutoff, equal weights, with the representation error of the message as the mean (`ScenarioResult.sise_percentile`, sampling estimator
+with 4000 draws per epoch; the exact Imhof mixture on 16 epochs is stored as a check). An upload every U hours is represented by the window [0, U): in the long run the message in use has
+every age in [0, U) with equal probability. Every upload is assumed to be built from a data arc identical to the one ending at the cutoff (same length and geometry); upload delay is not modelled.
+The headline window is U = 6 h; 10, 12 and 24 h are also stored.
+
+#### Line of sight
+
+Users: Fibonacci-lattice points of the south-polar cap (latitude <= -80 deg) and of the whole sphere, on the mean-radius sphere, rotated to the ICRF with the ME frame of the DE440 kernels;
+elevation mask 5 degrees. The user range error is a . delta with a = (unit vector user to satellite, -1), and the percentile pools all visible (satellite, epoch, user) triples with equal weight.
+Satellite positions are the reference trajectories propagated with the degree-20 filter model. For the velocity the same projection of (dv, c d(dt)/dt) is used; the rotation of the line of sight during the error is neglected.
+
+#### Waterfall
+
+P_con(a) = P_x(a) + sum_g C_g(a) is an exact identity of the stored covariances. The measurement-noise-only step is P_x of a run with the clock process noise off (only the lunar-station group
+kept, because P_x does not depend on the consider groups: checked to 1e-6 relative). The SISE percentile of each cumulative covariance is computed at a single age (exact Imhof mixture over the satellites).
+The percentile is not additive; the additive companion is the mean over satellites of tr(P4) with P4 the 4 x 4 block of (r, c dt), plus the mean of the squared representation error.
+
+#### Caveat on the lunar_ephemeris group
+
+The `lunar_ephemeris` consider group (`earth_off`, `sun_off`, per-axis RMS of the DE421 - DE440 difference, constant over the arc) is pessimistic for Earth-station tracking. Per the frame-and-time study (E3,
+part a(ii) below) the true difference is almost transverse to the Earth-Moon line: 0.085 m RMS along the line of sight against a 3.6 m norm, since both ephemerides are fitted to lunar laser ranging. A1 ranges see only the line-of-sight part, and the isotropic constant-offset group puts about 0.94 m RMS along it. For A1, E3 finds SISE_pos 0.44 m for the true
+time-varying difference through the same filter (A1+A3: 0.30 m) against 7.5 m (4.0 m) for its arc-mean constant offset. So wherever `lunar_ephemeris` is a leading term in the tables of E1 and E2,
+this proxy overstates the line-of-sight error for Earth tracking by roughly an order of magnitude. The SISE without the group is given next to each total in `results/e2/e2.md`, computed from the same runs by switching the group off.
+
+### Frame, ephemeris and time-scale study (E3)
+
+Source: `scripts/e3_frames_time.py`, `src/lunar_odts/lunar_time.py`; results in `results/e3/e3.md`.
+
+#### DE421 against DE440 (a proxy)
+
+The difference between the DE421 and DE440 products (Earth and Sun positions relative to the Moon, MOON_PA orientation) is used as a proxy for
+ephemeris and orientation error. It measures how much the products changed between DE421 (fitted to data ending in 2008) and DE440,
+not how wrong DE440 is now, and is probably pessimistic for that purpose. Only one kernel set is loaded at a time (`spice.kernel_set`).
+The orientation difference is M = R_DE421 R_DE440^T = I + [theta x] (R: J2000 to MOON_PA), theta = vee of the skew part, in PA axes. The
+displacement of a point at r_pa in a body-fixed frame is |(M - I) r_pa|; accelerations are compared as the difference of the force-model acceleration at the
+same inertial state with the two sets (third body only, field orientation only, full model).
+Orbit-determination equivalent: the truth-minus-operator offsets (earth_off, sun_off, pa_rot of the consider vector, DE440 minus DE421) are applied as a
+time-varying deterministic input to the filter that ignores them: the true deviation evolves with Psi_k c_k per step, the residuals are y_k = H_x delta_k + H_c c_k, and the
+square-root filter of the scenario run processes them; the error x_hat - delta is deterministic and enters the 4-D SISE norm. The constant-offset consider approximation is
+the covariance of the RMS-sigma groups. With a constant c this reproduces -S c of the estimator exactly, and the error equations are linear: the error for the time-varying difference
+equals the error for its arc mean plus the error for the variation about the mean (asserted in the script to 1e-13 m).
+
+#### Mean-Earth read as principal-axis frame
+
+Constant rotation R (PA to ME) from the frame kernel of the set (0.028863 deg, 875.2 m at R = 1737.4 km). A broadcast position in PA read as ME has the error
+(R - I) r_sat, norm 2 |r| sin(theta/2) at most; the reverse confusion has the identical norm. The user range error uses the line of sight of `sise.los_geometry`.
+
+#### Periodic relativistic clock term
+
+Closed form -2 r.v/c^2 (`relativity.keplerian_periodic_term`, amplitude 2 sqrt(mu a) e/c^2) evaluated on the numerically propagated state; the message clock is a degree-2
+polynomial fitted by least squares to 60 s samples of each message interval (as `message._fit_clock`); the "user" convention fits the clock minus the term. The filter's own response to an
+omitted term (the unmodelled periodic clock would partly go into the orbit and clock estimates) is not simulated; only the message-fit stage is.
+
+#### Lunar time definitions (`lunar_time.py`)
+
+Each definition is described by its reading minus the reading of TCL at the same satellite event, D [s]; the error between operator definition A and user definition B is D_B - D_A.
+Scales are synchronised at the start of the evaluation window. TCL: D = 0 (adopted). TL2: TL = TCL - L_L (TCL - T_sync), L_L = GM/(R c^2) = 3.14e-11 (GM DE440, R = 1737.4 km; 2.71 us/day; the formula is the one given for option 2, the source was not read).
+TL3: the same with the mean rate of TCL against TDB, 6.798355238e-10 (LTE440, 58.7 us/day). A value of about 56 us/day is also quoted for a clock on the selenoid against one on the geoid (Ashby and Patla 2024, 56.02 us/day, from a secondary record); it equals this value minus L_L. Which of the two the third option of Defraigne et al. (arXiv:2511.02709, abstract only read) means is unverified. TCL without the Earth tide: D = -integral U_tid,Earth/c^2 dt along each orbit. Without the position term:
+D = + v_M . r/c^2 (Moon barycentric velocity v_M, satellite position r relative to the Moon). TDB at the satellite: the TDB - TCL offset of the Moon's centre plus the same position term.
+Common mode = mean over the satellites at each epoch (a real user would use the visible ones); differential = the remainder. "After the message fit" = residual of the degree-2 polynomial fitted over each message interval; the position term has no constant.
+The error of the periodic term is evaluated for one 24 h window of the 14-day arc at epoch 2026-03-01; some quantities (TCL against TDB) depend on the epoch.
+
+### Clock class against update cadence (E4)
+
+Source: `scripts/e4_clock_cadence.py`; results in `results/e4/e4.md`, `results/e4/e4_tables.md`.
+
+Upload cadence U and latency L: the message in use has age uniform on [L, L + U); SISE_pos and SISE_vel are the 95th percentile of the time mixture over those ages, six satellites and the cutoffs of a 24 h window after a 3-day filter arc (scenario module covariances, representation error of the default message included). Clock-only and orbit-only values keep the clock element c b (c d) or the orbit elements of the 4-vector; they are not additive. The maximum cadence is the largest tested U (1, 2, 3, 4, 6, 8, 12, 24 h) such that it and every smaller tested U meet the limit; "24 h (all tested)" is a lower bound. Cutoffs are every 2 h (12 cutoffs), so cadences come from one run per (architecture, clock) by pooling over message cutoffs, not from cutoffs at multiples of U. Details, limits and the comparison with ATLAS: `results/e4/e4.md`.
+
+### Crosslink-only observability and the NRHO spacecraft (E5)
+
+Source: `scripts/e5_crosslink_observability.py`, `src/lunar_odts/nrho.py`; results in `results/e5/e5.md`.
+
+#### Observability method
+
+For a set of satellites tracked only by crosslinks (two-way range and two-way time transfer, 0.3 m each, 60 s grid), with
+two-state clocks without process noise and no prior, the information of the data alone is mapped to the first epoch,
+
+    Lambda_0 = sum_j Phi(t_j, t_0)^T H_j^T W_j^-1 H_j Phi(t_j, t_0),
+
+where Phi is the state transition matrix of all orbit and clock states (clocks: phase and frequency; orbit: filter force model,
+degree-20 field, Earth, Sun, solar radiation pressure and solid tide). The square-root information filter (no prior, infinite
+prior sigma) gives R_k at epoch k with R_k^T R_k = information at k; R_0 = R_k Phi(t_k, t_0) then has R_0^T R_0 = Lambda_0.
+The SVD of R_0 is taken in scaled coordinates x_s = x / sigma with sigma = 1 km and 1 m/s per orbit axis, 1 microsecond and
+1e-10 for the clock phase and frequency (the nominal prior of the standard scenario). **Singular values depend on this
+scaling**; the fractions, the implied rotation sigmas (physical units) and the null space do not. The singular values reported
+are those of R_0, the square roots of the eigenvalues of Lambda_0. The filter result is checked against the SVD of the
+stacked whitened measurement matrix (agreement 3e-10 relative over a dynamic range of 3e7).
+
+Datum: two-way time transfer measures clock differences only, so the common clock phase and the common clock frequency of all
+satellites are exactly unobservable: two zero singular values (relative to the largest, at most 2e-16 in the table of E5), with
+the null space equal to the span of these two directions (sine of the angle at most 4e-11). This is a datum defect, not weak
+observability.
+
+Rigid rotations: the perturbation of all satellites (and of the NRHO spacecraft where present) (dr, dv) = (e_k x r, e_k x v) about the
+Moon, k = x, y, z (MCI axes); a common size change (dr, dv) = (r, -v/2), an arbitrary choice. A direction is classified by the fraction of the
+unit singular vector in the span of the three rotations (an orthonormal basis of the scaled modes), in the size mode (after
+removing the rotations), in the clock states, and the rest. The implied sigma of the rotations is the covariance of the least-squares fit
+of a rotation to the position errors of the (pseudo-inverse) covariance of the observable directions, (G^T G)^-1 G^T P_rr G (G^T G)^-1 with
+dr = G dtheta, G the stacked -[r]x; it is a marginal sigma (all other states free). The conditional sigma, 1/|R_0 g| with all other
+states known, is smaller by two orders of magnitude and not a measure of what can be determined. Part a has no model error, process noise or prior: it is the information of the
+data under a perfect force model, and the rotation singular values come entirely from the dynamics.
+
+#### Hold time
+
+Filter state after 3 days of A1 + A3 (RAFS clocks, physical consider groups of the scenario module, SRP scale per satellite estimated), then A3 only for up to 14 d.
+At each cutoff (time since the last ground data) the message is predicted 0 to 24 h ahead as an upload would be, with the Chebyshev representation error of the scenario module. The grid is 300 s with
+the measurement sigmas divided by sqrt(5) and float32 reference sensitivities (memory); a check against the scenario module's own A1+A3 run on the 60 s grid (S-ELFO, first cutoff) gives
+5.58 m against 5.76 m for the 24 h 95th percentile (3 %) and 2.44 m against 2.51 m for the mean position RSS at age 0 (`results/e5/e5_step_check.json`). The positioning-user SISE removes the common clock
+(the mean over the six satellites of the clock error, also from the representation error): a proxy for what a user with a clock estimate absorbs. Consider parameters are constant draws over the arc, so slowly growing frame or ephemeris errors are not represented.
+
+#### NRHO model (`src/lunar_odts/nrho.py`)
+
+Southern L2 near-rectilinear halo orbit in the 9:2 resonance with the synodic month, in the Earth-Moon CR3BP
+(mu = 1.215058560962404e-2; JPL Three-Body Periodic Orbits catalogue, Earth-Moon system, L* = 389703.264829278 km,
+1/n* = 382981.289129055 s; the NRHO literature mostly uses L* = 384400 km). The initial condition (apolune, x = 1.0218518717507739,
+z = -0.18197961208783606, vy = -0.10288652303287728) is the catalogue member whose period is closest to the 9:2 resonance,
+T = 2 pi (2/9) (29.530589 / 27.321662) = 1.50915 in units of the inverse sidereal rate (the catalogue's period in days uses
+its own time unit and is not the physical period; the month lengths are textbook values, not re-verified). It is refined by differential correction (Howell 1984, from memory: z0 fixed,
+x0 and vy0 corrected for vx = vz = 0 at the next xz-plane crossing, with the STM and crossing-time correction) to a closure of 3e-14 over one period,
+period 1.5088751752777743 (0.018 % from the resonance), Jacobi constant 3.04666945444885 (the catalogue value, same convention, to 1e-13),
+stability index 1.318. Perilune radius 3266 km (3222 km with L* = 384400 km), apolune radius 72145 km; Whitley et al. (AAS 18-406,
+2018): about 3250 km and 71000 km (their period "6.5 days" and later "6.4" is internally inconsistent).
+
+Placement in the ephemeris model: with the Earth position and velocity relative to the Moon at the epoch, L = Earth-Moon distance, n = |r x v| / L^2,
+x axis Earth to Moon, z along r x v; r_MCI = L R (x - (1 - mu), y, z), v_MCI = n (L R v_rot + z x r_MCI). The scalings are the instantaneous values at the epoch
+(Moon near perigee: L = 374 632 km, n = 2.81e-6 rad/s, 7 percent above its mean). The orbit is then propagated with the repo's force model
+(degree 20, Earth, Sun, SRP with the same cannonball parameters as the constellation, solid tide). Departure from the CR3BP trajectory
+(mapped with the instantaneous geometry and the integrated frame angle as time): see `results/e5/e5.md`. Simplifications: the Moon is at rest in the
+rotating frame (circular model) while its real orbit is eccentric; the spacecraft is not maintained (no manoeuvres); it has no ground tracking in the hold-time part and the same RAFS clock and SRP area-to-mass
+as the constellation (assumptions).
+
+Crosslinks of the NRHO spacecraft: same rule as the constellation (segment clears the Moon sphere of radius 1737.4 km plus 50 km) with the range limit
+raised from 20 000 km to 150 000 km (by geometry the largest NRHO-to-satellite distance is about 72 000 + 15 000 km, a hand estimate, not computed), no antenna pattern or power budget.
+
+**Sources for this chapter** (`references.bib`; entries marked unverified there could not be checked against the primary source): `whitley2018nrho`, `jpl2025periodicorbits`,
+`howell1984halo` and `szebehely1967orbits` (NRHO), `defraigne2025lunartime`, `lu2025lte440` and `ashby2024relativistic` (lunar time definitions), `lsisafs2025` (SISE requirement),
+`jpl2009ipn42177`, `usno2002eop`, `gps2020sps`, `pds2020grgm1200alabel` and `dsn810005m301` (consider sigmas), `sesta2025atlas`, `iiyama2024tdcp`, `iiyama2026udfilter` (comparison with published studies).
+
 ## Constants
 
 To be written.

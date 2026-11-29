@@ -1,0 +1,12 @@
+{
+ "all": {
+  "rms_position_m": 3.793064711936523,
+  "rms_clock_m": 0.6544746699051517,
+  "frac_position": 0.9710889287424668
+ },
+ "no_lunar_ephemeris": {
+  "rms_position_m": 1.4429323168394304,
+  "rms_clock_m": 0.6310971518450541,
+  "frac_position": 0.8394236068991364
+ }
+}

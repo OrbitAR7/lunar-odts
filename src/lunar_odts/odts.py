@@ -101,6 +101,7 @@ Consider parameters stay one constant draw; the prediction does not change which
 from __future__ import annotations
 
 import copy
+import multiprocessing as mp
 import re
 from dataclasses import dataclass
 from typing import Mapping, Sequence
@@ -118,9 +119,9 @@ from .estimator import ConsiderGroup, ConsiderKF, SRIF
 from .forces import ForceModel, Parameter
 
 __all__ = [
-    "ReferenceArc", "reference_arc", "step_errors", "Satellite", "EstimatedParameter", "OdProblem",
+    "ReferenceArc", "reference_arc", "reference_arcs", "step_errors", "Satellite", "EstimatedParameter", "OdProblem",
     "Snapshot", "RunResult", "dynamics_parameter", "params_from_deviation", "evaluate_blocks",
-    "build_blocks", "orbit_names", "Prediction", "UploadSchedule", "upload_schedule",
+    "build_blocks", "orbit_names", "Prediction", "UploadSchedule", "upload_schedule", "satellite_force_params",
 ]
 
 _ORBIT_SUFFIX = ("x", "y", "z", "vx", "vy", "vz")
@@ -135,12 +136,15 @@ def orbit_names(sat: str) -> list[str]:
 def dynamics_parameter(name: str) -> Parameter | None:
     """The :class:`Parameter` of a name that enters the orbit dynamics, or None.
 
-    Dynamics parameters: ``srp_scale``, ``k2``, ``gm_moon``, ``pa_rot_x/y/z``, ``earth_off_x/y/z``,
-    ``sun_off_x/y/z`` and ``C_n_m`` / ``S_n_m``. Everything else (stations, GNSS, biases, clocks) is
-    a measurement or clock parameter.
+    Dynamics parameters: ``srp_scale`` (shared) or ``srp_scale_<sat>`` (the scale of satellite ``sat``
+    alone), ``k2``, ``gm_moon``, ``pa_rot_x/y/z``, ``earth_off_x/y/z``, ``sun_off_x/y/z`` and
+    ``C_n_m`` / ``S_n_m``. Everything else (stations, GNSS, biases, clocks) is a measurement or clock
+    parameter. Whether ``<sat>`` exists is checked by :class:`OdProblem`.
     """
     if name == "srp_scale":
         return _par.srp_scale_parameter()
+    if name.startswith(_par.SRP_SCALE_SAT_PREFIX) and len(name) > len(_par.SRP_SCALE_SAT_PREFIX):
+        return _par.srp_scale_parameter(name[len(_par.SRP_SCALE_SAT_PREFIX):])
     if name == "k2":
         return _par.k2_parameter()
     if name == "gm_moon":
@@ -153,6 +157,21 @@ def dynamics_parameter(name: str) -> Parameter | None:
     if g:
         return _par.gravity_parameter(g.group(1), int(g.group(2)), int(g.group(3)))
     return None
+
+
+def satellite_force_params(params: Mapping[str, float] | None, sat: str) -> dict:
+    """``params`` as the force model sees them for satellite ``sat``: ``srp_scale`` is the value of
+    ``srp_scale_<sat>`` if that name is present, otherwise the shared ``srp_scale`` if present, otherwise
+    absent (nominal 1). Names of other satellites' scales are dropped; everything else is unchanged.
+
+    The force model reads one ``srp_scale``; a constellation with per-satellite scales propagates each
+    satellite with its own (truth runs of a Monte Carlo, finite-difference references).
+    """
+    out = {k: v for k, v in (params or {}).items() if not k.startswith(_par.SRP_SCALE_SAT_PREFIX)}
+    own = f"{_par.SRP_SCALE_SAT_PREFIX}{sat}"
+    if params and own in params:
+        out["srp_scale"] = params[own]
+    return out
 
 
 def params_from_deviation(names: Sequence[str], values) -> dict:
@@ -255,6 +274,117 @@ def reference_arc(force: ForceModel, x0, et, parameters: Sequence[Parameter] = (
             psi_step[k0:k1] = res.sens[1:] - Phi_k @ res.sens[:-1]
         k0 = k1
     return ReferenceArc(et.copy(), states, phi_step, psi_step, parameters, L)
+
+
+# ---------------------------------------------------------------------------------------------
+# Two-pass reference arcs for several satellites, parallel over (satellite, segment)
+# ---------------------------------------------------------------------------------------------
+# Module-level spec read by the forked workers (nothing large is pickled on the way in).
+_ARC_SPEC: dict = {}
+
+
+def _arc_states_task(i: int) -> np.ndarray:
+    """Pass 1 of :func:`reference_arcs`: the state of satellite ``i`` at every grid epoch (n, 6) [km, km/s]."""
+    sp = _ARC_SPEC
+    return _prop.propagate(sp["x0"][i], sp["et"][0], sp["et"], sp["force"], rtol=sp["state_rtol"]).states
+
+
+def _arc_segment_task(job):
+    """Pass 2 of :func:`reference_arcs`: (phi_step, psi_step) of segment ``(i, k0, k1)`` from the pass-1 state at k0."""
+    i, k0, k1 = job
+    sp = _ARC_SPEC
+    et, params = sp["et"], sp["params"][i]
+    res = _prop.propagate(sp["states"][i][k0], et[k0], et[k0:k1 + 1], sp["force"], stm=True, sensitivities=params,
+                          rtol=sp["rtol"])
+    A, B = res.phi[:-1], res.phi[1:]
+    Phi_k = np.linalg.solve(A.transpose(0, 2, 1), B.transpose(0, 2, 1)).transpose(0, 2, 1)
+    psi = res.sens[1:] - Phi_k @ res.sens[:-1] if params else np.empty((k1 - k0, 6, 0))
+    return Phi_k, psi
+
+
+def _arc_map(func, jobs: list, workers: int) -> list:
+    if workers <= 1 or len(jobs) <= 1:
+        return [func(j) for j in jobs]
+    with mp.get_context("fork").Pool(min(workers, len(jobs))) as pool:
+        return pool.map(func, jobs, chunksize=1)
+
+
+def reference_arcs(force: ForceModel, x0_list: Sequence, et, params_list: Sequence[Sequence[Parameter]],
+                   segment_s: float = 21600.0, rtol: float = 1.0e-12, workers: int = 1,
+                   state_rtol: float | None = None) -> list[ReferenceArc]:
+    """Reference arcs of several satellites on the uniform grid ``et``, parallel over (satellite, segment).
+
+    Same fields and shapes as :func:`reference_arc` (re-anchored step quantities Phi_k, Psi_k over segments of
+    ``segment_s`` [s], a whole number of grid steps; ``params_list[i]`` are the dynamics parameters of satellite i),
+    but computed in two passes so that the work splits into many more tasks than satellites:
+
+    1. one task per satellite: the state alone (no STM, no sensitivities) over the whole grid with DOP853 at ``rtol``;
+       the states at every grid epoch are the ``states`` of the arc (one continuous integration, as in the single
+       pass);
+    2. one task per (satellite, segment): from the pass-1 state at the segment start, state + STM + sensitivities
+       over that segment exactly as :func:`reference_arc` does for one segment; only Phi_k and Psi_k are kept.
+
+    Differences from :func:`reference_arc`: each segment starts from the pass-1 state instead of from its own
+    previous segment's end state, so the two results differ by the integration error of the adaptive state
+    (about 1e-6 km or less on the arcs tested, see tests), and the pass-2 state of a segment is discarded.
+    ``fixed_step_s`` is not supported (use :func:`reference_arc`).
+
+    Accuracy of the states: the state-only pass 1 has no STM or sensitivity components in its error control, so at
+    the same ``rtol`` it takes longer steps than the single pass and its states are less accurate: measured on a
+    12 h S-ELFO arc with perilune radius 3200 km, 8.9e-6 km from the single-pass states (8.4e-6 km from a state-only
+    run at rtol 1e-13, 4.9e-7 km for the single pass), 3e-8 km on the 16300 km orbit. Phi_k and Psi_k are not
+    affected (up to 2e-11 and 3e-8 relative to the single pass). ``state_rtol`` sets the tolerance of pass 1 alone;
+    its default is ``rtol / 10`` (1e-13 for the default rtol), which brings the states to 4.7e-8 km from the single-pass
+    states for about 0.1 s more per 12 h arc.
+
+    Determinism: every task depends only on its inputs, never on the number of workers or on scheduling, so the
+    result is bit-identical for every ``workers`` (1 runs in-process). Tasks are dispatched in the order satellite
+    by satellite, segments in time order (cost is not known in advance), one task per dispatch (``chunksize=1``).
+
+    ``workers`` > 1 uses a fork-context ``multiprocessing.Pool`` per pass. Workers inherit the BLAS thread cap
+    only if it is set before the pool is created: call :func:`lunar_odts.scenario.limit_threads` first (nothing is
+    capped here). Memory per worker: the force model is shared copy-on-write; a task holds one segment's STM and
+    sensitivities, 8 * (steps + 1) * 6 * (6 + p) bytes for the adaptive solver output at the epochs requested,
+    plus the solver's own working set.
+    """
+    et = np.asarray(et, dtype=float)
+    if et.ndim != 1 or len(et) < 2:
+        raise ValueError("et must be a one-dimensional grid of at least two epochs")
+    dt = et[1] - et[0]
+    if not np.allclose(np.diff(et), dt, rtol=0.0, atol=1e-6):
+        raise ValueError("the epoch grid must be uniform")
+    L = segment_s / dt
+    if abs(L - round(L)) > 1e-9 or round(L) < 1:
+        raise ValueError(f"segment length {segment_s} s is not a whole number of {dt} s steps")
+    L = int(round(L))
+    if workers < 1:
+        raise ValueError("workers must be at least 1")
+    n_sat = len(x0_list)
+    if len(params_list) != n_sat:
+        raise ValueError("params_list needs one parameter sequence per satellite")
+    params = [tuple(p) for p in params_list]
+    n = len(et)
+    x0 = [np.asarray(x, dtype=float) for x in x0_list]
+    try:
+        _ARC_SPEC.clear()
+        _ARC_SPEC.update(force=force, x0=x0, et=et, rtol=rtol, state_rtol=rtol / 10.0 if state_rtol is None else state_rtol)
+        states = _arc_map(_arc_states_task, list(range(n_sat)), workers)
+        _ARC_SPEC.update(states=states, params=params)
+        jobs = [(i, k0, min(k0 + L, n - 1)) for i in range(n_sat) for k0 in range(0, n - 1, L)]
+        out = _arc_map(_arc_segment_task, jobs, workers)
+    finally:
+        _ARC_SPEC.clear()
+    arcs = []
+    pos = 0
+    for i in range(n_sat):
+        phi_step = np.empty((n - 1, 6, 6))
+        psi_step = np.empty((n - 1, 6, len(params[i])))
+        for k0 in range(0, n - 1, L):
+            k1 = min(k0 + L, n - 1)
+            phi_step[k0:k1], psi_step[k0:k1] = out[pos]
+            pos += 1
+        arcs.append(ReferenceArc(et.copy(), states[i], phi_step, psi_step, params[i], L))
+    return arcs
 
 
 def step_errors(arc: ReferenceArc, force: ForceModel, indices: Sequence[int], rtol: float = 1.0e-12):
@@ -575,8 +705,14 @@ class OdProblem:
         unless listed here (or True for all); the state is then inert (its estimate stays at the prior).
     segment_s, rtol, fixed_step_s : see :func:`reference_arc`.
     arcs : mapping name -> ReferenceArc, optional
-        Precomputed arcs (must hold the sensitivities of every dynamics parameter in x and c, in
-        the order of :attr:`dynamics_parameters`); computed otherwise.
+        Precomputed arcs (must hold the sensitivities of every dynamics parameter in x and c that applies to the
+        satellite, in the order of :attr:`dynamics_parameters` and see :meth:`arc_parameters`); computed otherwise.
+
+    Per-satellite SRP scale. A dynamics parameter ``srp_scale_<sat>`` is the SRP scale of satellite ``sat`` alone:
+    only the reference arc of ``sat`` carries its sensitivity (d x / d eta of that satellite, the same quantity as
+    ``srp_scale``), so the Psi column (consider) or the Phi column (estimated) is zero for the orbit rows of every other
+    satellite. ``<sat>`` must be a satellite of the problem with an orbit; the shared ``srp_scale`` cannot be
+    combined with per-satellite names (ValueError). Truth runs use :func:`satellite_force_params`.
     """
 
     def __init__(self, force: ForceModel, et, satellites: Sequence[Satellite], blocks, estimated=(), groups=(),
@@ -641,19 +777,30 @@ class OdProblem:
         dyn = [dynamics_parameter(nm) for nm in self.names_x + self.names_c]
         self.dynamics_parameters = tuple(p for p in dyn if p is not None)
         orb = [s for s in self.satellites if s.x0 is not None]
+        pref = _par.SRP_SCALE_SAT_PREFIX
+        srp_sat = {p.name: p.name[len(pref):] for p in self.dynamics_parameters if p.name != "srp_scale" and p.name.startswith(pref)}
+        for nm, sat in srp_sat.items():
+            if sat not in {s.name for s in orb}:
+                raise ValueError(f"{nm}: satellite {sat!r} does not exist or has no orbit")
+        if srp_sat and any(p.name == "srp_scale" for p in self.dynamics_parameters):
+            raise ValueError("the shared srp_scale and per-satellite srp_scale_<sat> cannot be combined")
+        self._pname = [p.name for p in self.dynamics_parameters]
         self.arcs = {}
+        self._arc_pnames = {}
         for s in orb:
+            ps = tuple(p for p in self.dynamics_parameters if p.name not in srp_sat or srp_sat[p.name] == s.name)
+            self._arc_pnames[s.name] = [p.name for p in ps]
             if arcs is not None and s.name in arcs:
                 a = arcs[s.name]
-                if tuple(p.name for p in a.parameters) != tuple(p.name for p in self.dynamics_parameters):
+                if tuple(p.name for p in a.parameters) != tuple(p.name for p in ps):
                     raise ValueError("precomputed arc has other sensitivity parameters")
                 self.arcs[s.name] = a
             else:
-                self.arcs[s.name] = reference_arc(force, s.x0, self.et, self.dynamics_parameters, segment_s, rtol, fixed_step_s)
+                self.arcs[s.name] = reference_arc(force, s.x0, self.et, ps, segment_s, rtol, fixed_step_s)
         self.reference_states = {nm: a.states for nm, a in self.arcs.items()}
-        self._pname = [p.name for p in self.dynamics_parameters]
-        self._dyn_x = [(self._pname.index(nm), self._ix[nm]) for nm in self.names_x if nm in self._pname]
-        self._dyn_c = [(self._pname.index(nm), self._ic[nm]) for nm in self.names_c if nm in self._pname]
+        # per satellite: (column of the arc's sensitivities, column of x or c) pairs
+        self._dyn_x = {s: [(pn.index(nm), self._ix[nm]) for nm in self.names_x if nm in pn] for s, pn in self._arc_pnames.items()}
+        self._dyn_c = {s: [(pn.index(nm), self._ic[nm]) for nm in self.names_c if nm in pn] for s, pn in self._arc_pnames.items()}
 
         # ---- constant parts of the step quantities -------------------------------------
         self._Phi0 = np.eye(self.n)
@@ -703,6 +850,11 @@ class OdProblem:
                                  "(typo, missing satellite or no measurement; pass allow_inert to accept)")
 
     # -- layout helpers -----------------------------------------------------------------------
+    def arc_parameters(self, sat: str) -> tuple:
+        """Names of the sensitivities of ``sat``'s reference arc: the dynamics parameters in x and c except the SRP
+        scales of other satellites, in the order of :attr:`dynamics_parameters`."""
+        return tuple(self._arc_pnames[sat])
+
     def index(self, names) -> np.ndarray:
         """Positions of the state ``names`` in the state vector."""
         return np.array([self._ix[nm] for nm in names], dtype=int)
@@ -740,9 +892,9 @@ class OdProblem:
         for name, arc in self.arcs.items():
             osl = self._orbit_slice[name]
             Phi[osl, osl] = arc.phi_step[k]
-            for pi, col in self._dyn_x:
+            for pi, col in self._dyn_x[name]:
                 Phi[osl, col] = arc.psi_step[k][:, pi]
-            for pi, col in self._dyn_c:
+            for pi, col in self._dyn_c[name]:
                 Psi[osl, col] = arc.psi_step[k][:, pi]
         return Phi, Psi, self._G
 
