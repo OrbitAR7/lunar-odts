@@ -15,6 +15,14 @@ signal-in-space error (SISE). It then asks what limits the SISE of a six-satelli
 under several tracking architectures. The analysis is linear about reference trajectories; no
 tracking data are simulated or used.
 
+![Position SISE (95th percentile) against age of data for each tracking architecture, S-ELFO and CLFO](results/sise_vs_age/sise_pos_vs_age.png)
+
+*Position SISE (95th percentile) against age of data for the two constellation designs. A1 is Earth
+ground tracking, A2 GPS received at lunar distance, A3 inter-satellite links and A4 a south-polar
+station; `+` combines them. The dotted line is the LunaNet 40 m requirement (TBC). Crosslinks alone
+leave the constellation's absolute orientation and clock datum unobserved, which is why A3 sits in
+the kilometres. Produced by `scripts/sise_vs_age.py`.*
+
 <!-- findings:start -->
 **Findings at a glance.** Every number below is generated from the JSON outputs by `scripts/make_summary.py`; the full list with caveats is [results/summary.md](results/summary.md). All values are 95th percentiles of the LunaNet 4-D SISE unless stated, for six satellites, RAFS clocks and data ages 0 to 6 h. Several inputs are assumptions (see Limitations).
 
