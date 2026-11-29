@@ -43,7 +43,7 @@
 }
 
 @article{ashby2024relativistic,
-  author  = {Ashby, N. and Patla, B.},
+  author  = {Ashby, N. and Patla, B. R.},
   title   = {A Relativistic Framework to Estimate Clock Rates on the Moon},
   journal = {The Astronomical Journal},
   volume  = {168},
@@ -51,7 +51,7 @@
   pages   = {112},
   year    = {2024},
   doi     = {10.3847/1538-3881/ad643a},
-  note    = {arXiv:2402.11150; secondary source only, page not opened}
+  note    = {The abstract gives 56.02 us/day for a clock near the selenoid against one near the geoid; the arXiv preprint 2402.11150 has a different title; the article body was not read}
 }
 
 @article{kopeikin2024lunartime,
@@ -73,7 +73,8 @@
   number  = {3},
   pages   = {679--686},
   year    = {2007},
-  note    = {unverified; taken from another paper's reference list}
+  doi     = {10.2514/1.24574},
+  note    = {Bibliographic data checked against the Crossref record; the article text was not read}
 }
 
 @article{zucca2005clock,
@@ -93,17 +94,20 @@
   title     = {Statistical Orbit Determination},
   publisher = {Elsevier Academic Press},
   year      = {2004},
-  note      = {unverified}
+  isbn      = {978-0-12-683630-1},
+  note      = {Chapter 5 treats square-root solution methods and chapter 6 consider covariance analysis (publisher's contents listing); section and equation numbers not checked}
 }
 
 @book{bierman1977factorization,
   author    = {Bierman, G. J.},
   title     = {Factorization Methods for Discrete Sequential Estimation},
   publisher = {Academic Press},
+  address   = {New York},
   series    = {Mathematics in Science and Engineering},
   volume    = {128},
   year      = {1977},
-  note      = {unverified}
+  isbn      = {0-12-097350-2},
+  note      = {Used for the square-root information filter and the treatment of unestimated (consider) parameters; chapters and equations not checked}
 }
 
 @article{lemoine2014grgm900c,
@@ -119,14 +123,14 @@
 }
 
 @article{goossens2020grgm1200b,
-  author  = {Goossens, S. and others},
+  author  = {Goossens, S. and Sabaka, T. J. and Wieczorek, M. A. and Neumann, G. A. and Mazarico, E. and Lemoine, F. G. and Nicholas, J. B. and Smith, D. E. and Zuber, M. T.},
   title   = {High-Resolution Gravity Field Models from {GRAIL} Data and Implications for Models of the Density Structure of the Moon's Crust},
   journal = {Journal of Geophysical Research: Planets},
   volume  = {125},
   pages   = {e2019JE006086},
   year    = {2020},
   doi     = {10.1029/2019JE006086},
-  note    = {secondary source only; author order unverified}
+  note    = {Describes the GRGM1200A and GRGM1200B fields; GRGM1200A is the field used; the article text was not opened}
 }
 
 @article{park2021de440,
@@ -146,8 +150,10 @@
   institution = {Jet Propulsion Laboratory},
   type        = {{IPN} Progress Report},
   number      = {42-178},
+  pages       = {1--34},
   year        = {2009},
-  note        = {unverified}
+  month       = aug,
+  url         = {https://ipnpr.jpl.nasa.gov/progress_report/42-178/178C.pdf}
 }
 
 @article{parker2026lugre,
@@ -213,12 +219,13 @@
 }
 
 @misc{ephemerisalmanac2025,
-  title        = {Ephemeris and Almanac Design for Lunar Navigation Satellites},
-  year         = {2025},
-  eprint       = {2510.25161},
+  author        = {Iiyama, K. and Gao, G.},
+  title         = {Ephemeris and Almanac Design for Lunar Navigation Satellites},
+  year          = {2025},
+  eprint        = {2510.25161},
   archiveprefix = {arXiv},
-  url          = {https://arxiv.org/abs/2510.25161},
-  note         = {unverified; authors and numbers not read}
+  url           = {https://arxiv.org/abs/2510.25161},
+  note          = {Submitted 29 October 2025, revision v3 of 17 February 2026; background reading, no value is taken from it}
 }
 
 @article{fairhead1990tdb,
@@ -228,21 +235,22 @@
   volume  = {229},
   pages   = {240--247},
   year    = {1990},
-  note    = {unverified: citation and the 1656.674564 us leading term typed from memory, not checked online}
+  note    = {Leading term 1656.674564e-6 s at 6283.075849991 rad per Julian millennium, as listed in the ERFA routine eraDtdb, which implements this series; the paper itself was not opened}
 }
 
 @misc{iau2000resolutions,
-  author = {{International Astronomical Union}},
-  title  = {Resolutions {B1.3}, {B1.5} and {B1.9} of the {XXIV} General Assembly (Manchester)},
-  year   = {2000},
-  note   = {unverified: not opened; equations typed from memory}
+  author       = {{International Astronomical Union}},
+  title        = {Resolutions {B1.3}, {B1.5} and {B1.9} of the {XXIV} General Assembly (Manchester)},
+  year         = {2000},
+  howpublished = {Reprinted in Soffel et al. (2003), The Astronomical Journal 126, 2687, arXiv:astro-ph/0303376, Appendix A},
+  note         = {Resolution B1.9: dTT/dTCG = 1 - L_G with L_G = 6.969290134e-10 a defining constant; read in the reprint, not in the original IAU document}
 }
 
 @misc{iau2006b3,
   author = {{International Astronomical Union}},
   title  = {Resolution {B3} on the re-definition of Barycentric Dynamical Time, {TDB}, {XXVI} General Assembly (Prague)},
   year   = {2006},
-  note   = {unverified: not opened; L_B, TDB_0 and T_0 values typed from secondary sources}
+  note   = {L_B = 1.550519768e-8, TDB_0 = -6.55e-5 s and T_0 = 2443144.5003725 as printed in the working-group draft of the resolution (10 March 2006); the adopted text was not opened}
 }
 
 @misc{naif2022gmde440,
@@ -262,29 +270,37 @@
 }
 
 @article{archinal2018wgccre,
-  author  = {Archinal, B. A. and others},
+  author  = {Archinal, B. A. and Acton, C. H. and A'Hearn, M. F. and Conrad, A. and Consolmagno, G. J. and Duxbury, T. and Hestroffer, D. and Hilton, J. L. and Kirk, R. L. and Klioner, S. A. and McCarthy, D. and Meech, K. and Oberst, J. and Ping, J. and Seidelmann, P. K. and Tholen, D. J. and Thomas, P. C. and Williams, I. P.},
   title   = {Report of the {IAU} Working Group on Cartographic Coordinates and Rotational Elements: 2015},
   journal = {Celestial Mechanics and Dynamical Astronomy},
   volume  = {130},
+  number  = {3},
   pages   = {22},
   year    = {2018},
-  note    = {unverified: the 1737.4 km mean radius typed from memory, not checked online}
+  doi     = {10.1007/s10569-017-9805-5},
+  note    = {Moon reference radius 1737.4 km for cartographic use (the IAU WGCCRE value, also quoted in the LRO coordinate-system document); the report's table was not opened, so this repository calls it the IAU reference radius}
 }
 
 @book{montenbruck2000satellite,
   author    = {Montenbruck, O. and Gill, E.},
   title     = {Satellite Orbits: Models, Methods and Applications},
   publisher = {Springer},
+  address   = {Berlin},
   year      = {2000},
-  note      = {unverified: section and equation numbers (3.2.4-3.2.5 harmonic recursion and derivatives, 3.3 third bodies, 3.4 SRP and shadow, 7.2 variational equations) cited from memory of the book, not checked online; P = 4.56e-6 N/m^2 and R_e = 6378.1363 km likewise}
+  isbn      = {978-3-540-67280-7},
+  doi       = {10.1007/978-3-642-58351-3},
+  note      = {Chapter 3 (force model) and chapter 7 (linearization, variational equations) match the publisher's contents; the section and equation numbers cited in the code, and P = 4.56e-6 N/m^2 and R_e = 6378.1363 km, were not checked against the book}
 }
 
 @book{battin1999introduction,
   author    = {Battin, R. H.},
   title     = {An Introduction to the Mathematics and Methods of Astrodynamics, Revised Edition},
   publisher = {American Institute of Aeronautics and Astronautics},
+  address   = {Reston, VA},
+  series    = {AIAA Education Series},
   year      = {1999},
-  note      = {unverified: the form with f(q) = q(3+3q+q^2)/(1+(1+q)^{3/2}) cited as section 8.4, not checked online; the algebraic identity f = (1+q)^{3/2} - 1 is verified in the tests}
+  isbn      = {978-1-56347-342-5},
+  note      = {Chapter 8 is Non-Keplerian Motion; the f(q) form of the third-body term cited as section 8.4 was not checked against the book; the identity f = (1+q)^{3/2} - 1 is verified in the tests}
 }
 
 @article{holmes2002forward,
@@ -292,50 +308,54 @@
   title   = {A unified approach to the {Clenshaw} summation and the recursive computation of very high degree and order normalised associated {Legendre} functions},
   journal = {Journal of Geodesy},
   volume  = {76},
+  number  = {5},
   pages   = {279--299},
   year    = {2002},
   doi     = {10.1007/s00190-002-0216-2},
-  note    = {unverified: citation typed from memory; used only for the form of the normalised Legendre recursion in the test implementation}
+  note    = {Used only for the form of the normalised Legendre recursion in the test implementation; the recursion factors were not checked against the paper}
 }
 
 @techreport{eckman2016normalization,
-  author      = {Eckman, R. A. and Brown, A. J. and Adamo, D. R.},
+  author      = {Eckman, R. A. and Brown, A. J. and Adamo, D. R. and Gottlieb, R. G.},
   title       = {Normalization and Implementation of Three Gravitational Acceleration Models},
   institution = {NASA Johnson Space Center},
   number      = {NASA/TP-2016-218604},
   year        = {2016},
-  note        = {unverified: citation and report number typed from memory; the normalised recursion in gravity.py was derived independently from Montenbruck and Gill and is checked in the tests}
+  url         = {https://ntrs.nasa.gov/citations/20160011252},
+  note        = {Author list as in the NTRS record; cited only for the form of the normalised recursion, which in gravity.py is derived from Montenbruck and Gill and checked in the tests}
 }
 
 @book{hairer1993odei,
   author    = {Hairer, E. and N{\o}rsett, S. P. and Wanner, G.},
   title     = {Solving Ordinary Differential Equations {I}: Nonstiff Problems},
   publisher = {Springer},
+  series    = {Springer Series in Computational Mathematics},
   edition   = {2},
   year      = {1993},
-  note      = {unverified: DOP853 (scipy's implementation, Hairer's coefficients)}
+  note      = {DOP853, an explicit Runge-Kutta method of order 8(5,3); scipy implements it with the authors' coefficients}
 }
 
 @misc{iau2012b2,
   author = {{International Astronomical Union}},
   title  = {Resolution {B2} on the re-definition of the astronomical unit of length, {XXVIII} General Assembly (Beijing)},
   year   = {2012},
-  note   = {unverified: 149 597 870 700 m typed from memory}
+  note   = {au = 149 597 870 700 m exactly}
 }
 
 @misc{iau2015b3,
   author = {{International Astronomical Union}},
   title  = {Resolution {B3} on recommended nominal conversion constants for selected solar and planetary properties, {XXIX} General Assembly (Honolulu)},
   year   = {2015},
-  note   = {unverified: nominal solar radius 695 700 km typed from memory}
+  note   = {nominal solar radius 695 700 km}
 }
 
 @book{kaula1966theory,
   author    = {Kaula, W. M.},
-  title     = {Theory of Satellite Geodesy},
+  title     = {Theory of Satellite Geodesy: Applications of Satellites to Geodesy},
   publisher = {Blaisdell},
+  address   = {Waltham, MA},
   year      = {1966},
-  note      = {unverified: not opened; cited for the degree-variance form of the spectrum (sigma_n^2 = sum over m of Cbar^2 + Sbar^2)}
+  note      = {Cited for the degree-variance form of the spectrum (sigma_n^2 = sum over m of Cbar^2 + Sbar^2); the book was not opened}
 }
 
 @book{burden2011numerical,
@@ -344,18 +364,22 @@
   publisher = {Brooks/Cole},
   edition   = {9},
   year      = {2011},
-  note      = {unverified: Hermite interpolation error term (h^4/384 bound for the cubic on an interval of length h)}
+  note      = {Hermite interpolation is in chapter 3 (section 3.4); the h^4/384 error bound for the cubic was not checked against the book; edition and publisher not confirmed in a catalogue}
 }
 
 % --- measurements and tide ---------------------------------------------------------------
 
-@techreport{iers2010conventions,
-  author      = {Petit, G. and Luzum, B.},
-  title       = {{IERS} Conventions (2010)},
-  institution = {Verlag des Bundesamts f{\"u}r Kartographie und Geod{\"a}sie, Frankfurt am Main},
-  number      = {IERS Technical Note 36},
-  year        = {2010},
-  note        = {Section 6.2.1, eq. (6.6) (frequency-independent Love-number correction of the normalised coefficients); the document was not opened here, so the equation number is unverified}
+@book{iers2010conventions,
+  editor    = {Petit, G. and Luzum, B.},
+  title     = {{IERS} Conventions (2010)},
+  series    = {IERS Technical Note},
+  number    = {36},
+  publisher = {Verlag des Bundesamts f{\"u}r Kartographie und Geod{\"a}sie},
+  address   = {Frankfurt am Main},
+  year      = {2010},
+  issn      = {1019-4568},
+  url       = {https://iers-conventions.obspm.fr/content/tn36.pdf},
+  note      = {Section 6.2.1 (conventional model for the solid Earth tides), eq. (6.6): frequency-independent Love-number correction of the normalised coefficients, applied here to the Moon}
 }
 
 @misc{pds2020grgm1200alabel,
@@ -393,7 +417,7 @@
   pages   = {329--347},
   year    = {2015},
   doi     = {10.1002/navi.123},
-  note    = {Listed by search results; the article itself was not opened (patterns taken from the companion slides, marquis2014panel); unverified}
+  note    = {Bibliographic data checked against the Crossref record; the article was not accessible, and the transmit patterns are taken from the companion slides (marquis2014panel)}
 }
 
 @article{donaldson2020gps,
@@ -408,32 +432,47 @@
 }
 
 @misc{dsn810005m301,
-  author = {{Jet Propulsion Laboratory}},
+  author = {Slobin, S. D.},
   title  = {301 Coverage and Geometry, {DSN} No. 810-005, Rev. {P}},
+  organization = {Jet Propulsion Laboratory},
   year   = {2026},
   month  = may,
   url    = {https://deepspace.jpl.nasa.gov/dsndocs/810-005/301/301P.pdf},
-  note   = {Not opened. Table 2 (ITRF93 coordinates, epoch 2003.0) and the plate-motion velocities were read from the comment area of NAIF earthstns_itrf93_260814.bsp (https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/stations/earthstns_itrf93_260814.cmt), which reproduces them}
+  note   = {Table 2 (ITRF93 coordinates, epoch 2003.0) and Table 3 (site velocities) used, matching the code digit for digit; Table 2 note 1 gives 3 cm 1-sigma per coordinate; Table 7 gives 0.029 to 0.036 m per axis and notes growth to as much as 0.1 m}
 }
 
 @book{kaplan2017understanding,
-  author    = {Kaplan, E. D. and Hegarty, C. J.},
+  editor    = {Kaplan, E. D. and Hegarty, C. J.},
   title     = {Understanding {GPS/GNSS}: Principles and Applications},
   edition   = {3},
   publisher = {Artech House},
   year      = {2017},
-  note      = {Delay-lock-loop thermal noise (code tracking); equation number not verified (book not available here); unverified}
+  isbn      = {978-1-63081-058-0},
+  note      = {Delay-lock-loop thermal noise (code tracking); the equation number was not checked against the book}
+}
+
+@article{betz2009codeII,
+  author  = {Betz, J. W. and Kolodziejski, K. R.},
+  title   = {Generalized Theory of Code Tracking with an Early-Late Discriminator, Part {II}: Noncoherent Processing and Numerical Results},
+  journal = {IEEE Transactions on Aerospace and Electronic Systems},
+  volume  = {45},
+  number  = {4},
+  pages   = {1557--1564},
+  year    = {2009},
+  doi     = {10.1109/TAES.2009.5310317},
+  note    = {The noncoherent early-late discriminator, the form with the integration time T used in gnss.py; the article text was not read, the formula is checked against the Navipedia integrals in the tests}
 }
 
 @article{betz2009code,
-  author  = {Betz, J. W. and Kolodziej, K. R.},
-  title   = {Generalized Theory of Code Tracking with an Early-Late Discriminator, Part 1: Lower Bound and Coherent Processing},
+  author  = {Betz, J. W. and Kolodziejski, K. R.},
+  title   = {Generalized Theory of Code Tracking with an Early-Late Discriminator, Part {I}: Lower Bound and Coherent Processing},
   journal = {IEEE Transactions on Aerospace and Electronic Systems},
   volume  = {45},
   number  = {4},
   pages   = {1538--1556},
   year    = {2009},
-  note    = {Cited from memory; unverified}
+  doi     = {10.1109/TAES.2009.5310316},
+  note    = {Bibliographic data checked against the Crossref record; the article text was not read}
 }
 
 @misc{navipedia2011dll,
@@ -451,7 +490,9 @@
   number  = {3},
   pages   = {395--405},
   year    = {1980},
-  note    = {a = 6378137 m, 1/f = 298.257222101; cited from memory; unverified}
+  month   = sep,
+  doi     = {10.1007/BF02521480},
+  note    = {a = 6378137 m (defining), 1/f = 298.257222101 (derived); checked in a reprint of the paper}
 }
 
 @article{konopliv2013gl0660b,
@@ -459,10 +500,11 @@
   title   = {The {JPL} lunar gravity field to spherical harmonic degree 660 from the {GRAIL} Primary Mission},
   journal = {Journal of Geophysical Research: Planets},
   volume  = {118},
+  number  = {7},
   pages   = {1415--1434},
   year    = {2013},
   doi     = {10.1002/jgre.20097},
-  note    = {unverified: not opened (publisher refusal); volume and pages typed from memory; its tide convention is confirmed by williams2014grail, section 3}
+  note    = {GL0660B solution; volume and pages checked against the MIT repository record; the article text was not opened, and its tide convention is taken from williams2014grail, section 3}
 }
 
 @techreport{riley2008nist1065,
@@ -476,35 +518,40 @@
   note        = {read online: eq. (10)-(11) overlapping Allan variance, section 5.3.2 eq. (44)-(45) chi-square limits, section 5.4.1 Table 5 edf approximations}
 }
 
-@misc{microchip2023csac,
-  author = {{Microchip Technology}},
-  title  = {Space {CSAC} {SA.45s} datasheet, ``Short-Term Stability (Allan Deviation)'' table},
-  year   = {n.d.},
-  note   = {document 900-00744; read through the research notes only, not re-read: unverified year and revision}
+@misc{microchip2021csac,
+  author       = {{Microchip Technology}},
+  title        = {Space {CSAC-SA45s} Chip-Scale Atomic Clock datasheet},
+  howpublished = {Datasheet DS00002982E, document 900-00744-007 Rev D},
+  year         = {2021},
+  note         = {Allan deviation 3e-10, 1e-10, 3e-11, 1e-11 at 1, 10, 100, 1000 s; aging < 9e-10 per month and < 1e-8 per year after 30 days of continuous operation; all read in this revision}
 }
 
 @misc{safran2023rafs,
   author = {{Safran Electronics \& Defense}},
-  title  = {{RAFS} space rubidium atomic frequency standard datasheet},
+  title  = {{RAFS}: space rubidium atomic frequency standard, product datasheet},
   year   = {2023},
   url    = {https://safran-navigation-timing.com/wp-content/uploads/2023/03/RAFS-SAFRAN-Datasheet.pdf},
-  note   = {value ``< 3E-14 at 10000 s'' from the research notes; not re-read here: unverified}
+  note   = {Typical stability < 3e-14 at 10 000 s (maximum 5e-14, drift removed); short-term typical 3e-12, 1e-12, 3e-13, 6e-14 at 1, 10, 100, 1000 s; long-term drift < 1e-10 per year (typical, about 2.7e-13 per day); the year is taken from the file path, no date is printed}
 }
 
 @inproceedings{boving2009phm,
-  author    = {Boving, H. and others},
+  author    = {Boving, D. and Droz, F. and Mosset, P. and Wang, Q. and Rochat, P. and Belloni, M. and Gioia, M. and Resti, A. and Waller, P.},
   title     = {Space Passive Hydrogen Maser: Performances, lifetime data and {GIOVE-B} related telemetries},
-  booktitle = {International Colloquium on Global Navigation Satellite Systems (IGNSS) Symposium},
+  booktitle = {IGNSS 2009 Symposium (International Global Navigation Satellite Systems Society)},
   year      = {2009},
   url       = {https://www.unoosa.org/documents/pdf/psa/gnss/ignss2009/08.pdf},
-  note      = {values from the research notes; author list and pages not re-read here: unverified}
+  note      = {Slides, read: preliminary typical lifetime values, frequency stability < 7e-15 at 10 000 s, flicker floor < 3e-15, drift < 1e-15 per day (not a specification)}
 }
 
-@misc{grail2013uso,
-  author = {{NASA}},
-  title  = {{GRAIL} ultra-stable oscillator in-flight Allan deviation (NTRS 20130009795)},
-  year   = {2013},
-  note   = {search-result snippet only (below 1e-13 over 1 to 100 s): unverified}
+@article{grail2013uso,
+  author  = {Enzer, D. G. and Klipstein, W. M. and Wang, R. T. and Dunn, C. E.},
+  title   = {Measurements of Ultra-Stable Oscillator ({USO}) Allan Deviations in Space},
+  journal = {NASA Tech Briefs},
+  number  = {NPO-48705},
+  year    = {2013},
+  month   = feb,
+  url     = {https://ntrs.nasa.gov/citations/20130009795},
+  note    = {Read: Allan deviation below 1e-13 for 1 to 100 s averaging times for the combined performance of the two GRAIL spacecraft's oscillators; applying it to one oscillator is conservative}
 }
 
 @techreport{lsisafs2025,
@@ -518,10 +565,13 @@
 }
 
 @techreport{isgps200,
-  author      = {{Navstar GPS Space Segment/Navigation User Interfaces}},
-  title       = {{IS-GPS-200}},
-  institution = {GPS Directorate},
-  note        = {Table 20-III, Table 20-IV and the relativistic correction of section 20.3.3.3.3.1 used from memory: the document (revisions up to N, 2022-08-01, per a search result) could not be fetched, so the revision and the formulas are unverified}
+  author      = {{Space Systems Command}},
+  title       = {{NAVSTAR GPS} Space Segment/Navigation User Segment Interfaces, {IS-GPS-200}, Revision {N}},
+  institution = {Space Systems Command, Los Angeles Air Force Base},
+  number      = {IS-GPS-200N},
+  year        = {2022},
+  month       = aug,
+  note        = {Section 20.3.3.3.3.1 (relativistic correction, F = -4.442807633e-10 s/m^0.5 with mu = 3.986005e14 m^3/s^2), Table 20-III and Table 20-IV (ephemeris parameters and user algorithm), all read and matching message.py; IRN-003 (January 2024) amends this revision}
 }
 
 @article{imhof1961,
@@ -532,7 +582,8 @@
   number  = {3--4},
   pages   = {419--426},
   year    = {1961},
-  note    = {equation 3.2 used from memory; volume, pages and the equation number are unverified}
+  doi     = {10.1093/biomet/48.3-4.419},
+  note    = {Section 3 gives the inversion formula for the distribution of a weighted sum of noncentral chi-square variables; the equation number 3.2 was not checked against the paper}
 }
 
 @book{trefethen2013atap,
@@ -540,7 +591,7 @@
   title     = {Approximation Theory and Approximation Practice},
   publisher = {SIAM},
   year      = {2013},
-  note      = {chapter 8 (Bernstein ellipse, geometric convergence) cited from memory: unverified; the algebraic factor N^(-3/2) is derived from the singularity type, not taken from the book}
+  note      = {Chapter 8, Convergence for Analytic Functions (Bernstein ellipse, geometric convergence), as listed in the table of contents; the algebraic factor N^(-3/2) is derived here from the singularity type, not taken from the book}
 }
 
 @article{williams2014grail,
@@ -561,7 +612,7 @@
   booktitle = {AAS/AIAA Astrodynamics Specialist Conference},
   number    = {AAS 18-406},
   year      = {2018},
-  note      = {perilune ``about 3,250 km'', apolune ``approximately 71,000 km'' and the period (6.5 d, later 6.4 d, internally inconsistent) of the 9:2 NRHO read in a Purdue repository copy; the title, author list and venue are from memory and unverified}
+  note      = {Read in a Purdue repository copy (title and the seven authors in order match): 9:2 NRHO perilune about 3,250 km, apolune approximately 71,000 km, period 6.5 d (6.4 d in a later passage); the conference name is not printed in the copy read}
 }
 
 @misc{jpl2025periodicorbits,
@@ -579,27 +630,33 @@
   volume  = {32},
   pages   = {53--71},
   year    = {1984},
-  note    = {differential correction (z0 fixed, x0 and vy0 corrected for vx = vz = 0 at the next xz-plane crossing) written from memory, not opened; volume and pages unverified}
+  doi     = {10.1007/BF01358403},
+  note    = {The differential correction in nrho.py (z0 fixed, x0 and vy0 corrected for vx = vz = 0 at the next xz-plane crossing) follows the standard halo-orbit scheme; the paper's text was not opened}
 }
 
 @book{szebehely1967orbits,
   author    = {Szebehely, V.},
   title     = {Theory of Orbits: The Restricted Problem of Three Bodies},
   publisher = {Academic Press},
+  address   = {New York},
   year      = {1967},
-  note      = {equations of the circular restricted problem written from memory, not opened: unverified}
+  note      = {Chapter 1 treats the equations of motion in the rotating frame and the Jacobi integral; the equations in the code were not checked against the book}
 }
 
-@misc{jpl2009ipn42177,
-  author = {{Jet Propulsion Laboratory}},
-  title  = {{IPN} Progress Report 42-177 (2009), {DSN} range accuracy},
-  year   = {2009},
-  note   = {cited for ``accuracy on the order of 1 m'' of two-way DSN ranging, taken from a search summary, not read in full; title, authors and page of the report are unverified; the DSN module 203 and 214 values were not read}
+@article{jpl2009ipn42177,
+  author  = {Border, J. S. and Paik, M.},
+  title   = {Station Delay Calibration for Ranging Measurements},
+  journal = {{IPN} Progress Report},
+  number  = {42-177},
+  year    = {2009},
+  month   = may,
+  url     = {https://ipnpr.jpl.nasa.gov/progress_report/42-177/177C.pdf},
+  note    = {States accuracy on the order of 1 m for line-of-sight distance for the current DSN ranging system}
 }
 
 @misc{usno2002eop,
   author = {{U.S. Naval Observatory}},
   title  = {Bulletin A rapid solution against the {IERS} C04 series (report of 2002)},
   year   = {2002},
-  note   = {standard deviations of 0.07 mas (pole) and 0.023 ms (UT1) taken from a search summary, not opened: unverified; used only for the order of magnitude of the Earth-orientation consider sigma}
+  note   = {unverified: standard deviations of 0.07 mas (pole) and 0.023 ms (UT1) are from a search summary; the report itself could not be opened; used only for the order of magnitude of the Earth-orientation consider sigma}
 }

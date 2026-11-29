@@ -607,7 +607,7 @@ def main():
     cfg["out"].mkdir(parents=True, exist_ok=True)
     A = run_all(cfg, force=args.force)
     info = {d: design_info(d) for d in cfg["designs"]}
-    (cfg["out"] / f"e1{cfg['tag']}.json").write_text(json.dumps({"config": {k: (str(v) if isinstance(v, Path) else v) for k, v in cfg.items() if k not in ("archs",)},
+    (cfg["out"] / f"e1{cfg['tag']}.json").write_text(json.dumps({"config": {k: (str(v.relative_to(ROOT)) if isinstance(v, Path) else v) for k, v in cfg.items() if k not in ("archs",)},
                                                                   "archs": cfg["archs"], "design_info": info, "analysis": A}, indent=1))
     # csv of bins
     rows = ["design,architecture,clock,kind,age_lo_h,sise_95,se"]
@@ -624,7 +624,7 @@ def main():
         parts = ["x"] + [g for g in res.contrib if g != "lunar_ephemeris"]
         e = RO.reference_elements(design)[0][1] > 0.01
         A[design]["A1"]["rafs"]["rtn_no_ephemeris"] = h1_rtn(res, get_trajectory(cfg, design), [a for a in (0.0, 3.0, 6.0, 12.0, 24.0) if a <= cfg["predict_hours"] + 1e-9], eccentric=e, parts=parts)
-    (cfg["out"] / f"e1{cfg['tag']}.json").write_text(json.dumps({"config": {k: (str(v) if isinstance(v, Path) else v) for k, v in cfg.items() if k not in ("archs",)},
+    (cfg["out"] / f"e1{cfg['tag']}.json").write_text(json.dumps({"config": {k: (str(v.relative_to(ROOT)) if isinstance(v, Path) else v) for k, v in cfg.items() if k not in ("archs",)},
                                                                   "archs": cfg["archs"], "design_info": info, "analysis": A}, indent=1))
     md = build_md(cfg, A, info) + build_h1_md(cfg, A) + build_h2_md(cfg, A) + build_ref_md(cfg, A)
     com = cfg["out"] / "commentary.md"

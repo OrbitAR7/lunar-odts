@@ -40,7 +40,7 @@ infinite front-end bandwidth,
 
 with C/N0 in Hz (linear), B_L the loop bandwidth, d the early-late spacing in chips, T the
 predetection integration time (Kaplan and Hegarty 2017, chapter on code tracking; Betz and
-Kolodziej 2009; the equation number was not verified). The first factor alone is the coherent
+Kolodziejski 2009, Part II, the non-coherent discriminator; the equation number was not verified). The first factor alone is the coherent
 (known-phase) discriminator. The integration time T enters only the non-coherent form.
 Chip length c / 1.023 MHz = 293.05 m.
 """

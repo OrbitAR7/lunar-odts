@@ -359,19 +359,19 @@ PHYSICAL_SOURCES.update({
     "gravity_calibration": (1.0, "PDS label gggrx_1200a_sha.lbl (read online): 'The uncertainties are calibrated (the formal uncertainties multiplied by a factor of 1.635)'; "
                                  "the file sigmas already contain that factor, so no further factor is applied. (The 1.6 reported in search summaries is this 1.635.)"),
     "gravity_commission": ("file", "PDS gggrx_1200a_sha.tab sigma columns (calibrated, see calibration factor)"),
-    "dsn_station_km": (0.05e-3, "UNVERIFIED: 1 sigma 0.04 m horizontal, 0.05 m vertical for DSS-12/13 in an old NAIF station-kernel comment (earthstn.cmt); "
-                                "Table 7 of 810-005 module 301 Rev. P was not read; 5 cm used on every axis"),
+    "dsn_station_km": (0.05e-3, "DSN 810-005 module 301 Rev. P: Table 2 note 1 gives 3 cm 1-sigma per coordinate, Table 7 0.029-0.036 m per axis "
+                                "for DSS-25/34/54 with growth to as much as 0.1 m noted; 5 cm used on every axis (between the two)"),
     "lunar_station_km": (10.0e-3, "assumption: a pre-surveyed lunar site, 10 m per axis"),
     "eop_rad": ((0.07 * 4.848136811e-9, 0.07 * 4.848136811e-9, 0.345 * 4.848136811e-9),
                 "UNVERIFIED secondary: USNO Bulletin A rapid solution vs IERS C04, std 0.07 mas (polar motion x, y) and 0.023 ms (UT1-UTC, = 0.345 mas) "
                 "(USNO annual report 2002 table, seen through a search summary); applies to x, y, z of eop_rot"),
-    "dsn_range_bias_km": (1.0e-3, "JPL IPN Progress Report 42-177 (2009): range accuracy 'on the order of 1 m' after station-delay calibration (search summary; unverified in detail)"),
+    "dsn_range_bias_km": (1.0e-3, "Border and Paik (2009), IPN Progress Report 42-177: 'accuracy on the order of 1 m for line-of-sight distance' for the current DSN ranging system"),
     "lunar_range_bias_km": (1.0e-3, "assumption: same as DSN, 1 m"),
     "gps_orbit_km_xyz": ((0.5e-3, 0.5e-3, 0.5e-3), "assumption: broadcast orbit error about 0.9 m 3-D RMS, isotropic (no radial/along/cross split found). "
                                                     "SPS PS 2020 (5th ed.) bounds the SIS URE (orbit + clock projected) at 7.0 m 95% (gps.gov summary): a requirement, not an error estimate"),
     "gps_clock_s": (1.5e-9, "assumption: broadcast clock error 1.5 ns (0.45 m) RMS; published SISRE values not verified"),
     "clock_drift_rate_uso": (1.0e-12 / 86400.0, "assumption: 1e-12 per day"),
-    "clock_drift_rate_rafs": (1.0e-13 / 86400.0, "assumption: 1e-13 per day (the RAFS datasheet drift has an unclear unit, clocks.py)"),
+    "clock_drift_rate_rafs": (1.0e-13 / 86400.0, "assumption: 1e-13 per day; the Safran RAFS datasheet gives < 1e-10 per year typical, about 2.7e-13 per day, so this prior is about 2.7x optimistic"),
     "clock_drift_rate_csac": (_clocks.CSAC_DRIFT_RATE_SIGMA, "SA.45s datasheet aging < 9e-10 per month, 30 d month (clocks.py)"),
     "clock_drift_rate_phm": (1.0e-15 / 86400.0, "SpectraTime PHM drift < 1e-15/day (clocks.py)"),
     "time_transfer_sigma_s": (TIME_TRANSFER_SIGMA_S, "assumption: 1 ns two-way time-transfer class; a source with a lunar-distance figure was searched for and not found"),

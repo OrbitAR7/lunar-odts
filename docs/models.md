@@ -95,7 +95,7 @@ All constants are in `src/lunar_odts/constants.py`.
 | L_G | 6.969290134e-10 | IAU 2000 B1.9 |
 | GM of Sun, barycentres 1-9, Earth, Moon | DE440 values | NAIF `gm_de440.tpc` (read online) |
 | GRGM1200A R_ref, GM | 1738.0 km, 4902.8001224453 km^3/s^2 | file header; the PDS label text gives 4902.80011526323 |
-| Mean lunar radius | 1737.4 km | IAU WGCCRE report (Archinal et al.), unverified |
+| Lunar reference radius | 1737.4 km | IAU WGCCRE reference radius for cartographic use (Archinal et al. 2018) |
 | LTE440 rates and terms | see `constants.LTE440` | Lu, Yang, Xie, arXiv:2506.19213v2 |
 | Leading TT - TDB term | 1656.674564 us, 6283.075849991 rad/millennium | Fairhead and Bretagnon 1990, unverified |
 
@@ -223,7 +223,7 @@ Cannonball: a = -nu eta Cr (A/m) P (AU/|d_S|)^2 dhat_S, P = 4.56e-6 N/m^2 at 1 A
 lunar infrared radiation pressure, no attitude model.
 
 Shadow: the conical (umbra, penumbra, annular) model of M&G section 3.4.2 for the Moon (1737.4 km, the
-IAU mean radius) and the Earth (equatorial 6378.1363 km, as in M&G) with a solar radius of 695700 km
+IAU reference radius) and the Earth (equatorial 6378.1363 km, as in M&G) with a solar radius of 695700 km
 (IAU 2015 B3). nu is the product of the two visible fractions. The variational equations use
 d nu / d r = 0. Its size is measured in `tests/test_propagate.py`: across a penumbra crossing the
 STM column errors against finite differences rise from about 1e-8 to between 4e-7 and 1.3e-4 relative (the worst column 1.3e-4 in the run with the tide on; 2.4e-5 before it; the finite-difference reference across the kink of the shadow function is itself noisy, so the figure is an order of magnitude, not a precise size).
@@ -427,7 +427,7 @@ front-end bandwidth,
 
     sigma_chips^2 = (B_L d / (2 C/N0)) (1 + 2 / ((2 - d) T C/N0)),
 
-B_L = 0.25 Hz, d = 0.5 chip, T = 20 ms (assumptions), chip length 293.05 m (Kaplan and Hegarty 2017; Betz and Kolodziej 2009; equation
+B_L = 0.25 Hz, d = 0.5 chip, T = 20 ms (assumptions), chip length 293.05 m (Kaplan and Hegarty 2017; Betz and Kolodziejski 2009, Part II; equation
 numbers not verified). A coherent discriminator has no integration-time term; only the non-coherent form contains T, so that is what is
 implemented (`coherent=True` gives the first factor only). It is checked against the spectral-integral expression for the same discriminator
 (ESA Navipedia, "Delay Lock Loop (DLL)", read online) evaluated numerically: closed form 3.2275e-2 chips against 3.2326e-2 chips at 20 dB-Hz (the 0.16 percent
@@ -594,7 +594,7 @@ confirms the analytic estimate (about 1e-14 at 9750 km, below 1 ns per half orbi
 
 Mean rate of tau - TCL over 14 days: S-ELFO -0.7243 to -0.7309 us/day (satellites 1 to 6: -0.7309, -0.7244, -0.7264, -0.7243, -0.7248, -0.7251);
 CLFO -1.1511 to -1.1513 us/day. Relative to a clock at rest on the lunar surface, whose rate against TCL is -L_L with
-L_L = GM/(R c^2) = 3.1398e-11 (2.713 us/day; GM DE440, R the IAU mean radius 1737.4 km; monopole only, no rotation or
+L_L = GM/(R c^2) = 3.1398e-11 (2.713 us/day; GM DE440, R the IAU reference radius 1737.4 km; monopole only, no rotation or
 topography, close to the 3.14e-11 of Defraigne et al.), the satellites gain +1.982 to +1.989 us/day (S-ELFO) and +1.562 us/day (CLFO).
 
 Periodic part: (tau - TCL) minus a linear fit over the 14-day arc compared with -2 r.v/c^2 (detrended by the same fit): S-ELFO amplitude 105 to 111 ns
@@ -1000,12 +1000,12 @@ down-weighted: S-ELFO, RAFS, A1+A2+A3+A4, SISE_pos 95% pooled over 0 to 24 h, 5.
 | `gravity_omission` | degrees 21..30 | sigma_n / sqrt(2n+1) from the degree power of the file | our rule (see "Degree spectrum" above). Degrees 31..50 are not considered: RMS acceleration 1.9e-11 m/s^2 at 2847.8 km against 3.17e-9 m/s^2 for degrees 21..30 |
 | `lunar_ephemeris` | `earth_off_*`, `sun_off_*` | RMS over 2026-03-01 + 4 d of DE421 - DE440 per MCI axis (proxy): Earth 1.651, 3.076, 1.193 m; Sun 21.1, 134.3, 165.5 m | computed from the kernels (`ephemeris_proxy`). The Sun-relative values are large because they include the heliocentric ephemeris difference. A year later: Earth 3.29, 1.08, 0.57 m; Sun 16, 129, 168 m (epoch dependent) |
 | `lunar_orientation` | `pa_rot_*` | RMS of the DE421 - DE440 MOON_PA rotation angles: 0.0588, 0.851, 0.262 urad (proxy). A year later 0.019, 0.760, 0.384 urad | computed from the kernels |
-| `stations` | `stn_DSS-*_x/y/z`, `stn_LSP_x/y/z` | DSN 5 cm per axis; lunar station 10 m per axis | DSN: unverified (an older NAIF station-kernel comment lists 1 sigma 0.04 m horizontal, 0.05 m vertical for DSS-12/13; DSN 810-005 module 301 Rev. P Table 7 was not read). Lunar station: assumption (pre-surveyed site) |
+| `stations` | `stn_DSS-*_x/y/z`, `stn_LSP_x/y/z` | DSN 5 cm per axis; lunar station 10 m per axis | DSN: 810-005 module 301 Rev. P, Table 2 note 1 (3 cm 1-sigma per coordinate) and Table 7 (0.029-0.036 m per axis, growing to as much as 0.1 m); 5 cm lies between them. Lunar station: assumption (pre-surveyed site) |
 | `eop` | `eop_rot_x/y/z` | 0.07, 0.07, 0.345 mas | unverified, secondary: USNO Bulletin A rapid solution against the IERS C04 series, standard deviations 0.07 mas (pole) and 0.023 ms (UT1), from a search summary of a 2002 USNO report. Not a prediction error, but the kernel covers the measured part at this epoch |
-| `range_bias` | `rbias_<station>` | DSN 1 m; lunar station 1 m | DSN: JPL IPN Progress Report 42-177, "accuracy on the order of 1 m" (search summary, not read in full; DSN modules 203 and 214 not read). Lunar station: assumption |
+| `range_bias` | `rbias_<station>` | DSN 1 m; lunar station 1 m | DSN: Border and Paik (2009), IPN Progress Report 42-177, "accuracy on the order of 1 m for line-of-sight distance". Lunar station: assumption |
 | `gnss_orbit`, `gnss_clock` | `gps_<slot>_x/y/z`, `gps_<slot>_clk` | 0.5 m per axis, isotropic; 1.5 ns | assumption for both (no radial/along/cross split found, no published SISRE value verified). The GPS SPS Performance Standard (2020) bounds the 95% signal-in-space URE at 7.0 m: a requirement, not an error estimate (from the gps.gov summary; the performance-analysis PDF returned 404) |
 | `tide` | `k2` | 1e-5 | PDS label (k2 = 0.024133 +/- 0.000010), `constants.K2_MOON_SIGMA` |
-| `clock_model` | `clka_<sat>` | drift-rate sigma: CSAC 3.47e-16 /s (datasheet aging), PHM 1.16e-20 /s (datasheet), USO 1.16e-17 /s (1e-12 per day), RAFS 1.16e-18 /s (1e-13 per day) | `clocks.py`; the USO and RAFS values are assumptions |
+| `clock_model` | `clka_<sat>` | drift-rate sigma: CSAC 3.47e-16 /s (datasheet aging), PHM 1.16e-20 /s (datasheet), USO 1.16e-17 /s (1e-12 per day), RAFS 1.16e-18 /s (1e-13 per day) | `clocks.py`; the USO and RAFS values are assumptions. The Safran RAFS datasheet gives a typical drift below 1e-10 per year (about 2.7e-13 per day), so the RAFS prior is about 2.7 times optimistic: the RAFS results at long ages (where the clock-model term leads, e.g. 24 h) are correspondingly optimistic; not rerun |
 | SRP scale (estimated) | `srp_scale_<sat>` | prior 0.2 | assumption |
 | state priors | | 1 km, 1 m/s, 1 us, 1e-10 | scenario definition (weak; see the prior check above) |
 

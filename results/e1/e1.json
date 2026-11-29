@@ -7,8 +7,8 @@
   "step_s": 60.0,
   "n_los_cap": 200,
   "n_los_glob": 1000,
-  "out": "/Users/hamoudalshammari/Desktop/Dev/grad-school-portfolio/open-source/lunar-odts/results/e1",
-  "cache": "/Users/hamoudalshammari/Desktop/Dev/grad-school-portfolio/open-source/lunar-odts/results/e1/cache",
+  "out": "results/e1",
+  "cache": "results/e1/cache",
   "tag": "",
   "clocks": [
    "uso",

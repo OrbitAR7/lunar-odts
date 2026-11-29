@@ -174,7 +174,7 @@ class LunarStation:
     height_km : float
         Height above the sphere [km].
     radius_km : float
-        Sphere radius (IAU mean radius 1737.4 km).
+        Sphere radius (IAU reference radius 1737.4 km).
     mask_rad : float
         Elevation mask [rad]; default 5 deg (assumption).
     """

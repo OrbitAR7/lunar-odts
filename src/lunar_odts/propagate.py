@@ -4,8 +4,8 @@ Frame: MCI (ICRF axes, Moon centre). Units: km, km/s, s. Time argument ``et`` = 
 past J2000; the integration variable is tau = et - et0 so that tau keeps full float64
 resolution over arcs of days.
 
-Variational equations (Tapley, Schutz and Born 2004, section 4.2; Montenbruck & Gill 2000,
-section 7.2)
+Variational equations (Tapley, Schutz and Born 2004, chapter 4; Montenbruck & Gill 2000,
+chapter 7; section numbers not checked against the books)
 -----------------------------------------------------------------------------------------
 With x = (r, v), x' = (v, a(t, r; p)), A = d f / d x = [[0, I], [G, 0]], G = d a / d r, and
 B = d f / d p = [[0], [d a / d p]] (d a / d v = 0 for this force model):

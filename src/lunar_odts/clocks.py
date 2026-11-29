@@ -403,9 +403,10 @@ def _build_classes() -> dict[str, ClockModel]:
     rafs = ClockModel(
         "rafs", q1_r, crossover_q2(q1_r, 1.0e5), 0.0, 2,
         "Safran RAFS datasheet '< 3e-14 at 1e4 s': white FM through the anchor, q1 = (3e-14)^2 1e4 s "
-        "(sigma(1 s) = 3e-12 is an ASSUMPTION consistent with space rubidium); q2 = 3 q1/tau_c^2 with "
-        "tau_c = 1e5 s (ASSUMPTION). The datasheet drift is quoted per year with an unclear unit and "
-        "is not used.",
+        "(the datasheet's typical sigma(1 s) = 3e-12 agrees); the 3e-14 is the typical value, the "
+        "datasheet maximum is 5e-14; q2 = 3 q1/tau_c^2 with tau_c = 1e5 s (ASSUMPTION). The datasheet "
+        "drift, < 1e-10 per year typical (about 2.7e-13 per day), enters only through the drift-rate "
+        "prior in scenario.py.",
         None)
     q1_p = white_fm_q1_from_anchor(7.0e-15, 1.0e4)
     phm = ClockModel(

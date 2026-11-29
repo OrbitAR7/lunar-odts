@@ -63,7 +63,7 @@ def surface_rate(gm: float, radius: float) -> float:
     return gm / (radius * _C2)
 
 
-L_L = surface_rate(K.GM_MOON, K.MOON_MEAN_RADIUS_KM)    # [-] 3.14e-11 (DE440 GM, IAU mean radius)
+L_L = surface_rate(K.GM_MOON, K.MOON_MEAN_RADIUS_KM)    # [-] 3.14e-11 (DE440 GM, IAU reference radius)
 L_3 = K.LTE440["dTCL_dTDB_minus_1"]                     # [-] 6.798355238e-10 (LTE440)
 
 DEFINITIONS = ("TCL", "TL2", "TL3", "TCL_NOTIDE", "TCL_NOPOS", "TDB_SAT")

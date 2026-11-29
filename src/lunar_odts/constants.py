@@ -62,7 +62,7 @@ GRGM1200A_R_REF_KM = 1738.0                    # [km]
 GRGM1200A_GM_KM3_S2 = 4902.8001224453          # [km^3/s^2] file header value (used)
 GRGM1200A_GM_LABEL_KM3_S2 = 4902.80011526323   # [km^3/s^2] PDS label text; differs, not used
 
-# IAU mean lunar radius [km] (Archinal et al. 2018, IAU WGCCRE report).
+# IAU reference radius of the Moon for cartographic use [km] (Archinal et al. 2018, IAU WGCCRE report).
 MOON_MEAN_RADIUS_KM = 1737.4
 
 # LTE440 reference values: Lu, Yang, Xie, arXiv:2506.19213v2 (Lunar Time Ephemeris LTE440 manual).
