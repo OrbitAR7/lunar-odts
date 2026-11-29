@@ -9,10 +9,10 @@ build/
 *.egg-info/
 
 # Regenerable bulk outputs of the experiment scripts (rerun the scripts to rebuild them)
-results/e1/cache/
-results/e1/cache_quick/
-results/e4/runs/
-results/e4/stats/
+results/sise_vs_age/cache/
+results/sise_vs_age/cache_quick/
+results/clock_cadence/runs/
+results/clock_cadence/stats/
 results/*/quick/
 results/**/*_quick.*
 results/**/*_quick_*

@@ -16,7 +16,7 @@ under several tracking architectures. The analysis is linear about reference tra
 tracking data are simulated or used.
 
 <!-- findings:start -->
-**Findings at a glance.** Every number below is generated from the JSON outputs by `scripts/make_summary.py`; the full list with caveats is [results/summary.md](results/summary.md) and each claim has a row in [results/claims.md](results/claims.md) (script, figure, test, status). All values are 95th percentiles of the LunaNet 4-D SISE unless stated, for six satellites, RAFS clocks and data ages 0 to 6 h. Several inputs are assumptions (see Gaps).
+**Findings at a glance.** Every number below is generated from the JSON outputs by `scripts/make_summary.py`; the full list with caveats is [results/summary.md](results/summary.md). All values are 95th percentiles of the LunaNet 4-D SISE unless stated, for six satellites, RAFS clocks and data ages 0 to 6 h. Several inputs are assumptions (see Limitations).
 
 - **Earth ground tracking alone (A1) is orbit-limited and, at S-ELFO perilune, along-track dominated (H1).** Position is 97% of the S-ELFO error variance (7.31 m). At the 6 perilune epochs sigma_T is 4.02 m against 0.95 m radial and 0.57 m normal (93% of the variance); not along-track dominated at apolune; CLFO has no perilune. Caveat: one cutoff and one constellation phase, and the lunar-ephemeris proxy is 83% of the age-0 variance; without it position is still 84% of the error.
 - **GNSS (A2) is clock-limited for the weaker clocks only (H2, partly supported).** At the nominal link budget CSAC is clock-limited (clock share 78% S-ELFO, 84% CLFO) and USO borderline (50%, 53%); with a 10 dB shortfall only CSAC is; RAFS and PHM never are. The USO and RAFS drift rates are assumptions.
@@ -42,7 +42,7 @@ SISE_pos 95% [m] against architecture (all consider groups; without the lunar-ep
 | A1+A2+A3+A4 | 5.55 (0.975) | 1.51 (0.853) |
 <!-- findings:end -->
 
-## Problems
+## Questions
 
 1. For each tracking architecture, is the SISE limited by orbit error, clock error or systematic
    errors in the models? (H1: with Earth ground tracking alone it is orbit-limited and
@@ -59,7 +59,7 @@ SISE_pos 95% [m] against architecture (all consider groups; without the lunar-ep
 
 - **Frames and time.** ICRF, Moon-centred inertial, principal-axis (PA) and mean-Earth (ME)
   frames from SPICE kernels; TT, TDB, TCB and a lunar coordinate time (TCL, adopted) with the
-  alternatives compared in E3. [docs/models.md](docs/models.md) states every model, constant and
+  alternatives compared in the frame and time-scale study. [docs/models.md](docs/models.md) states every model, constant and
   source.
 - **Dynamics.** GRGM1200A gravity to a high truth degree and a lower filter degree, Earth and Sun
   point masses from DE440, a lunar solid tide, cannonball solar radiation pressure, with the
@@ -80,9 +80,17 @@ SISE_pos 95% [m] against architecture (all consider groups; without the lunar-ep
   evaluated on the broadcast (predicted, message-fitted) state, as the 95th percentile of a time
   mixture. The requirement (40 m and 1 cm/s) is marked TBC in the standard and is quoted with
   that flag. Line-of-sight versions are stored for south-polar and global users.
-- **Experiments.** E1 SISE against age of data; E2 error-budget waterfall; E3 frame, ephemeris and
-  time-scale study; E4 clock class against upload cadence; E5 crosslink-only observability and
-  hold time with an NRHO spacecraft; E6 the same for the two designs.
+
+## Studies
+
+| Study | Script | Results |
+|---|---|---|
+| SISE against age of data, per architecture and clock class | `scripts/sise_vs_age.py` | `results/sise_vs_age/` |
+| Error-budget waterfall of the consider groups | `scripts/error_budget.py` | `results/error_budget/` |
+| Frame, ephemeris and time-scale errors | `scripts/frames_time.py` | `results/frames_time/` |
+| Clock class against upload cadence | `scripts/clock_cadence.py` | `results/clock_cadence/` |
+| Crosslink-only observability and hold time, with an NRHO spacecraft | `scripts/crosslink_observability.py` | `results/crosslink_observability/` |
+| S-ELFO against CLFO | `scripts/error_budget.py` | `results/design_comparison/` |
 
 ## Data
 
@@ -112,25 +120,25 @@ CI (`python -m pytest -m slow`). Versions the suite was verified with are in
 ```
 python scripts/run_all.py --quick     # reduced runs of every experiment, then the summary
 python scripts/run_all.py             # full runs (hours), then the summary
-python scripts/make_summary.py        # regenerate results/summary.md, results/claims.md and the findings above
+python scripts/make_summary.py        # regenerate results/summary.md and the findings above
 ```
 
-`scripts/run_all.py` runs E3, E5, E1 (with E6), E2 and E4 in that order, one child process per
-script with one linear-algebra thread each, a per-script timeout and a final table of status
-and run time. Each script also runs alone (`python scripts/e4_clock_cadence.py [--quick]`), is
-deterministic and writes only under its own folder in `results/`. The experiments share large
-intermediate files (`results/e1/cache/`, `results/e4/runs/`), which are regenerable and not
-tracked. A full run takes hours, a quick run minutes per script, on a multi-core machine; each
-process needs a few GB of memory.
+`scripts/run_all.py` runs the frame and time-scale study, the crosslink study, SISE against age
+(which also builds the cached runs), the error budget and design comparison, and the clock-cadence
+study, in that order: one child process per script with one linear-algebra thread each, a
+per-script timeout and a final table of status and run time. Each script also runs alone
+(`python scripts/clock_cadence.py [--quick]`), is deterministic and writes only under its own
+folder in `results/`. The scripts share large intermediate files (`results/sise_vs_age/cache/`,
+`results/clock_cadence/runs/`), which are regenerable and not tracked. A full run takes hours, a
+quick run minutes per script, on a multi-core machine; each process needs a few GB of memory.
 
 | Output | Content |
 |---|---|
 | [results/summary.md](results/summary.md) | answers to the four questions and five hypotheses, with numbers and caveats |
-| [results/claims.md](results/claims.md) | one row per claim: script, figure, test, status |
-| `results/e1` to `results/e6` | per-experiment tables (`.md`), numbers (`.json`, `.csv`) and figures (`.png`) |
+| `results/<study>/` | tables (`.md`), numbers (`.json`, `.csv`) and figures (`.png`) of each study |
 | [docs/models.md](docs/models.md) | every model, assumption and constant, with its source |
 
-## Gaps
+## Limitations
 
 - **Assumed inputs drive several results.** The lunar-ephemeris proxy (DE421 minus DE440) is a
   measure of how much the products changed, not of the error of DE440 today; it dominates A1

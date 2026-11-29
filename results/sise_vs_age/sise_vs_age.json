@@ -7,8 +7,8 @@
   "step_s": 60.0,
   "n_los_cap": 200,
   "n_los_glob": 1000,
-  "out": "results/e1",
-  "cache": "results/e1/cache",
+  "out": "results/sise_vs_age",
+  "cache": "results/sise_vs_age/cache",
   "tag": "",
   "clocks": [
    "uso",

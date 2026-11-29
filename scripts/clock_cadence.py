@@ -1,4 +1,4 @@
-"""E4: clock class against update cadence.
+"""Clock class against update cadence.
 
 For each (architecture, clock class) one continuous filter run over a convergence arc plus a 24 h window, with
 cutoffs every 2 h inside the window, covariance prediction to 25 h of age from each cutoff, and the representation
@@ -10,8 +10,8 @@ U in 1, 2, 3, 4, 6, 8, 12, 24 h and L in 0, 1 h from the same run.
 Simplification (stationary window): the message cutoff is sampled at every second hour of the window (72, 74, ..., 94 h) instead of at the
 multiples of U; it is the average over the upload phase. Ages are on a 5 min grid (every fifth step of the 60 s grid).
 
-Run from the repository root: ``python3 scripts/e4_clock_cadence.py [--quick] [--stage runs|report|all]``.
-Writes only under results/e4/. Progress to stderr. Deterministic (fixed seeds).
+Run from the repository root: ``python3 scripts/clock_cadence.py [--quick] [--stage runs|report|all]``.
+Writes only under results/clock_cadence/. Progress to stderr. Deterministic (fixed seeds).
 """
 import os
 
@@ -34,7 +34,7 @@ from lunar_odts import scenario as SC                      # noqa: E402
 
 SC.limit_threads(1)
 
-OUT = ROOT / "results" / "e4"
+OUT = ROOT / "results" / "clock_cadence"
 T0 = time.time()
 HOUR = 3600.0
 CLOCKS = ("uso", "csac", "rafs", "phm")
@@ -275,10 +275,10 @@ def report(cfg, quick):
             jp.parent.mkdir(parents=True, exist_ok=True)
             jp.write_text(json.dumps(stats[tag], indent=1))
     suffix = "_quick" if quick else ""
-    (OUT / f"e4{suffix}_stats.json").write_text(json.dumps(stats, indent=1))
+    (OUT / f"cadence_stats{suffix}.json").write_text(json.dumps(stats, indent=1))
     md = []
     P = md.append
-    P("# E4: clock class against update cadence" + (" (QUICK, pipeline check only)" if quick else ""))
+    P("# Clock class against update cadence" + (" (QUICK, pipeline check only)" if quick else ""))
     P("")
     keys = [(d, a, o) for d, a, c, o in runs]
     seen = []
@@ -373,9 +373,9 @@ def report(cfg, quick):
             P(f"| {design} {arch}{' tt ' + format(opt['tt_ns'], 'g') + ' ns' if 'tt_ns' in opt else ''} | {c} | {'already at age 0' if st['vel_all'][0] > 0.002 else f(c2)} | {f(c1)} | {st['vel_all'][0] * 1e3:.3g} | "
               f"{st['vel_all'][int(np.argmin(np.abs(h - 24.0)))] * 1e3:.3g} | {st['vel_clock'][i4] * 1e3:.3g} | {st['vel_orbit'][i4] * 1e3:.3g} |")
     P("")
-    (OUT / f"e4{suffix}_maxcadence.json").write_text(json.dumps(maxrows, indent=1))
-    (OUT / f"e4{suffix}_atlas.json").write_text(json.dumps(atlas, indent=1))
-    (OUT / f"e4{suffix}_tables.md").write_text("\n".join(md) + "\n")
+    (OUT / f"max_cadence{suffix}.json").write_text(json.dumps(maxrows, indent=1))
+    (OUT / f"atlas_comparison{suffix}.json").write_text(json.dumps(atlas, indent=1))
+    (OUT / f"tables{suffix}.md").write_text("\n".join(md) + "\n")
 
     # figures
     colors = {"uso": "#b45309", "csac": "#6d28d9", "rafs": "#0e7490", "phm": "#15803d"}
@@ -404,7 +404,7 @@ def report(cfg, quick):
         ax[0, 0].legend()
         fig.suptitle(f"{design} {arch}: SISE 95% against cadence (dashed 40 m / 1 cm/s, dotted 20 m / 2 mm/s)" + (" [quick]" if quick else ""))
         fig.tight_layout()
-        fig.savefig(OUT / f"e4{suffix}_sise_vs_cadence_{design}_{arch.replace('+', '')}{'_stnconsider' if opt.get('estimate') == [] else ''}{'_tt%gns' % opt['tt_ns'] if 'tt_ns' in opt else ''}.png", dpi=130)
+        fig.savefig(OUT / f"sise_vs_cadence_{design}_{arch.replace('+', '')}{'_stnconsider' if opt.get('estimate') == [] else ''}{'_tt%gns' % opt['tt_ns'] if 'tt_ns' in opt else ''}{suffix}.png", dpi=130)
         plt.close(fig)
     # velocity SISE against age for the ATLAS comparison
     fig, ax = plt.subplots(2, 2, figsize=(11, 8))
@@ -423,7 +423,7 @@ def report(cfg, quick):
         a.grid(alpha=0.3)
         a.legend()
     fig.tight_layout()
-    fig.savefig(OUT / f"e4{suffix}_vel_vs_age.png", dpi=130)
+    fig.savefig(OUT / f"vel_vs_age{suffix}.png", dpi=130)
     plt.close(fig)
     log("report written")
 

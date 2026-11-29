@@ -1,6 +1,6 @@
-## Frame, ephemeris and time-scale study (E3): definitions and methods
+## Frame, ephemeris and time-scale study: definitions and methods
 
-Source: `scripts/e3_frames_time.py`, `src/lunar_odts/lunar_time.py`; results in `results/e3/e3.md`.
+Source: `scripts/frames_time.py`, `src/lunar_odts/lunar_time.py`; results in `results/frames_time/frames_time.md`.
 
 ### DE421 against DE440 (a proxy)
 

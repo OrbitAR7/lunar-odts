@@ -1,6 +1,6 @@
-## SISE against age, error budget and design comparison (E1, E2, E6): methods
+## SISE against age, error budget and design comparison: methods
 
-Source: `scripts/e1_sise_vs_age.py`, `scripts/e2_error_budget.py`; results in `results/e1/e1.md`, `results/e2/e2.md`, `results/e6/e6.md`.
+Source: `scripts/sise_vs_age.py`, `scripts/error_budget.py`; results in `results/sise_vs_age/sise_vs_age.md`, `results/error_budget/error_budget.md`, `results/design_comparison/design_comparison.md`.
 
 ### Statistic
 

@@ -953,12 +953,12 @@ is not an upper bound of the user range error in general. With p = a_hat . delta
 perpendicular to a_hat); it is true whenever the clock error is zero or p and q have the same sign. The LSIS-AFS statement therefore holds under that condition only. Tested: a hand case
 attains sqrt(2) to 1e-14, 20 000 random cases never exceed it, and the exact condition is reproduced on the random cases.
 
-## Experiments: scenario and methods
+## Studies: scenario and methods
 
-This chapter states the models and the statistics of the experiments E1 to E6 (`scripts/`, results in `results/`). The experiments use the
+This chapter states the models and the statistics of the studies (`scripts/`, results in `results/`). The experiments use the
 estimator, prediction and SISE of the previous chapters on one common scenario. Where a number is an assumption or could not be verified it is
 marked "assumption" or "unverified" next to the number. Results and their discussion are in `results/summary.md` and the per-experiment files
-`results/e1/e1.md`, `results/e2/e2.md`, `results/e3/e3.md`, `results/e4/e4.md`, `results/e5/e5.md`, `results/e6/e6.md`.
+`results/sise_vs_age/sise_vs_age.md`, `results/error_budget/error_budget.md`, `results/frames_time/frames_time.md`, `results/clock_cadence/clock_cadence.md`, `results/crosslink_observability/crosslink_observability.md`, `results/design_comparison/design_comparison.md`.
 
 ### Scenario (`scenario.py`)
 
@@ -1023,9 +1023,9 @@ deterministic representation error of the message (default Chebyshev, S-ELFO T =
 residual in the trade-off table). The 95th percentile is the time-mixture percentile over a window of ages and the satellites, by sampling, with the exact
 Imhof value on a subsample as a check (S-ELFO, RAFS, message included, 24-epoch subsample: agreement within 0.02 m for A1 and 0.03 m for A1+A3).
 
-### SISE against age, error budget and design comparison (E1, E2, E6)
+### SISE against age, error budget and design comparison
 
-Source: `scripts/e1_sise_vs_age.py`, `scripts/e2_error_budget.py`; results in `results/e1/e1.md`, `results/e2/e2.md`, `results/e6/e6.md`.
+Source: `scripts/sise_vs_age.py`, `scripts/error_budget.py`; results in `results/sise_vs_age/sise_vs_age.md`, `results/error_budget/error_budget.md`, `results/design_comparison/design_comparison.md`.
 
 #### Statistic
 
@@ -1049,14 +1049,14 @@ The percentile is not additive; the additive companion is the mean over satellit
 
 #### Caveat on the lunar_ephemeris group
 
-The `lunar_ephemeris` consider group (`earth_off`, `sun_off`, per-axis RMS of the DE421 - DE440 difference, constant over the arc) is pessimistic for Earth-station tracking. Per the frame-and-time study (E3,
-part a(ii) below) the true difference is almost transverse to the Earth-Moon line: 0.085 m RMS along the line of sight against a 3.6 m norm, since both ephemerides are fitted to lunar laser ranging. A1 ranges see only the line-of-sight part, and the isotropic constant-offset group puts about 0.94 m RMS along it. For A1, E3 finds SISE_pos 0.44 m for the true
-time-varying difference through the same filter (A1+A3: 0.30 m) against 7.5 m (4.0 m) for its arc-mean constant offset. So wherever `lunar_ephemeris` is a leading term in the tables of E1 and E2,
-this proxy overstates the line-of-sight error for Earth tracking by roughly an order of magnitude. The SISE without the group is given next to each total in `results/e2/e2.md`, computed from the same runs by switching the group off.
+The `lunar_ephemeris` consider group (`earth_off`, `sun_off`, per-axis RMS of the DE421 - DE440 difference, constant over the arc) is pessimistic for Earth-station tracking. Per the frame and time-scale study
+(part a(ii) below) the true difference is almost transverse to the Earth-Moon line: 0.085 m RMS along the line of sight against a 3.6 m norm, since both ephemerides are fitted to lunar laser ranging. A1 ranges see only the line-of-sight part, and the isotropic constant-offset group puts about 0.94 m RMS along it. For A1, that study finds SISE_pos 0.44 m for the true
+time-varying difference through the same filter (A1+A3: 0.30 m) against 7.5 m (4.0 m) for its arc-mean constant offset. So wherever `lunar_ephemeris` is a leading term in the SISE-against-age and error-budget tables,
+this proxy overstates the line-of-sight error for Earth tracking by roughly an order of magnitude. The SISE without the group is given next to each total in `results/error_budget/error_budget.md`, computed from the same runs by switching the group off.
 
-### Frame, ephemeris and time-scale study (E3)
+### Frame, ephemeris and time-scale study
 
-Source: `scripts/e3_frames_time.py`, `src/lunar_odts/lunar_time.py`; results in `results/e3/e3.md`.
+Source: `scripts/frames_time.py`, `src/lunar_odts/lunar_time.py`; results in `results/frames_time/frames_time.md`.
 
 #### DE421 against DE440 (a proxy)
 
@@ -1092,15 +1092,15 @@ D = + v_M . r/c^2 (Moon barycentric velocity v_M, satellite position r relative 
 Common mode = mean over the satellites at each epoch (a real user would use the visible ones); differential = the remainder. "After the message fit" = residual of the degree-2 polynomial fitted over each message interval; the position term has no constant.
 The error of the periodic term is evaluated for one 24 h window of the 14-day arc at epoch 2026-03-01; some quantities (TCL against TDB) depend on the epoch.
 
-### Clock class against update cadence (E4)
+### Clock class against update cadence
 
-Source: `scripts/e4_clock_cadence.py`; results in `results/e4/e4.md`, `results/e4/e4_tables.md`.
+Source: `scripts/clock_cadence.py`; results in `results/clock_cadence/clock_cadence.md`, `results/clock_cadence/tables.md`.
 
-Upload cadence U and latency L: the message in use has age uniform on [L, L + U); SISE_pos and SISE_vel are the 95th percentile of the time mixture over those ages, six satellites and the cutoffs of a 24 h window after a 3-day filter arc (scenario module covariances, representation error of the default message included). Clock-only and orbit-only values keep the clock element c b (c d) or the orbit elements of the 4-vector; they are not additive. The maximum cadence is the largest tested U (1, 2, 3, 4, 6, 8, 12, 24 h) such that it and every smaller tested U meet the limit; "24 h (all tested)" is a lower bound. Cutoffs are every 2 h (12 cutoffs), so cadences come from one run per (architecture, clock) by pooling over message cutoffs, not from cutoffs at multiples of U. Details, limits and the comparison with ATLAS: `results/e4/e4.md`.
+Upload cadence U and latency L: the message in use has age uniform on [L, L + U); SISE_pos and SISE_vel are the 95th percentile of the time mixture over those ages, six satellites and the cutoffs of a 24 h window after a 3-day filter arc (scenario module covariances, representation error of the default message included). Clock-only and orbit-only values keep the clock element c b (c d) or the orbit elements of the 4-vector; they are not additive. The maximum cadence is the largest tested U (1, 2, 3, 4, 6, 8, 12, 24 h) such that it and every smaller tested U meet the limit; "24 h (all tested)" is a lower bound. Cutoffs are every 2 h (12 cutoffs), so cadences come from one run per (architecture, clock) by pooling over message cutoffs, not from cutoffs at multiples of U. Details, limits and the comparison with ATLAS: `results/clock_cadence/clock_cadence.md`.
 
-### Crosslink-only observability and the NRHO spacecraft (E5)
+### Crosslink-only observability and the NRHO spacecraft
 
-Source: `scripts/e5_crosslink_observability.py`, `src/lunar_odts/nrho.py`; results in `results/e5/e5.md`.
+Source: `scripts/crosslink_observability.py`, `src/lunar_odts/nrho.py`; results in `results/crosslink_observability/crosslink_observability.md`.
 
 #### Observability method
 
@@ -1119,7 +1119,7 @@ are those of R_0, the square roots of the eigenvalues of Lambda_0. The filter re
 stacked whitened measurement matrix (agreement 3e-10 relative over a dynamic range of 3e7).
 
 Datum: two-way time transfer measures clock differences only, so the common clock phase and the common clock frequency of all
-satellites are exactly unobservable: two zero singular values (relative to the largest, at most 2e-16 in the table of E5), with
+satellites are exactly unobservable: two zero singular values (relative to the largest, at most 2e-16 in the crosslink observability table), with
 the null space equal to the span of these two directions (sine of the angle at most 4e-11). This is a datum defect, not weak
 observability.
 
@@ -1137,7 +1137,7 @@ data under a perfect force model, and the rotation singular values come entirely
 Filter state after 3 days of A1 + A3 (RAFS clocks, physical consider groups of the scenario module, SRP scale per satellite estimated), then A3 only for up to 14 d.
 At each cutoff (time since the last ground data) the message is predicted 0 to 24 h ahead as an upload would be, with the Chebyshev representation error of the scenario module. The grid is 300 s with
 the measurement sigmas divided by sqrt(5) and float32 reference sensitivities (memory); a check against the scenario module's own A1+A3 run on the 60 s grid (S-ELFO, first cutoff) gives
-5.58 m against 5.76 m for the 24 h 95th percentile (3 %) and 2.44 m against 2.51 m for the mean position RSS at age 0 (`results/e5/e5_step_check.json`). The positioning-user SISE removes the common clock
+5.58 m against 5.76 m for the 24 h 95th percentile (3 %) and 2.44 m against 2.51 m for the mean position RSS at age 0 (`results/crosslink_observability/step_check.json`). The positioning-user SISE removes the common clock
 (the mean over the six satellites of the clock error, also from the representation error): a proxy for what a user with a clock estimate absorbs. Consider parameters are constant draws over the arc, so slowly growing frame or ephemeris errors are not represented.
 
 #### NRHO model (`src/lunar_odts/nrho.py`)
@@ -1157,7 +1157,7 @@ Placement in the ephemeris model: with the Earth position and velocity relative 
 x axis Earth to Moon, z along r x v; r_MCI = L R (x - (1 - mu), y, z), v_MCI = n (L R v_rot + z x r_MCI). The scalings are the instantaneous values at the epoch
 (Moon near perigee: L = 374 632 km, n = 2.81e-6 rad/s, 7 percent above its mean). The orbit is then propagated with the repo's force model
 (degree 20, Earth, Sun, SRP with the same cannonball parameters as the constellation, solid tide). Departure from the CR3BP trajectory
-(mapped with the instantaneous geometry and the integrated frame angle as time): see `results/e5/e5.md`. Simplifications: the Moon is at rest in the
+(mapped with the instantaneous geometry and the integrated frame angle as time): see `results/crosslink_observability/crosslink_observability.md`. Simplifications: the Moon is at rest in the
 rotating frame (circular model) while its real orbit is eccentric; the spacecraft is not maintained (no manoeuvres); it has no ground tracking in the hold-time part and the same RAFS clock and SRP area-to-mass
 as the constellation (assumptions).
 

@@ -1,4 +1,4 @@
-# E5: crosslink-only observability and hold time
+# Crosslink-only observability and hold time
 
 Question: how long can the constellation hold a given SISE on inter-satellite links alone, and which directions are weakly observable (hypothesis H4)? Six satellites per design, epoch 2026-03-01 00:00 TDB, filter model degree 20 + Earth + Sun + SRP + solid tide. Everything is linear covariance analysis about the reference trajectories (no data are simulated).
 
@@ -178,7 +178,7 @@ Ephemeris model (degree 20, Earth, Sun, SRP, tide) against the CR3BP orbit mappe
 |---|---|---|---|---|---|---|---|---|
 | position difference [km] | 399 | 786 | 1983 | 1719 | 5548 | 26928 | 12634 | 42455 |
 
-Perilune passages in the ephemeris model (day, radius [km]): 3.16 d, 3153 km; 9.63 d, 2692 km; 16.12 d, 2504 km. The orbit stays bound and clear of the Moon for 17 d (smallest distance 2504 km from the centre); it departs from the CR3BP trajectory by up to 46670 km, mostly as a phase shift. For the geometry of crosslinks this is acceptable; no manoeuvres are modelled. Figure: e5_nrho_trajectory.png.
+Perilune passages in the ephemeris model (day, radius [km]): 3.16 d, 3153 km; 9.63 d, 2692 km; 16.12 d, 2504 km. The orbit stays bound and clear of the Moon for 17 d (smallest distance 2504 km from the centre); it departs from the CR3BP trajectory by up to 46670 km, mostly as a phase shift. For the geometry of crosslinks this is acceptable; no manoeuvres are modelled. Figure: nrho_trajectory.png.
 
 Crosslinks of the NRHO spacecraft: same visibility rule, range limit raised from 20 000 km to 150 000 km. Comparison (arc length in d):
 

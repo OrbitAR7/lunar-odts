@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run every experiment script in order, then the summary generator.
 
-Order: E3 (frames and time), E5 (crosslink observability), E1 (SISE against age; builds the cached runs), E2 (error budget; also writes the E6 table), E4 (clock class
-against cadence), then ``make_summary.py``.  E2 reads the runs cached by E1, so E1 must precede it.
+Order: frames_time, crosslink_observability, sise_vs_age (builds the cached runs), error_budget (also writes the design comparison),
+clock_cadence, then ``make_summary.py``.  error_budget reads the runs cached by sise_vs_age, so sise_vs_age must precede it.
 
 Each script runs as a child process in its own process group with ``OMP_NUM_THREADS``, ``OPENBLAS_NUM_THREADS``, ``MKL_NUM_THREADS`` and
 ``VECLIB_MAXIMUM_THREADS`` set to 1 (the environment form of ``lunar_odts.scenario.limit_threads(1)``; the scripts call that function too).  A child that
@@ -14,8 +14,8 @@ Usage (repository root)::
     python3 scripts/run_all.py                 # full runs: hours
     python3 scripts/run_all.py --quick         # reduced runs: minutes per script (passes --quick to every experiment script)
     python3 scripts/run_all.py --timeout 7200  # per-script timeout in seconds (default 6 h full, 1 h quick)
-    python3 scripts/run_all.py --only e3 e5    # a subset, in the fixed order
-    python3 scripts/run_all.py --timeout-for e4=43200
+    python3 scripts/run_all.py --only frames_time crosslink_observability    # a subset, in the fixed order
+    python3 scripts/run_all.py --timeout-for clock_cadence=43200
 
 ``make_summary.py`` always reads the full-run outputs in ``results/`` (the quick runs write to separate files), so after ``--quick`` the summary is
 regenerated from the last full run.  Progress goes to stderr; the table to stdout.
@@ -32,14 +32,14 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 # (key, file, takes --quick)
 STEPS = [
-    ("e3", "e3_frames_time.py", True),
-    ("e5", "e5_crosslink_observability.py", True),
-    ("e1", "e1_sise_vs_age.py", True),
-    ("e2", "e2_error_budget.py", True),
-    ("e4", "e4_clock_cadence.py", True),
+    ("frames_time", "frames_time.py", True),
+    ("crosslink_observability", "crosslink_observability.py", True),
+    ("sise_vs_age", "sise_vs_age.py", True),
+    ("error_budget", "error_budget.py", True),
+    ("clock_cadence", "clock_cadence.py", True),
     ("summary", "make_summary.py", False),
 ]
-DEPENDS = {"e2": ("e1",), "summary": ("e3", "e5", "e1", "e2", "e4")}
+DEPENDS = {"error_budget": ("sise_vs_age",), "summary": ("frames_time", "crosslink_observability", "sise_vs_age", "error_budget", "clock_cadence")}
 THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
 DEFAULT_TIMEOUT_FULL = 6 * 3600.0
 DEFAULT_TIMEOUT_QUICK = 3600.0
@@ -101,7 +101,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--quick", action="store_true", help="pass --quick to every experiment script")
     ap.add_argument("--timeout", type=float, default=None, help="per-script timeout [s] (default 21600 full, 3600 quick)")
-    ap.add_argument("--timeout-for", action="append", default=[], metavar="KEY=SECONDS", help="timeout of one step (e1, e2, e3, e4, e5, summary)")
+    ap.add_argument("--timeout-for", action="append", default=[], metavar="KEY=SECONDS", help="timeout of one step (a step name, e.g. clock_cadence, or summary)")
     ap.add_argument("--only", nargs="*", default=None, choices=[k for k, _, _ in STEPS], help="run only these steps (fixed order)")
     args = ap.parse_args(argv)
     base = args.timeout if args.timeout is not None else (DEFAULT_TIMEOUT_QUICK if args.quick else DEFAULT_TIMEOUT_FULL)

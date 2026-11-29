@@ -1,4 +1,4 @@
-## Crosslink-only observability and the NRHO spacecraft (E5)
+## Crosslink-only observability and the NRHO spacecraft
 
 ### Observability method
 
@@ -17,7 +17,7 @@ are those of R_0, the square roots of the eigenvalues of Lambda_0. The filter re
 stacked whitened measurement matrix (agreement 3e-10 relative over a dynamic range of 3e7).
 
 Datum: two-way time transfer measures clock differences only, so the common clock phase and the common clock frequency of all
-satellites are exactly unobservable: two zero singular values (relative to the largest, at most 2e-16 in the table of E5), with
+satellites are exactly unobservable: two zero singular values (relative to the largest, at most 2e-16 in the crosslink observability table), with
 the null space equal to the span of these two directions (sine of the angle at most 4e-11). This is a datum defect, not weak
 observability.
 
@@ -45,7 +45,7 @@ stability index 1.318. Perilune radius 3266 km (3222 km with L* = 384400 km), ap
 Placement in the ephemeris model: with the Earth position and velocity relative to the Moon at the epoch, L = Earth-Moon distance, n = |r x v| / L^2,
 x axis Earth to Moon, z along r x v; r_MCI = L R (x - (1 - mu), y, z), v_MCI = n (L R v_rot + z x r_MCI). The orbit is then propagated with the repo's force model
 (degree 20, Earth, Sun, SRP with the same cannonball parameters as the constellation, solid tide). Departure from the CR3BP trajectory
-(mapped with the instantaneous geometry and the integrated frame angle as time): see results/e5/e5.md. Simplifications: the Moon is at rest in the
+(mapped with the instantaneous geometry and the integrated frame angle as time): see results/crosslink_observability/crosslink_observability.md. Simplifications: the Moon is at rest in the
 rotating frame (circular model) while its real orbit is eccentric; the spacecraft is not maintained (no manoeuvres).
 
 Crosslinks of the NRHO spacecraft: same rule as the constellation (segment clears the Moon sphere of radius 1737.4 km plus 50 km) with the range limit

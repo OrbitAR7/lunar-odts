@@ -1,4 +1,4 @@
-"""E5: crosslink-only observability and hold time.
+"""Crosslink-only observability and hold time.
 
 Parts (``--parts a b c``, default all):
 
@@ -12,7 +12,7 @@ b. The same with a spacecraft on a southern L2 9:2 NRHO added (own two-state clo
    constellation satellite; range limit raised to 150 000 km, otherwise the same visibility rule).
 c. Hold time on crosslinks alone, from the filter state of a 3-day A1 + A3 arc (scenario module).
 
-Run from the repository root: ``python3 scripts/e5_crosslink_observability.py [--quick]``. Writes only under results/e5/ (results/e5/quick/ with --quick).
+Run from the repository root: ``python3 scripts/crosslink_observability.py [--quick]``. Writes only under results/crosslink_observability/ (results/crosslink_observability/quick/ with --quick).
 Progress goes to stderr. Deterministic (no random numbers).
 """
 import os
@@ -43,7 +43,7 @@ from lunar_odts.clocks import ClockModel                   # noqa: E402
 from lunar_odts.forces import ForceModel                   # noqa: E402
 from lunar_odts.gravity import GravityField                # noqa: E402
 
-OUT = ROOT / "results" / "e5"
+OUT = ROOT / "results" / "crosslink_observability"
 DAY = 86400.0
 T0 = time.time()
 DT = 60.0                                   # [s] epoch grid
@@ -52,7 +52,7 @@ ARCS_QUICK = (0.25, 0.5, 1.0, 2.0)
 SIG_ORBIT = (1.0, 1.0, 1.0, 1.0e-3, 1.0e-3, 1.0e-3)         # [km, km/s] scaling of the SVD (also the nominal prior)
 SIG_CLOCK = (1.0e-6, 1.0e-10)                                # [s, s/s]
 NRHO_RANGE_LIMIT_KM = 150000.0
-ZERO_CLOCK = ClockModel("no_process_noise", 0.0, 0.0, 0.0, 2, "two-state clock without process noise (E5 part a)")
+ZERO_CLOCK = ClockModel("no_process_noise", 0.0, 0.0, 0.0, 2, "two-state clock without process noise (observability part)")
 
 
 def log(*a):
@@ -367,22 +367,22 @@ def write_ab(results, arcs, dep, quick):
     ser = {}
     for (design, nr), r in results.items():
         ser[f"{design}_{'nrho' if nr else 'no_nrho'}"] = {str(a): v for a, v in r.items()}
-    with open(OUT / "e5_observability.json", "w") as fh:
+    with open(OUT / "observability.json", "w") as fh:
         json.dump(ser, fh, indent=1)
     # csv of singular values
-    with open(OUT / "e5_singular_values.csv", "w") as fh:
+    with open(OUT / "singular_values.csv", "w") as fh:
         fh.write("design,nrho,arc_days,index_from_largest,singular_value_scaled\n")
         for (design, nr), r in results.items():
             for a in arcs:
                 for i, sv in enumerate(r[a]["sv"]):
                     fh.write(f"{design},{int(nr)},{a},{i + 1},{sv:.12e}\n")
     if dep is not None:
-        with open(OUT / "e5_nrho_placement.json", "w") as fh:
+        with open(OUT / "nrho_placement.json", "w") as fh:
             json.dump({"L0_km": dep["L0_km"], "n0": dep["n0_rad_s"], "L_range": dep["L_range_km"], "perilune": dep["perilune_passages"],
                        "departure_km": {str(x): float(dep["departure"][int(x * 1440)]) for x in (1, 2, 3, 5, 7, 10, 14, 17) if int(x * 1440) < len(dep["et"])},
                        "max_dep": float(dep["departure"].max()), "min_dist": float(dep["dist_eph"].min()), "xn0": dep["xn0"].tolist(),
                        "period_nd": dep["orbit"].period, "closure": dep["orbit"].closure}, fh, indent=1)
-        with open(OUT / "e5_nrho_departure.csv", "w") as fh:
+        with open(OUT / "nrho_departure.csv", "w") as fh:
             fh.write("t_days,dist_ephemeris_km,dist_cr3bp_mapped_km,departure_km\n")
             for k in range(0, len(dep["et"]), 60):
                 fh.write(f"{(dep['et'][k] - dep['et'][0]) / DAY:.6f},{dep['dist_eph'][k]:.6f},{dep['dist_cr'][k]:.6f},{dep['departure'][k]:.6f}\n")
@@ -441,7 +441,7 @@ def figures(results, arcs, dep):
         ax.legend(fontsize=7)
         ax.grid(alpha=0.3, which="both")
     fig.tight_layout()
-    fig.savefig(OUT / "e5_singular_values.png", dpi=130)
+    fig.savefig(OUT / "singular_values.png", dpi=130)
     plt.close(fig)
     if dep is not None:
         fig, axs = plt.subplots(1, 3, figsize=(16, 4.6))
@@ -472,7 +472,7 @@ def figures(results, arcs, dep):
         axs[2].grid(alpha=0.3, which="both")
         axs[2].legend()
         fig.tight_layout()
-        fig.savefig(OUT / "e5_nrho_trajectory.png", dpi=130)
+        fig.savefig(OUT / "nrho_trajectory.png", dpi=130)
         plt.close(fig)
 
 
@@ -740,7 +740,7 @@ def hold_figure(hold_out, taus, quick):
         ax.grid(alpha=0.3, which="both")
     axs[0].legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(OUT / "e5_hold_time.png", dpi=130)
+    fig.savefig(OUT / "hold_time.png", dpi=130)
     plt.close(fig)
 
 
@@ -749,14 +749,14 @@ def hold_figure(hold_out, taus, quick):
 # Markdown fragment
 # ---------------------------------------------------------------------------------------------
 def write_markdown():
-    """results/e5/e5.md from the JSON files in results/e5 (tables are generated; no number is typed in)."""
-    obs = json.load(open(OUT / "e5_observability.json"))
-    place = json.load(open(OUT / "e5_nrho_placement.json")) if (OUT / "e5_nrho_placement.json").exists() else None
-    hold = json.load(open(OUT / "e5_hold.json")) if (OUT / "e5_hold.json").exists() else None
+    """results/crosslink_observability/crosslink_observability.md from the JSON files in results/crosslink_observability (tables are generated; no number is typed in)."""
+    obs = json.load(open(OUT / "observability.json"))
+    place = json.load(open(OUT / "nrho_placement.json")) if (OUT / "nrho_placement.json").exists() else None
+    hold = json.load(open(OUT / "hold.json")) if (OUT / "hold.json").exists() else None
     L = []
     w = L.append
     arcs = [a for a in next(iter(obs.values())) if not a.startswith("_")]
-    w("# E5: crosslink-only observability and hold time\n")
+    w("# Crosslink-only observability and hold time\n")
     w("Question: how long can the constellation hold a given SISE on inter-satellite links alone, and which directions are weakly "
       "observable (hypothesis H4)? Six satellites per design, epoch 2026-03-01 00:00 TDB, filter model degree 20 + Earth + Sun + SRP + solid tide. "
       "Everything is linear covariance analysis about the reference trajectories (no data are simulated).\n")
@@ -815,7 +815,7 @@ def write_markdown():
         w("| position difference [km] | " + " | ".join(f"{x:.0f}" for x in place["departure_km"].values()) + " |")
         w(f"\nPerilune passages in the ephemeris model (day, radius [km]): " + "; ".join(f"{d:.2f} d, {r:.0f} km" for d, r in place["perilune"]) +
           f". The orbit stays bound and clear of the Moon for 17 d (smallest distance {place['min_dist']:.0f} km from the centre); it departs from the CR3BP trajectory by up to {place['max_dep']:.0f} km, "
-          "mostly as a phase shift. For the geometry of crosslinks this is acceptable; no manoeuvres are modelled. Figure: e5_nrho_trajectory.png.\n")
+          "mostly as a phase shift. For the geometry of crosslinks this is acceptable; no manoeuvres are modelled. Figure: nrho_trajectory.png.\n")
     w("Crosslinks of the NRHO spacecraft: same visibility rule, range limit raised from 20 000 km to 150 000 km. Comparison (arc length in d):\n")
     for design in sorted({k.rsplit('_no_nrho', 1)[0].rsplit('_nrho', 1)[0] for k in obs}):
         a0, a1 = obs[f"{design}_no_nrho"], obs[f"{design}_nrho"]
@@ -840,8 +840,8 @@ def write_markdown():
           f"Grid {meta['step_s']:g} s with the measurement sigmas divided by sqrt(5) (information of five 60 s samples per sample) to hold the ~970 gravity sensitivities of each spacecraft in memory; "
           "reference sensitivities stored in single precision. Hold time: first cutoff at which the 24 h window percentile exceeds 40 m (LSIS-001, TBC), by linear interpolation. "
           "The NRHO spacecraft has no ground tracking and the same RAFS clock and SRP model.\n")
-        if (OUT / "e5_step_check.json").exists():
-            c = json.load(open(OUT / "e5_step_check.json"))
+        if (OUT / "step_check.json").exists():
+            c = json.load(open(OUT / "step_check.json"))
             w(f"Grid check: the scenario module's own A1 + A3 run on the 60 s grid (S-ELFO, 3 d, all physical groups, same message) gives a 24 h 95th percentile of {c['scenario_60s_sise_pos_p95_window_0_24h']:.2f} m "
               f"and a mean position RSS of {c['scenario_60s_position_rss_age0_mean_m']:.2f} m at age 0, against {c['part_c_300s_sise_pos_p95_window_0_24h_tau0']:.2f} m and {c['part_c_300s_position_rss_age0_age24h_tau0'][0]:.2f} m "
               "on the 300 s grid at the first cutoff of part c (full 4-D).\n")
@@ -867,7 +867,7 @@ def write_markdown():
     # ---- short answer (numbers from the tables above); only for the full arcs
     if "14.0" not in obs["s_elfo_no_nrho"]:
         OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / "e5.md").write_text("\n".join(L) + "\n")
+        (OUT / "crosslink_observability.md").write_text("\n".join(L) + "\n")
         return
     w("## Answer to Q3 and H4\n")
     se = obs["s_elfo_no_nrho"]
@@ -905,7 +905,7 @@ def write_markdown():
           "A1 data fix the absolute frame at the start), and for timing users it is set by the unobservable common clock rate and its assumed drift. The conclusion depends on the dynamics being correct "
           "(the consider groups include only the gravity, ephemeris, orientation, tide, SRP and station terms of the scenario module; constant over the arc) and on the 1e-13 per day clock drift-rate assumption.\n")
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "e5.md").write_text("\n".join(L) + "\n")
+    (OUT / "crosslink_observability.md").write_text("\n".join(L) + "\n")
 
 
 
@@ -919,11 +919,11 @@ def step_check(workers: int):
            "scenario_60s_position_rss_age0_mean_m": float(np.mean(res.position_rss()[0, :, 0])),
            "scenario_60s_position_rss_age24h_mean_m": float(np.mean(res.position_rss()[0, :, -1])),
            "runtime_s": res.meta["runtime_s"], "peak_rss_mib": res.meta["peak_rss_mib"]}
-    if (OUT / "e5_hold.json").exists():
-        h = json.load(open(OUT / "e5_hold.json"))["s_elfo_no_nrho"]
+    if (OUT / "hold.json").exists():
+        h = json.load(open(OUT / "hold.json"))["s_elfo_no_nrho"]
         out["part_c_300s_sise_pos_p95_window_0_24h_tau0"] = h["full4d_con"]["window_0_24h"][0]
         out["part_c_300s_position_rss_age0_age24h_tau0"] = h["position_rss_m_age0_age24h"][0]
-    with open(OUT / "e5_step_check.json", "w") as fh:
+    with open(OUT / "step_check.json", "w") as fh:
         json.dump(out, fh, indent=1)
     log(out)
 
@@ -933,8 +933,8 @@ def main():
     ap.add_argument("--quick", action="store_true", help="short arcs, S-ELFO only for part c, a few minutes")
     ap.add_argument("--parts", nargs="+", default=["a", "b", "c"], choices=["a", "b", "c", "check"])
     ap.add_argument("--workers", type=int, default=3)
-    ap.add_argument("--report", action="store_true", help="only rewrite results/e5/e5.md from the JSON files")
-    ap.add_argument("--redo-figures", action="store_true", help="redraw the figures of parts a, b from results/e5/e5_observability.json")
+    ap.add_argument("--report", action="store_true", help="only rewrite results/crosslink_observability/crosslink_observability.md from the JSON files")
+    ap.add_argument("--redo-figures", action="store_true", help="redraw the figures of parts a, b from results/crosslink_observability/observability.json")
     args = ap.parse_args()
     workers = max(1, min(3, args.workers))
     if args.quick:
@@ -949,7 +949,7 @@ def main():
         write_markdown()
         return
     if args.redo_figures:
-        raw = json.load(open(OUT / "e5_observability.json"))
+        raw = json.load(open(OUT / "observability.json"))
         arcs_f = tuple(float(a) for a in next(iter(raw.values())) if not a.startswith("_"))
         results = {}
         for key, v in raw.items():
@@ -998,7 +998,7 @@ def main():
                 del run
         hold_out["_meta"] = {"data_days": data_days, "hold_days": hold_days, "step_s": HOLD_STEP_S, "threshold_m": HOLD_THRESHOLD_M, "quick": args.quick}
         OUT.mkdir(parents=True, exist_ok=True)
-        with open(OUT / "e5_hold.json", "w") as fh:
+        with open(OUT / "hold.json", "w") as fh:
             json.dump(hold_out, fh, indent=1)
         hold_figure(hold_out, taus, args.quick)
     write_markdown()
