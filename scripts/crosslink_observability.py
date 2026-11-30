@@ -481,6 +481,10 @@ def figures(results, arcs, dep):
 # ---------------------------------------------------------------------------------------------
 HOLD_STEP_S = 300.0              # epoch grid of part c [s] (see the report: memory of the gravity sensitivities)
 HOLD_THRESHOLD_M = 40.0          # LSIS-001 (TBC)
+# RAFS drift rate: the scenario's prior is an assumption (1e-13 per day); the Safran RAFS datasheet gives a typical drift below
+# 1e-10 per year (safran2023rafs). Factor on the prior sigma that turns the first into the second.
+RAFS_DATASHEET_DRIFT_PER_DAY = 1.0e-10 / 365.25
+RAFS_DATASHEET_DRIFT_FACTOR = RAFS_DATASHEET_DRIFT_PER_DAY / 1.0e-13
 _SPEC_C: dict = {}
 
 
@@ -616,6 +620,7 @@ def hold_run(S: dict, with_nrho: bool, workers: int = 1):
     na = S["n_pred"] + 1
     Px = np.zeros((len(kc), na, 24, 24))
     Pc = np.zeros_like(Px)
+    Pclk = np.zeros_like(Px)                                        # the clock_model (drift-rate) group's own term, for rescaling
     gpos = {g: np.zeros((len(kc), na)) for g in gcols}              # mean over satellites of the position variance [m^2]
     gclk = {g: np.zeros((len(kc), na)) for g in gcols}              # same for the clock variance with the common offset removed [m^2]
     gclk_full = {g: np.zeros((len(kc), na)) for g in gcols}         # same for the clock variance, not removed
@@ -638,13 +643,15 @@ def hold_run(S: dict, with_nrho: bool, workers: int = 1):
                 Sg = S24[:, cols]
                 cg = Sg @ cov @ Sg.T
                 tot += cg
+                if g == "clock_model":
+                    Pclk[ic, j] = cg
                 gpos[g][ic, j] = np.trace(cg[np.ix_(pos_ix, pos_ix)]) / 6.0
                 cc = cg[np.ix_(cl_ix, cl_ix)]
                 gclk_full[g][ic, j] = np.trace(cc) / 6.0
                 gclk[g][ic, j] = np.trace(Tm @ cc @ Tm.T) / 6.0
             Pc[ic, j] = Px[ic, j] + tot
         log(f"hold {S['design']} nrho={with_nrho}: predicted from cutoff {ic + 1}/{len(kc)}")
-    return dict(Px=Px, Pc=Pc, gpos=gpos, gclk=gclk, gclk_full=gclk_full, n_rows=n_rows, n_a1_rows=n_a1_rows, n_states=prob.n,
+    return dict(Px=Px, Pc=Pc, Pclk=Pclk, gpos=gpos, gclk=gclk, gclk_full=gclk_full, n_rows=n_rows, n_a1_rows=n_a1_rows, n_states=prob.n,
                 n_consider=prob.n_c, groups=[g.name for g in gl], runtime_predict_s=time.time() - t)
 
 
@@ -900,6 +907,13 @@ def write_markdown():
           f"{s0['contrib_clock_diff_rms_by_tau_age24h']['clock_model'][-1]:.1f} m. The filter covariance alone (no consider groups) would give {s0['full4d_x']['window_0_24h'][-1]:.0f} m at 14 d. "
           f"The positioning-user SISE (common offset removed) does not exceed 40 m within 14 d: it is {s0['positioning_con']['window_0_24h'][0]:.1f} m at the first cutoff and {s0['positioning_con']['window_0_24h'][-1]:.1f} m at 14 d (S-ELFO), "
           f"{h['clfo_no_nrho']['positioning_con']['window_0_24h'][-1]:.1f} m (CLFO). The NRHO link changes the hold time of the 4-D SISE by less than 0.3 d.\n")
+        ds = h.get("_drift_sensitivity")
+        if ds:
+            w(f"**Drift-rate sensitivity.** The RAFS drift-rate prior of 1e-13 per day is an assumption; the Safran datasheet gives a typical drift below 1e-10 per year "
+              f"({ds['_meta']['datasheet_drift_per_day']:.2e} per day, {ds['_meta']['factor']:.3f} times larger). The drift-rate group enters the consider covariance only through its own term, "
+              f"so one filter run per design gives both priors exactly (no NRHO link). With the datasheet value the hold time is "
+              f"{ht(ds['s_elfo']['datasheet']['hold_time_days'])} (S-ELFO) and {ht(ds['clfo']['datasheet']['hold_time_days'])} (CLFO), against "
+              f"{ht(ds['s_elfo']['assumed']['hold_time_days'])} and {ht(ds['clfo']['assumed']['hold_time_days'])} with the assumed prior in the same run.\n")
         w("**H4** is therefore only partly supported. The directions that crosslinks cannot observe by themselves exist and are rotations (plus the common clock), but the hold time found here "
           "is not set by them: for positioning users the error does not grow at all within 14 d in this model (the rotations are determined by the dynamics to centimetres after the first days, and the "
           "A1 data fix the absolute frame at the start), and for timing users it is set by the unobservable common clock rate and its assumed drift. The conclusion depends on the dynamics being correct "
@@ -931,7 +945,8 @@ def step_check(workers: int):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--quick", action="store_true", help="short arcs, S-ELFO only for part c, a few minutes")
-    ap.add_argument("--parts", nargs="+", default=["a", "b", "c"], choices=["a", "b", "c", "check"])
+    ap.add_argument("--parts", nargs="+", default=["a", "b", "c", "drift"], choices=["a", "b", "c", "drift", "check"],
+                    help="drift: hold time again with the RAFS drift-rate prior at the datasheet typical value (no NRHO link)")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--report", action="store_true", help="only rewrite results/crosslink_observability/crosslink_observability.md from the JSON files")
     ap.add_argument("--redo-figures", action="store_true", help="redraw the figures of parts a, b from results/crosslink_observability/observability.json")
@@ -997,10 +1012,39 @@ def main():
                 log(f"hold {design} nrho={nr}: hold times {st['hold_time_days']}")
                 del run
         hold_out["_meta"] = {"data_days": data_days, "hold_days": hold_days, "step_s": HOLD_STEP_S, "threshold_m": HOLD_THRESHOLD_M, "quick": args.quick}
+        if (OUT / "hold.json").exists():                             # keep the drift sensitivity of an earlier run
+            old = json.load(open(OUT / "hold.json"))
+            if "_drift_sensitivity" in old:
+                hold_out["_drift_sensitivity"] = old["_drift_sensitivity"]
         OUT.mkdir(parents=True, exist_ok=True)
         with open(OUT / "hold.json", "w") as fh:
             json.dump(hold_out, fh, indent=1)
         hold_figure(hold_out, taus, args.quick)
+    if "drift" in args.parts:
+        # The drift-rate group enters P_con only through its own term S_g P_gg S_g^T, so scaling its prior sigma by f adds
+        # (f^2 - 1) times that term: one filter run gives both priors exactly.
+        data_days, hold_days = (1.0, 3.0) if args.quick else (3.0, 14.0)
+        taus = [0.0, 1.0, 2.0, 3.0] if args.quick else [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0]
+        drift_designs = ("s_elfo",) if args.quick else ("s_elfo", "clfo")
+        sens = {"_meta": {"assumed_drift_per_day": 1.0e-13, "datasheet_drift_per_day": RAFS_DATASHEET_DRIFT_PER_DAY,
+                          "factor": RAFS_DATASHEET_DRIFT_FACTOR, "nrho_link": False, "tau_days": taus}}
+        for design in drift_designs:
+            S = hold_setup(design, data_days, hold_days, taus, workers)
+            run = hold_run(S, False)
+            res = {}
+            for label, fac in (("assumed", 1.0), ("datasheet", RAFS_DATASHEET_DRIFT_FACTOR)):
+                st = hold_statistics(S, dict(run, Pc=run["Pc"] + (fac**2 - 1.0) * run["Pclk"]))
+                res[label] = {"full4d_con_window_0_24h": st["full4d_con"]["window_0_24h"],
+                              "positioning_con_window_0_24h": st["positioning_con"]["window_0_24h"],
+                              "hold_time_days": hold_time(taus, st["full4d_con"]["window_0_24h"])}
+                log(f"drift sensitivity {design} {label} (factor {fac:.3f}): hold {res[label]['hold_time_days']}")
+            sens[design] = res
+            del run
+        OUT.mkdir(parents=True, exist_ok=True)
+        hold_out = json.load(open(OUT / "hold.json")) if (OUT / "hold.json").exists() else {}
+        hold_out["_drift_sensitivity"] = sens
+        with open(OUT / "hold.json", "w") as fh:
+            json.dump(hold_out, fh, indent=1)
     write_markdown()
     log("done")
 

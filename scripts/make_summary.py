@@ -301,6 +301,10 @@ w(f"**Time-scale definition mismatches** are mostly common mode, which a positio
 # ---- Q3 / H4
 hs, hn = XL_HOLD["s_elfo_no_nrho"], XL_HOLD["s_elfo_nrho"]
 hc, hcn = XL_HOLD["clfo_no_nrho"], XL_HOLD["clfo_nrho"]
+assert "_drift_sensitivity" in XL_HOLD, "hold.json lacks the drift sensitivity: run scripts/crosslink_observability.py --parts drift"
+DS = XL_HOLD["_drift_sensitivity"]
+ds_s, ds_c = DS["s_elfo"]["datasheet"]["hold_time_days"], DS["clfo"]["datasheet"]["hold_time_days"]
+ds_fac = DS["_meta"]["factor"]
 pos_con = {k: v["positioning_con"]["window_0_24h"] for k, v in XL_HOLD.items() if isinstance(v, dict) and "positioning_con" in v}
 pc_all = [x for v in pos_con.values() for x in v]
 sv = XL_OBS["s_elfo_no_nrho"]
@@ -317,7 +321,8 @@ w(f"- **Directions.** Besides the two exact datum zeros (common clock phase and 
   f"shorter than about a day and well determined after a few days, as an ideal-model result with no model error, process noise or prior.")
 w(f"- **Hold time (4-D SISE_pos 95% first above {REQUIREMENT['pos_m']:g} m after the last ground data, RAFS, 3 d of A1+A3 data, then A3 only):** S-ELFO "
   f"{fm(hs['hold_time_days']['full4d_con'], 2)} d, with an NRHO link {fm(hn['hold_time_days']['full4d_con'], 2)} d; CLFO {fm(hc['hold_time_days']['full4d_con'], 2)} d, with the NRHO link "
-  f"{fm(hcn['hold_time_days']['full4d_con'], 2)} d. It is set by the assumed common clock drift rate (the drift-rate consider group). **Positioning users** (common clock removed) "
+  f"{fm(hcn['hold_time_days']['full4d_con'], 2)} d. It is set by the assumed common clock drift rate (the drift-rate consider group): with the RAFS prior at the datasheet "
+  f"typical value ({fm(ds_fac, 3)} times the assumed sigma) it is {fm(ds_s, 2)} d (S-ELFO) and {fm(ds_c, 2)} d (CLFO), without the NRHO link. **Positioning users** (common clock removed) "
   f"stay at {fm(min(pc_all), 2)} to {fm(max(pc_all), 2)} m (95th percentile over the 24 h window at every cutoff to 14 d) and do not reach {REQUIREMENT['pos_m']:g} m.")
 w(f"- **NRHO link.** The datum zeros and the weakest absolute rotation are unchanged by the NRHO spacecraft (weakest orbit singular value at 1 d "
   f"{fm(XL_OBS['s_elfo_nrho']['1.0']['orbit_marginal']['sv_smallest'][0], 3)} against {fm(XL_OBS['s_elfo_no_nrho']['1.0']['orbit_marginal']['sv_smallest'][0], 3)} without it); it only improves the rotation "
@@ -528,7 +533,8 @@ w(f"- **Lunar station {gg(PS['lunar_station_km'][0] * 1e3)} m per axis, estimate
 w(f"- **Clock drift-rate priors** (per second): USO {PS['clock_drift_rate_uso'][0]:.2e} (assumption), RAFS {PS['clock_drift_rate_rafs'][0]:.2e} (assumption), CSAC {PS['clock_drift_rate_csac'][0]:.2e} "
   f"and PHM {PS['clock_drift_rate_phm'][0]:.2e} (datasheet). They set the crosslink hold time, the 24 h error and the order of USO and CSAC (H2). "
   f"The Safran RAFS datasheet gives a typical drift below 1e-10 per year (about 2.7e-13 per day), so the RAFS prior here is about "
-  f"2.7 times optimistic: RAFS results at long ages (24 h error, crosslink hold time, which uses RAFS) are correspondingly optimistic; the runs were not repeated with the datasheet value.")
+  f"2.7 times optimistic: RAFS results at long ages (24 h error, crosslink hold time, which uses RAFS) are correspondingly optimistic. The crosslink hold time was "
+  f"recomputed with the datasheet value ({fm(hs['hold_time_days']['full4d_con'], 2)} d becomes {fm(ds_s, 2)} d for S-ELFO, see Q3); the other RAFS runs were not repeated.")
 w(f"- **RAFS and PHM crossover time** between white and random-walk frequency noise: RAFS {gg(tau_c['rafs'], 2)} s, PHM {gg(tau_c['phm'], 2)} s (assumption; the anchor is the datasheet value at 1e4 s); the RAFS and PHM answers of Q4 rest on it.")
 w(f"- **GPS errors** (A2): orbit {gg(PS['gps_orbit_km_xyz'][0][0] * 1e3)} m per axis, isotropic, clock {gg(PS['gps_clock_s'][0] * 1e9)} ns (assumptions); transmit pattern read by eye from plots (side-lobe results about 3 dB); "
   f"the A2 link budget is the nominal one or a {SHORT_DB:g} dB shortfall.")
@@ -571,10 +577,11 @@ r_("**Findings at a glance.** Every number below is generated from the JSON outp
    "[results/summary.md](results/summary.md). "
    "All values are 95th percentiles of the LunaNet 4-D SISE unless stated, for six satellites, RAFS clocks and data ages 0 to "
    f"{HEAD_H} h. Several inputs are assumptions (see Limitations).\n")
-r_(f"- **Earth ground tracking alone (A1) is orbit-limited and, at S-ELFO perilune, along-track dominated (H1).** Position is {pct(sh['frac_position'])} of the S-ELFO error variance "
-   f"({fm(u6['sampled'])} m). At the {rt['peri']['n']} perilune epochs sigma_T is {fm(pr[1])} m against {fm(pr[0], 2)} m radial and {fm(pr[2], 2)} m normal ({pct(t_share(pr))} of the variance); "
-   f"not along-track dominated at apolune; CLFO has no perilune. Caveat: one cutoff and one constellation phase, and the lunar-ephemeris proxy is {pct(top_terms('s_elfo', 'A1', 0)[0][1])} "
-   f"of the age-0 variance; without it position is still {pct(H1N['no_lunar_ephemeris']['frac_position'])} of the error.")
+r_(f"- **Earth ground tracking alone (A1) is orbit-limited and, at S-ELFO perilune, along-track dominated (H1).** S-ELFO SISE_pos is {fm(pw['s_elfo']['A1']['no_eph'])} m "
+   f"without the lunar-ephemeris proxy and {fm(u6['sampled'])} m with it; the proxy is {pct(top_terms('s_elfo', 'A1', 0)[0][1])} of the age-0 variance and overstates the Earth "
+   f"line-of-sight error by about an order of magnitude (next finding). Position is {pct(H1N['no_lunar_ephemeris']['frac_position'])} of the error without the proxy "
+   f"({pct(sh['frac_position'])} with it). At the {rt['peri']['n']} perilune epochs sigma_T is {fm(pr[1])} m against {fm(pr[0], 2)} m radial and {fm(pr[2], 2)} m normal ({pct(t_share(pr))} of the variance); "
+   f"not along-track dominated at apolune; CLFO has no perilune. Caveat: one cutoff and one constellation phase.")
 r_(f"- **GNSS (A2) is clock-limited for the weaker clocks only (H2, partly supported).** At the nominal link budget CSAC is clock-limited (clock share {pct(cm2('s_elfo', 'A2', 'csac'))} S-ELFO, "
    f"{pct(cm2('clfo', 'A2', 'csac'))} CLFO) and USO borderline ({pct(cm2('s_elfo', 'A2', 'uso'))}, {pct(cm2('clfo', 'A2', 'uso'))}); with a {SHORT_DB:g} dB shortfall only CSAC is; RAFS and PHM never are. "
    f"The USO and RAFS drift rates are assumptions.")
@@ -586,8 +593,10 @@ r_(f"- **Frame mistakes cost metres to kilometres; the DE421 - DE440 difference 
 r_(f"- **The periodic relativistic clock term is tens of metres before the message fit and not after it (H5).** {fm(cw('1_omit_before_fit', 0))} m for S-ELFO; {fits} m after a fit over "
    f"{', '.join(str(h) for h in FIT_H[:-1])} and {FIT_H[-1]} h intervals. Time-scale definition mismatches are common mode, except the position term ({fm(npos['differential']['before']['day0_pos_m'], 3)} m before a fit, "
    f"{fm(npos['differential']['T1h']['day0_pos_m'], 2)} m after a {FIT_H[0]} h fit).")
-r_(f"- **On crosslinks alone the 4-D SISE holds {fm(hs['hold_time_days']['full4d_con'], 2)} d ({fm(hn['hold_time_days']['full4d_con'], 2)} d with an NRHO link) (Q3, H4 partly supported).** "
-   f"The weak directions are the three constellation rotations and the two clock datum directions; the hold time is set by the assumed common clock drift rate, and positioning users "
+r_(f"- **On crosslinks alone the 4-D SISE holds {fm(ds_s, 2)} to {fm(hs['hold_time_days']['full4d_con'], 2)} d, depending on the RAFS drift rate (Q3, H4 partly supported).** "
+   f"{fm(hs['hold_time_days']['full4d_con'], 2)} d with the assumed drift prior ({fm(hn['hold_time_days']['full4d_con'], 2)} d with an NRHO link), {fm(ds_s, 2)} d (S-ELFO) and {fm(ds_c, 2)} d (CLFO) "
+   f"with the datasheet typical drift, {fm(ds_fac, 3)} times larger. "
+   f"The weak directions are the three constellation rotations and the two clock datum directions; the hold time is set by the common clock drift rate, and positioning users "
    f"(common clock removed) stay at {fm(min(pc_all), 2)} to {fm(max(pc_all), 2)} m. The NRHO link does not make the absolute rotations observable.")
 r_(f"- **Clock class against cadence (Q4).** For {REQUIREMENT['pos_m']:g} m the maximum upload interval is USO {hours(mc('s_elfo', 'A1+A3', 'uso', 0)['pos40'])}, CSAC {hours(mc('s_elfo', 'A1+A3', 'csac', 0)['pos40'])} "
    f"({hours(mc('s_elfo', 'A1+A3', 'csac', 1)['pos40'])} with 1 h latency), RAFS and PHM {hours(mc('s_elfo', 'A1+A3', 'rafs', 0)['pos40'])}; for {ALT_POS_M:g} m, USO "
