@@ -47,6 +47,7 @@ jobs:
   slow:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -71,4 +72,10 @@ jobs:
       - name: Slow tests
         env:
           LUNAR_ODTS_REQUIRE_DATA: "1"
-        run: pytest -m slow
+          # One BLAS thread: several slow tests fork worker processes, and a threaded OpenBLAS can
+          # deadlock after fork on Linux (a run stalled for 5 h here). The scripts do the same.
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        # Dump every thread's traceback if a single test runs longer than 20 min.
+        run: pytest -m slow -o faulthandler_timeout=1200
