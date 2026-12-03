@@ -12,8 +12,9 @@ dynamics. This repository adds high-degree gravity, SPICE-based frames and time 
 models, measurement models, a square-root information filter with consider parameters,
 prediction of the covariance to a given age of data, a broadcast-message fit and the LunaNet
 signal-in-space error (SISE). It then asks what limits the SISE of a six-satellite constellation
-under several tracking architectures. The analysis is linear about reference trajectories; no
-tracking data are simulated or used.
+under several tracking architectures. The studies are linear covariance analyses about reference
+trajectories; measurements are simulated only in the tests that validate the covariance, and no
+real tracking data are used.
 
 ![Position SISE (95th percentile) against age of data for each tracking architecture, S-ELFO and CLFO](results/sise_vs_age/sise_pos_vs_age.png)
 
@@ -42,7 +43,7 @@ SISE_pos 95% [m] against architecture (all consider groups; without the lunar-ep
 | A1 | 7.31 (3.01) | 13.8 (7.92) |
 | A2 | 7.92 (7.57) | 7.13 (6.70) |
 | A2 (10 dB) | 19.9 (19.7) | 19.3 (19.2) |
-| A3 | 6483 (6483) | 6483 (6483) |
+| A3 (datum defect: set by the clock prior, not a performance) | 6483 (6483) | 6483 (6483) |
 | A4 | 68.4 (68.4) | 131 (131) |
 | A1+A3 | 5.33 (1.22) | 2.18 (1.06) |
 | A2+A3 | 3.55 (1.11) | 3.55 (1.08) |
@@ -83,7 +84,10 @@ SISE_pos 95% [m] against architecture (all consider groups; without the lunar-ep
   filter ignores the consider parameters, and the error covariance is P_con = P_x + S P_cc S^T;
   the contribution of each consider group (gravity, lunar ephemeris and orientation, stations,
   Earth orientation, range bias, GNSS orbit and clock, tide, clock drift) is kept separately.
-  The consider covariance is checked against Monte Carlo.
+  The consider covariance matches Monte Carlo exactly on a linear test problem. On the orbit
+  problem the check holds for a priori errors of a few centimetres; at 1 m the error is no longer
+  linear about a fixed reference (an operational filter would relinearise), which changes the
+  Monte Carlo check but not the covariance results. See [docs/models.md](docs/models.md).
 - **SISE.** The LunaNet definition: the 4-D norm of position error and c times clock error,
   evaluated on the broadcast (predicted, message-fitted) state, as the 95th percentile of a time
   mixture. The requirement (40 m and 1 cm/s) is marked TBC in the standard and is quoted with

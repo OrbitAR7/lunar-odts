@@ -612,7 +612,8 @@ r_("| architecture | S-ELFO | CLFO |")
 r_("|---|---|---|")
 for arch in ARCH_ORDER:
     cells = [f"{fm(win(d, arch, 'rafs', UH, 'pos')['sampled'])} ({fm(pw[d][arch]['no_eph'])})" for d, _ in DESIGNS]
-    r_(f"| {arch} | " + " | ".join(cells) + " |")
+    label = f"{arch} (datum defect: set by the clock prior, not a performance)" if arch == "A3" else arch
+    r_(f"| {label} | " + " | ".join(cells) + " |")
 RB = "\n".join(R)
 rd = (ROOT / "README.md").read_text()
 a, b_ = "<!-- findings:start -->", "<!-- findings:end -->"
