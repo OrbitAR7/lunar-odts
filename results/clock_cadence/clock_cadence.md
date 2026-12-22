@@ -8,7 +8,7 @@ Script: `python3 scripts/clock_cadence.py [--quick]` (full mode about 3 h with 2
 - Cadence U and latency L: the message in use has age uniform on [L, L + U) (`odts.upload_schedule`); SISE_pos and SISE_vel are the 95th percentile of the time mixture over those ages, all six satellites and all 12 cutoffs (sampling estimator, standard error at most 0.26 % of the value in any table entry; e.g. 5.719 +- 0.004 m for RAFS, A1+A3, U = 24 h). SISE_pos is the norm of (r, c b), SISE_vel the norm of (v, c d), as in the scenario module.
 - Maximum cadence U: the largest tested U in 1, 2, 3, 4, 6, 8, 12, 24 h such that it and every smaller tested U meet the limit. "24 h (all tested)" is a lower bound: longer cadences were not run.
 
-## Short answer to Q4 (which clock class for which cadence)
+## Short answer: which clock class for which cadence
 
 Under the physical-sigma assumptions of the scenario module, the clock sets the limit for USO and CSAC and does not for RAFS and PHM.
 

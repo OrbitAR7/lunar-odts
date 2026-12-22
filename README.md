@@ -27,14 +27,14 @@ the kilometres. Produced by `scripts/sise_vs_age.py`.*
 <!-- findings:start -->
 **Findings at a glance.** Every number below is generated from the JSON outputs by `scripts/make_summary.py`; the full list with caveats is [results/summary.md](results/summary.md). All values are 95th percentiles of the LunaNet 4-D SISE unless stated, for six satellites, RAFS clocks and data ages 0 to 6 h. Several inputs are assumptions (see Limitations).
 
-- **Earth ground tracking alone (A1) is orbit-limited and, at S-ELFO perilune, along-track dominated (H1).** S-ELFO SISE_pos is 3.01 m without the lunar-ephemeris proxy and 7.31 m with it; the proxy is 83% of the age-0 variance and overstates the Earth line-of-sight error by about an order of magnitude (next finding). Position is 84% of the error without the proxy (97% with it). At the 6 perilune epochs sigma_T is 4.02 m against 0.95 m radial and 0.57 m normal (93% of the variance); not along-track dominated at apolune; CLFO has no perilune. Caveat: one cutoff and one constellation phase.
-- **GNSS (A2) is clock-limited for the weaker clocks only (H2, partly supported).** At the nominal link budget CSAC is clock-limited (clock share 78% S-ELFO, 84% CLFO) and USO borderline (50%, 53%); with a 10 dB shortfall only CSAC is; RAFS and PHM never are. The USO and RAFS drift rates are assumptions.
-- **Frame mistakes cost metres to kilometres; the DE421 - DE440 difference does not, after estimation (Q2, H3 partly supported).** Reading mean-Earth as principal-axis gives 8052 m (S-ELFO) and 3089 m (CLFO) of SISE_pos. The DE421 - DE440 orientation and ephemeris difference moves a satellite in PA by 13.6 and 5.35 m, but through orbit determination it gives 0.30 to 0.44 m, the same order as the estimation-only error. The constant-offset proxy used in the consider groups gives 4.0 to 7.5 m and overstates the Earth line-of-sight error by about an order of magnitude (0.44 against 7.5 m for A1).
-- **The periodic relativistic clock term is tens of metres before the message fit and not after it (H5).** 30.9 m for S-ELFO; 0.027, 0.17, 1.2, 3.1 m after a fit over 1, 2, 4 and 6 h intervals. Time-scale definition mismatches are common mode, except the position term (921 m before a fit, 0.62 m after a 1 h fit).
-- **On crosslinks alone the 4-D SISE holds 2.5 to 5.0 d, depending on the RAFS drift rate (Q3, H4 partly supported).** 5.0 d with the assumed drift prior (5.2 d with an NRHO link), 2.5 d (S-ELFO) and 2.5 d (CLFO) with the datasheet typical drift, 2.74 times larger. The weak directions are the three constellation rotations and the two clock datum directions; the hold time is set by the common clock drift rate, and positioning users (common clock removed) stay at 3.3 to 5.4 m. The NRHO link does not make the absolute rotations observable.
-- **Clock class against cadence (Q4).** For 40 m the maximum upload interval is USO 12 h, CSAC 4 h (2 h with 1 h latency), RAFS and PHM >= 24 h (all tested); for 20 m, USO 8 h and CSAC 2 h. RAFS and PHM rest on an assumed crossover time and are lower bounds.
-- **Adding links can make the consider SISE worse.** With the 10 m lunar station considered rather than estimated, A1+A2+A3+A4 is 46.3 m against 5.55 m (S-ELFO).
-- **Against published studies** the SISE position numbers are within a factor of three of ATLAS and of Iiyama et al. The consider position error at age 0 is 3.6 times the ATLAS state figure (the consider terms explain it; untested). The velocity and clock-cadence differences above a factor of three (ATLAS: 3.4 times lower velocity SISE here; USO age at 2 mm/s 3.4 to 4.6 times longer; RAFS never reaches it; Iiyama et al. velocity bound 4.7 times higher than here at the nominal link budget) are not explained.
+- **7.31 m with Earth ground tracking alone (A1), limited by the orbit.** This is S-ELFO SISE_pos; without the lunar-ephemeris proxy, which overstates the line-of-sight error by about an order of magnitude, it is 3.01 m. At perilune the error is mostly along-track, as expected (with the proxy, sigma_T 4.02 m against 0.95 m radial and 0.57 m normal). One data cutoff and one constellation phase.
+- **78% and 84% of the mean-square error is clock with GPS (A2) and a CSAC** (S-ELFO, CLFO). A USO is borderline (50%, 53%), and RAFS and PHM are not clock-limited. The expectation of a clock limit below rubidium class is only partly supported: with a 10 dB link shortfall only the CSAC stays clock-limited.
+- **8052 m (S-ELFO) and 3089 m (CLFO) from reading mean-Earth as principal-axis.** The DE421 - DE440 difference gives only 0.30 to 0.44 m after orbit determination, so the expectation that frame and ephemeris errors cost metres is only partly supported.
+- **30.9 m from omitting the periodic relativistic clock term, before the message fit** (S-ELFO). After a fit over 1 to 6 h it is 0.027 to 3.1 m, so the expected tens of metres holds only before the fit.
+- **2.5 to 5.0 d on crosslinks alone** before the 4-D SISE_pos passes 40 m: 5.0 d with the assumed RAFS drift prior, 2.5 d with the datasheet typical drift. The expectation that weakly observable directions set this time is only partly supported: the common clock drift sets it, and positioning users stay at 3.3 to 5.4 m.
+- **12 h with a USO and 4 h with a CSAC: the longest upload interval that stays within 40 m** (2 h for the CSAC with 1 h latency). RAFS and PHM: >= 24 h (all tested). For 20 m it is 8 h and 2 h. The RAFS and PHM figures rest on an assumed crossover time and are lower bounds.
+- **Adding links can make the consider SISE worse.** With the 10 m lunar station considered rather than estimated, A1+A2+A3+A4 gives 46.3 m against 5.55 m (S-ELFO).
+- **Within a factor of three of ATLAS and Iiyama et al. on SISE position, but not always on velocity or clock cadence.** For S-ELFO those differ by 3.4 to 4.7 times and are not explained. The age-0 consider position error is also 3.6 times the ATLAS state figure, which the consider terms would explain (untested).
 
 SISE_pos 95% [m] against architecture (all consider groups; without the lunar-ephemeris proxy in brackets):
 
@@ -54,14 +54,14 @@ SISE_pos 95% [m] against architecture (all consider groups; without the lunar-ep
 ## Questions
 
 1. For each tracking architecture, is the SISE limited by orbit error, clock error or systematic
-   errors in the models? (H1: with Earth ground tracking alone it is orbit-limited and
-   along-track dominated at perilune. H2: with GNSS it is clock-limited unless the clock is at
-   least rubidium class.)
+   errors in the models? I expected Earth ground tracking alone to be orbit-limited and
+   along-track dominated at perilune, and GNSS to be clock-limited unless the clock is at least
+   rubidium class.
 2. How much SISE comes from reference-frame, lunar-ephemeris and time-scale errors that most
-   studies leave out? (H3: metres, comparable to the estimated-state error. H5: omitting the
-   periodic relativistic clock term costs tens of metres.)
-3. How long can the constellation hold a given SISE on inter-satellite links alone? (H4: the
-   hold time is set by a few weakly observable directions.)
+   studies leave out? I expected metres, comparable to the estimated-state error, and tens of
+   metres from omitting the periodic relativistic clock term.
+3. How long can the constellation hold a given SISE on inter-satellite links alone? I expected a
+   few weakly observable directions to set the hold time.
 4. Which clock class is needed for a given update cadence?
 
 ## Methods
@@ -146,7 +146,7 @@ quick run minutes per script, on a multi-core machine; each process needs a few 
 
 | Output | Content |
 |---|---|
-| [results/summary.md](results/summary.md) | answers to the four questions and five hypotheses, with numbers and caveats |
+| [results/summary.md](results/summary.md) | answers to the four questions, what was expected and how it held up, with numbers and caveats |
 | `results/<study>/` | tables (`.md`), numbers (`.json`, `.csv`) and figures (`.png`) of each study |
 | [docs/models.md](docs/models.md) | every model, assumption and constant, with its source |
 

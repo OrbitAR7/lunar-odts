@@ -272,7 +272,7 @@ def build_e6(cfg, A, EW, info):
                     cells.append(f"{dm[0].lstrip('+ ')} ({SA.pct(dm[1])})")
         w("| " + " | ".join(cells) + " |")
     w("")
-    w("## H1 and the orbit frame, both designs (A1)\n")
+    w("## Position error in the orbit frame, both designs (A1)\n")
     w("| design | epoch | sigma_R [m] | sigma_T [m] | sigma_N [m] |")
     w("|---|---|---|---|---|")
     for d in ds:

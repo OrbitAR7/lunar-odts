@@ -8,17 +8,21 @@ Covariance analysis (linear about reference trajectories, no simulated data) of 
 
 The error measure is the LunaNet SISE, the 4-D norm sqrt(dx^2 + dy^2 + dz^2 + (c dt)^2) of the broadcast-minus-true state (LSIS-AFS v1.0, 29 January 2025, section 2.2): the 95th percentile of the time mixture over the satellites and a window of ages. The requirement it is compared with is SISE position <= 40 m (95%, over 24 h) and SISE velocity <= 1 cm/s (95%, over 24 h); all four numbers are flagged TBC (to be confirmed) in the document (LSIS-TBC-2001 to 2004). Headline statistics are pooled over data ages 0 to 6 h (an upload every 6 h) unless stated. User line-of-sight values are stored in `results/sise_vs_age/sise_vs_age.json` (south-polar cap and global users).
 
-## 2. Answers to the four questions and the five hypotheses
+## 2. Answers to the four questions, and what was expected
 
 Every statement carries its caveat. All results rest on the model inputs listed in section 5; several of them are assumptions.
 
-### Q1 and H1: what limits SISE with Earth ground tracking alone (A1)
+### What limits SISE with Earth ground tracking alone (A1)
 
-- **Orbit-limited.** S-ELFO A1 (RAFS): SISE_pos 7.31 m; position is 97% of the mean-square error of the 4-D vector (position 3.79 m RMS, clock 0.653 m RMS) and the 95th percentile of the clock error alone is 1.37 m. CLFO: 13.8 m, position 99% of the error. Without the lunar-ephemeris proxy (which overstates the Earth-tracking error, see Q2) S-ELFO A1 is still orbit-limited: position 84% of the mean-square error (position 1.44 m RMS, clock 0.631 m RMS).
+Expected: orbit-limited, and along-track dominated at perilune. Both hold for S-ELFO; CLFO has no perilune, so the second cannot be tested there.
+
+- **Orbit-limited.** S-ELFO A1 (RAFS): SISE_pos 7.31 m; position is 97% of the mean-square error of the 4-D vector (position 3.79 m RMS, clock 0.653 m RMS) and the 95th percentile of the clock error alone is 1.37 m. CLFO: 13.8 m, position 99% of the error. Without the lunar-ephemeris proxy (which overstates the Earth-tracking error, see the frame and ephemeris errors below) S-ELFO A1 is still orbit-limited: position 84% of the mean-square error (position 1.44 m RMS, clock 0.631 m RMS).
 - **Along-track at perilune (S-ELFO).** At the 6 perilune epochs inside the 0 to 24 h age window sigma_R, sigma_T, sigma_N = 0.951, 4.02, 0.572 m (sigma_T 4.02 m against R 0.95 m and N 0.57 m; T is 93% of the position variance; with the lunar-ephemeris group switched off 2.01, 0.55, 0.18 m for T, R, N, 92%). At apolune the error is not along-track dominated (T 3.40 m, N 3.02 m, T share 54%); at the generic ages 0, 3, 6, 24 h T is 48% to 55% of the variance (and 75% at 12 h). CLFO has e = 0 and no perilune, so the perilune statement cannot be tested for it. Caveat: 6 perilune epochs of one constellation phase and one cutoff: a statement about one cutoff, not a distribution over cutoffs.
-- **Leading consider terms.** At age 0 the largest variance terms are, S-ELFO A1: lunar ephemeris (83%); range bias (15%); A1+A3: lunar ephemeris (96%); range bias (4%); A1+A2+A3+A4: lunar ephemeris (98%); range bias (2%). At 24 h of age: A1: clock model (46%); lunar ephemeris (43%); A1+A3: clock model (55%); lunar ephemeris (41%); A1+A2+A3+A4: clock model (53%); lunar ephemeris (45%). The lunar-ephemeris term is the DE421 - DE440 proxy and the range bias is the 1 m DSN assumption; the clock model term is the assumed clock drift-rate prior (RAFS 1e-13 per day). The ephemeris proxy overstates the line-of-sight error for Earth tracking (Q2 below).
+- **Leading consider terms.** At age 0 the largest variance terms are, S-ELFO A1: lunar ephemeris (83%); range bias (15%); A1+A3: lunar ephemeris (96%); range bias (4%); A1+A2+A3+A4: lunar ephemeris (98%); range bias (2%). At 24 h of age: A1: clock model (46%); lunar ephemeris (43%); A1+A3: clock model (55%); lunar ephemeris (41%); A1+A2+A3+A4: clock model (53%); lunar ephemeris (45%). The lunar-ephemeris term is the DE421 - DE440 proxy and the range bias is the 1 m DSN assumption; the clock model term is the assumed clock drift-rate prior (RAFS 1e-13 per day). The ephemeris proxy overstates the line-of-sight error for Earth tracking (see the frame and ephemeris errors below).
 
-### H2: GNSS (A2) is clock-limited unless the clock is at least rubidium class
+### Is GNSS (A2) clock-limited?
+
+Expected: clock-limited unless the clock is at least rubidium class.
 
 Clock fraction of the mean-square 4-D error, pooled over ages 0 to 6 h (rule used here: above 55% clock-limited, 45% to 55% borderline) and SISE_pos 95%:
 
@@ -33,9 +37,11 @@ Clock fraction of the mean-square 4-D error, pooled over ages 0 to 6 h (rule use
 | 10 dB shortfall | RAFS | 11% | 19.9 | not clock-limited | 10% | 19.3 | not clock-limited |
 | 10 dB shortfall | PHM | 13% | 12.8 | not clock-limited | 11% | 13.3 | not clock-limited |
 
-H2 is **partly supported**: at the nominal link budget CSAC is clock-limited and USO is borderline; with the 10 dB shortfall only CSAC stays clock-limited; RAFS and PHM are never clock-limited in the 0 to 6 h pool. At 24 h of age the drift-rate prior ("clock model") is 68% of the S-ELFO A2 RAFS variance. The CSAC is worse than the USO here because its aging-based drift prior (datasheet) is larger than the assumed USO drift rate, so the order USO against CSAC depends on that assumption. The USO and RAFS drift rates are assumptions.
+That expectation is **partly supported**: at the nominal link budget CSAC is clock-limited and USO is borderline; with the 10 dB shortfall only CSAC stays clock-limited; RAFS and PHM are never clock-limited in the 0 to 6 h pool. At 24 h of age the drift-rate prior ("clock model") is 68% of the S-ELFO A2 RAFS variance. The CSAC is worse than the USO here because its aging-based drift prior (datasheet) is larger than the assumed USO drift rate, so the order USO against CSAC depends on that assumption. The USO and RAFS drift rates are assumptions.
 
-### Q2 and H3: frame, ephemeris and time-scale errors
+### Frame, ephemeris and time-scale errors
+
+Expected: metres, comparable to the estimated-state error.
 
 - **Frame mistakes are large.** Reading a mean-Earth (ME) broadcast as principal-axis (PA) gives SISE_pos 95% 8052 m (S-ELFO) and 3089 m (CLFO) (first 24 h; 875.23 m at the surface, the PA to ME angle is 0.028863 deg); the reverse confusion has the same norm. A user's own surface position read in the wrong frame: 95th percentile 874 m (global), 737 m (south-polar cap).
 - **DE421 against DE440 as a body-fixed displacement.** The 95th percentile of the displacement of a satellite in PA caused by the DE421 - DE440 orientation difference is 13.6 m (maximum 14.7 m) for S-ELFO and 5.35 m (maximum 5.56 m) for CLFO; the Earth position relative to the Moon differs by 3.72 m (95th), the Sun by 217 m, the MOON_PA rotation by 0.903 urad. Caveat: DE421 - DE440 is a proxy for how much the products changed, probably pessimistic for the error of DE440 today.
@@ -47,24 +53,28 @@ H2 is **partly supported**: at the nominal link budget CSAC is clock-limited and
 | A1+A3 | 0.299 | 3.98 | 0.635 | 0.47 | 5.76 |
 | A1+A2+A3+A4 | 0.303 | 4.18 | 0.627 | 0.48 | 5.92 |
 
-  The true difference through the filter gives 0.30 to 0.44 m, the same order as the estimation-only error, so "metres, not centimetres" holds for frame mistakes (above) but not for the ephemeris difference after estimation; only the isotropic constant-offset proxy gives metres (4.0 to 7.5 m). **H3 is partly supported.**
+  The true difference through the filter gives 0.30 to 0.44 m, the same order as the estimation-only error, so "metres, not centimetres" holds for frame mistakes (above) but not for the ephemeris difference after estimation; only the isotropic constant-offset proxy gives metres (4.0 to 7.5 m). **The expectation of metres is partly supported.**
 - **Why the proxy overstates.** The true DE421 - DE440 Earth offset has a norm of 3.62 to 3.72 m but only 0.085 m RMS along the Earth-Moon line (maximum 0.15 m), which is all an Earth-station range sees; the arc-mean constant vector (3.56 m) has 0.94 m RMS along the line because the Earth direction turns 53.8 deg in the 4-day arc. The isotropic constant-offset proxy of the consider group therefore overstates the line-of-sight error for A1 by about an order of magnitude (0.44 m against 7.5 m for A1).
 
-### H5: omitting the periodic relativistic clock term
+### Omitting the periodic relativistic clock term
+
+Expected: an error of tens of metres.
 
 **Holds before the message fit, not after it.** The omitted term is 30.9 m (95th percentile, S-ELFO; its amplitude 2 sqrt(mu a) e/c^2 is 31.4 m at most over the satellites) before any fit. After the message clock polynomial of each interval absorbs what it can, the error is 0.027, 0.17, 1.2, 3.1 m for message intervals of 1, 2, 4 and 6 h (for 6 h 3.07 to 4.49 m over the days of the 14-day arc). CLFO: 0.044 m before the fit (its eccentricity is below 0.002).
 
 **Time-scale definition mismatches** are mostly common mode, which a positioning user's clock absorbs: rate-only differences (TCL, TL2 and TL3) are exactly common mode (before the fit 773 m for TCL against TL2 and 16729 m against TL3, differential part below 2.0e-12 m). The exception is the -v_M.r/c^2 position term: differential 921 m before the fit, 0.62 m after a 1 h fit and 47 m after a 6 h fit (S-ELFO; common part 143 m). The TL3 rate is the LTE440 mean rate of TCL against TDB (58.74 us/day); a rate near 56 us/day is also quoted for a surface clock, and which one the third published option means is unverified.
 
-### Q3 and H4: crosslink-only hold time and the weakly observable directions
+### Crosslink-only hold time and the weakly observable directions
+
+Expected: the hold time is set by a few weakly observable directions.
 
 - **Directions.** Besides the two exact datum zeros (common clock phase and rate: relative singular values at most 4.4e-16 at every arc length, with and without the NRHO spacecraft) the weakest orbit directions are rigid rotations of the whole constellation about the Moon (S-ELFO, 14 d arc; fractions of the three weakest unit singular vectors in the rotation subspace: 0.991, 0.984, 0.993 ). With ideal dynamics the implied rotation sigma (S-ELFO, RMS of three axes) falls from 173 urad (3410 m) at 0.25 d to 0.00101 urad (0.0181 m) at 14 d: the directions are very weak on arcs shorter than about a day and well determined after a few days, as an ideal-model result with no model error, process noise or prior.
 - **Hold time (4-D SISE_pos 95% first above 40 m after the last ground data, RAFS, 3 d of A1+A3 data, then A3 only):** S-ELFO 5.0 d, with an NRHO link 5.2 d; CLFO 5.0 d, with the NRHO link 5.2 d. It is set by the assumed common clock drift rate (the drift-rate consider group): with the RAFS prior at the datasheet typical value (2.74 times the assumed sigma) it is 2.5 d (S-ELFO) and 2.5 d (CLFO), without the NRHO link. **Positioning users** (common clock removed) stay at 3.3 to 5.4 m (95th percentile over the 24 h window at every cutoff to 14 d) and do not reach 40 m.
 - **NRHO link.** The datum zeros and the weakest absolute rotation are unchanged by the NRHO spacecraft (weakest orbit singular value at 1 d 18.8 against 18.6 without it); it only improves the rotation of the constellation relative to the NRHO spacecraft. The NRHO ephemeris-model orbit stays bound and clear of the Moon for 17 d (smallest distance 2504 km from the centre; departure from the CR3BP trajectory up to 46670 km).
 
-**H4 is partly supported.** The directions that crosslinks cannot observe by themselves exist (rotations plus the common clock), but with ideal dynamics the rotations are determined after a few days, and the hold time is set by the common clock drift rate, not by them. The conclusion depends on the dynamics being correct (consider groups constant over the arc) and on the assumed clock drift rate.
+**That expectation is partly supported.** The directions that crosslinks cannot observe by themselves exist (rotations plus the common clock), but with ideal dynamics the rotations are determined after a few days, and the hold time is set by the common clock drift rate, not by them. The conclusion depends on the dynamics being correct (consider groups constant over the arc) and on the assumed clock drift rate.
 
-### Q4: which clock class for which update cadence
+### Which clock class for which update cadence
 
 Maximum upload cadence U (tested 1, 2, 3, 4, 6, 8, 12, 24 h; message age uniform on [L, L + U)) for which SISE_pos 95% stays within the limit, with latency L = 0 / L = 1 h. "24 h (all tested)" is a lower bound: longer cadences were not run.
 
@@ -180,8 +190,8 @@ Inputs without a verified source (every number below is the value used):
 - **DSN range bias 1 m** (from a search summary of a JPL report, not read in full) and the DSN station coordinates 5 cm per axis (unverified).
 - **Ground time transfer 1 ns** (assumption; no lunar-distance figure found); 100 ns changes the USO age at 2 mm/s from 7.64 to 4.77 h.
 - **Lunar station 10 m per axis, estimated** (assumption). Considered instead of estimated, S-ELFO A1+A2+A3+A4 is 46.3 m instead of 5.55 m (ages 0-6 h, one cutoff); the clock-cadence sensitivity run, which pools 12 cutoffs, gives 37.2 m instead of 5.34 m at an upload interval of 1 h.
-- **Clock drift-rate priors** (per second): USO 1.16e-17 (assumption), RAFS 1.16e-18 (assumption), CSAC 3.47e-16 and PHM 1.16e-20 (datasheet). They set the crosslink hold time, the 24 h error and the order of USO and CSAC (H2). The Safran RAFS datasheet gives a typical drift below 1e-10 per year (about 2.7e-13 per day), so the RAFS prior here is about 2.7 times optimistic: RAFS results at long ages (24 h error, crosslink hold time, which uses RAFS) are correspondingly optimistic. The crosslink hold time was recomputed with the datasheet value (5.0 d becomes 2.5 d for S-ELFO, see Q3); the other RAFS runs were not repeated.
-- **RAFS and PHM crossover time** between white and random-walk frequency noise: RAFS 1e+05 s, PHM 1e+05 s (assumption; the anchor is the datasheet value at 1e4 s); the RAFS and PHM answers of Q4 rest on it.
+- **Clock drift-rate priors** (per second): USO 1.16e-17 (assumption), RAFS 1.16e-18 (assumption), CSAC 3.47e-16 and PHM 1.16e-20 (datasheet). They set the crosslink hold time, the 24 h error and the order of USO and CSAC (see the GNSS answer). The Safran RAFS datasheet gives a typical drift below 1e-10 per year (about 2.7e-13 per day), so the RAFS prior here is about 2.7 times optimistic: RAFS results at long ages (24 h error, crosslink hold time, which uses RAFS) are correspondingly optimistic. The crosslink hold time was recomputed with the datasheet value (5.0 d becomes 2.5 d for S-ELFO, see the hold-time answer); the other RAFS runs were not repeated.
+- **RAFS and PHM crossover time** between white and random-walk frequency noise: RAFS 1e+05 s, PHM 1e+05 s (assumption; the anchor is the datasheet value at 1e4 s); the RAFS and PHM cadence answers rest on it.
 - **GPS errors** (A2): orbit 0.5 m per axis, isotropic, clock 1.5 ns (assumptions); transmit pattern read by eye from plots (side-lobe results about 3 dB); the A2 link budget is the nominal one or a 10 dB shortfall.
 - **EOP sigma** 0.07, 0.07, 0.345 mas (unverified, secondary); **SRP scale prior** 0.2 (assumption).
 - **No light time** (instantaneous geometry), **one data cutoff and one constellation phase** (each headline number is one phase of the six satellites; no variation over cutoffs), **fixed epoch** 2026-03-01 00:00 TDB, consider parameters **constant over the arc**, upload represented only as an age window, white measurement noise with assumed sigmas.
@@ -198,5 +208,5 @@ Missing from the error model: troposphere, ionosphere and plasma delays, the Sha
 - **Crosslink-only observability and hold time** (`scripts/crosslink_observability.py`): [crosslink_observability/crosslink_observability.md](crosslink_observability/crosslink_observability.md); figures: [crosslink_observability/hold_time.png](crosslink_observability/hold_time.png), [crosslink_observability/nrho_trajectory.png](crosslink_observability/nrho_trajectory.png), [crosslink_observability/singular_values.png](crosslink_observability/singular_values.png)
 - **Design comparison** (`scripts/error_budget.py`): [design_comparison/design_comparison.md](design_comparison/design_comparison.md), [design_comparison/commentary.md](design_comparison/commentary.md)
 
-Machine-readable outputs: [clock_cadence/atlas_comparison.json](clock_cadence/atlas_comparison.json), [clock_cadence/cadence_stats.json](clock_cadence/cadence_stats.json), [clock_cadence/max_cadence.json](clock_cadence/max_cadence.json), [crosslink_observability/hold.json](crosslink_observability/hold.json), [crosslink_observability/nrho_placement.json](crosslink_observability/nrho_placement.json), [crosslink_observability/observability.json](crosslink_observability/observability.json), [crosslink_observability/step_check.json](crosslink_observability/step_check.json), [error_budget/error_budget.json](error_budget/error_budget.json), [frames_time/frames_time.json](frames_time/frames_time.json), [scenario/proxy_de421_de440.json](scenario/proxy_de421_de440.json), [sise_vs_age/h1_no_ephemeris.json](sise_vs_age/h1_no_ephemeris.json), [sise_vs_age/sise_vs_age.json](sise_vs_age/sise_vs_age.json).
+Machine-readable outputs: [clock_cadence/atlas_comparison.json](clock_cadence/atlas_comparison.json), [clock_cadence/cadence_stats.json](clock_cadence/cadence_stats.json), [clock_cadence/max_cadence.json](clock_cadence/max_cadence.json), [crosslink_observability/hold.json](crosslink_observability/hold.json), [crosslink_observability/nrho_placement.json](crosslink_observability/nrho_placement.json), [crosslink_observability/observability.json](crosslink_observability/observability.json), [crosslink_observability/step_check.json](crosslink_observability/step_check.json), [error_budget/error_budget.json](error_budget/error_budget.json), [frames_time/frames_time.json](frames_time/frames_time.json), [scenario/proxy_de421_de440.json](scenario/proxy_de421_de440.json), [sise_vs_age/a1_without_ephemeris.json](sise_vs_age/a1_without_ephemeris.json), [sise_vs_age/sise_vs_age.json](sise_vs_age/sise_vs_age.json).
 

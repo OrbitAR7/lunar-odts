@@ -1,6 +1,6 @@
 # Crosslink-only observability and hold time
 
-Question: how long can the constellation hold a given SISE on inter-satellite links alone, and which directions are weakly observable (hypothesis H4)? Six satellites per design, epoch 2026-03-01 00:00 TDB, filter model degree 20 + Earth + Sun + SRP + solid tide. Everything is linear covariance analysis about the reference trajectories (no data are simulated).
+Question: how long can the constellation hold a given SISE on inter-satellite links alone, and which directions are weakly observable? The expectation was that a few weakly observable directions set the hold time. Six satellites per design, epoch 2026-03-01 00:00 TDB, filter model degree 20 + Earth + Sun + SRP + solid tide. Everything is linear covariance analysis about the reference trajectories (no data are simulated).
 
 ## a. Observability against arc length (A3 only)
 
@@ -322,7 +322,7 @@ Consider groups: RMS position error (mean over the six satellites) at age 24 h, 
 
 Clock error (c dt, RMS over satellites) by group at age 24 h, first -> last cutoff [m] (full / common offset removed): gravity_commission 0.00->0.00 / 0.00->0.00, gravity_omission 0.00->0.00 / 0.00->0.00, lunar_ephemeris 0.00->0.00 / 0.00->0.00, lunar_orientation 0.00->0.00 / 0.00->0.00, stations 0.00->0.00 / 0.00->0.00, eop 0.00->0.00 / 0.00->0.00, range_bias 0.00->0.00 / 0.00->0.00, tide 0.00->0.00 / 0.00->0.00, clock_model 3.08->120.90 / 2.77->2.81.
 
-## Answer to Q3 and H4
+## Answer: how long crosslinks alone hold the SISE
 
 **Directions.** Besides the two exact datum zeros (common clock phase and frequency, which no crosslink can ever observe: relative singular values <= 3e-16), the three weakest orbit directions of both designs are rigid rotations of the whole constellation about the Moon: at least 0.990 of each lies in the rotation subspace for arcs of 1-4 d (S-ELFO 14 d: 0.984); they are separated from the fourth direction by a factor 20 (S-ELFO, 1 d). They are made observable only by the dynamics (the singular values are ~0.1 at 6 h and grow as about the 3.7th power of the arc), the effect behind the Hill and Born (2007) proposal (their paper was not read here); with ideal dynamics and 0.3 m crosslinks the implied rotation sigma (rms of three axes) is 173 urad (3410 m) at 6 h, 1.11 urad (22 m) at 1 d, 0.075 urad (1.5 m) at 2 d and 1.01 nrad (1.8 cm) at 14 d (S-ELFO). So the directions are very weak on arcs shorter than about a day and well observed beyond a few days; this is an ideal-model result (no model error, no process noise, no prior).
 
@@ -332,5 +332,5 @@ Clock error (c dt, RMS over satellites) by group at age 24 h, first -> last cuto
 
 **Drift-rate sensitivity.** The RAFS drift-rate prior of 1e-13 per day is an assumption; the Safran datasheet gives a typical drift below 1e-10 per year (2.74e-13 per day, 2.738 times larger). The drift-rate group enters the consider covariance only through its own term, so one filter run per design gives both priors exactly (no NRHO link). With the datasheet value the hold time is 2.5 d (S-ELFO) and 2.5 d (CLFO), against 5.0 d and 5.0 d with the assumed prior in the same run.
 
-**H4** is therefore only partly supported. The directions that crosslinks cannot observe by themselves exist and are rotations (plus the common clock), but the hold time found here is not set by them: for positioning users the error does not grow at all within 14 d in this model (the rotations are determined by the dynamics to centimetres after the first days, and the A1 data fix the absolute frame at the start), and for timing users it is set by the unobservable common clock rate and its assumed drift. The conclusion depends on the dynamics being correct (the consider groups include only the gravity, ephemeris, orientation, tide, SRP and station terms of the scenario module; constant over the arc) and on the 1e-13 per day clock drift-rate assumption.
+**The expectation that a few weakly observable directions set the hold time is therefore only partly supported.** The directions that crosslinks cannot observe by themselves exist and are rotations (plus the common clock), but the hold time found here is not set by them: for positioning users the error does not grow at all within 14 d in this model (the rotations are determined by the dynamics to centimetres after the first days, and the A1 data fix the absolute frame at the start), and for timing users it is set by the unobservable common clock rate and its assumed drift. The conclusion depends on the dynamics being correct (the consider groups include only the gravity, ephemeris, orientation, tide, SRP and station terms of the scenario module; constant over the arc) and on the 1e-13 per day clock drift-rate assumption.
 

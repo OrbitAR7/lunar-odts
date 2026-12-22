@@ -868,12 +868,12 @@ def write_markdown(R, quick):
         s = r["designs"]["s_elfo"]["cases"]
         before = s["1_omit_before_fit|0"]["day0"]["p95_pos_m"]
         after = {h: s[f"2_omit_after_fit_closed_form|{h}"]["day0"]["p95_pos_m"] for h in INTERVALS_H}
-        w(f"**H5.** Before any fit the omitted term is {before:.1f} m (95th pct, S-ELFO; amplitude 2 sqrt(mu a) e/c^2 = {max(r['designs']['s_elfo']['term_amplitude_m_per_sat_day0']):.1f} m): "
-          f"tens of metres, so H5 holds before the fit. After the clock polynomial of each message interval absorbs what it can, the error is "
+        w(f"**Periodic relativistic clock term.** Before any fit the omitted term is {before:.1f} m (95th pct, S-ELFO; amplitude 2 sqrt(mu a) e/c^2 = {max(r['designs']['s_elfo']['term_amplitude_m_per_sat_day0']):.1f} m): "
+          f"tens of metres, so the expected cost of tens of metres holds before the fit. After the clock polynomial of each message interval absorbs what it can, the error is "
           + ", ".join(f"{after[h]:.2g} m ({h} h)" for h in INTERVALS_H)
           + (": tens of metres no longer holds for any interval of 6 h or less." if max(after.values()) < 10 else ": partly still above 10 m.")
           + f" CLFO: {r['designs']['clfo']['cases']['1_omit_before_fit|0']['day0']['p95_pos_m']:.3f} m before the fit (its eccentricity is 0 to 0.002). "
-          "H5 as stated (an error of tens of metres) therefore describes the unfitted term; an operator whose message clock polynomial is fitted to data containing the term "
+          "The expectation as stated (an error of tens of metres) therefore describes the unfitted term; an operator whose message clock polynomial is fitted to data containing the term "
           "(clock estimated from the data) never broadcasts that error, within the interval-dependent residual above. Simplification: the estimation of the clock itself "
           "(the filter would put the unmodelled term into the orbit and clock estimates) is not simulated; only the message-fit stage is.")
         w("")
@@ -948,7 +948,7 @@ def write_markdown(R, quick):
     if "b" in R and "c" in R and "a1" in R:
         b = R["b"]["designs"]
         a1 = R["a1"]["epoch1"]["designs"]
-        ans.append(f"**Q2 (how much SISE comes from frame, ephemeris and time-scale errors).** Confusing ME with PA is by far the largest: SISE_pos 95th percentile {b['s_elfo']['sise_pos_day0_p95_m']:.0f} m (S-ELFO) "
+        ans.append(f"**How much SISE comes from frame, ephemeris and time-scale errors.** Confusing ME with PA is by far the largest: SISE_pos 95th percentile {b['s_elfo']['sise_pos_day0_p95_m']:.0f} m (S-ELFO) "
                    f"and {b['clfo']['sise_pos_day0_p95_m']:.0f} m (CLFO), 875 m at the surface; it is a blunder, not a modelling error, and is avoided by stating the frame. "
                    f"The DE421-against-DE440 proxy for orientation error moves a satellite by {a1['s_elfo']['sat_pa_displacement_m']['p95']:.1f} m (S-ELFO) and "
                    f"{a1['clfo']['sat_pa_displacement_m']['p95']:.1f} m (CLFO) when it is expressed in a body-fixed frame (95th pct) and a polar station by "
@@ -968,7 +968,7 @@ def write_markdown(R, quick):
             txt.append(f"{arch}: time-varying {d['time_varying_all']['p95']:.3g} m, constant mean offset {d['constant_mean_all']['p95']:.3g} m, "
                        f"estimation-only (P_x) {c['estimation_only_x']:.3g} m, consider-covariance total {c['consider_total_with_rep']:.3g} m, "
                        f"constant-offset proxy groups {c.get('proxy_groups_only_cov', float('nan')):.3g} m")
-        ans.append("**H3 (frame and ephemeris errors contribute metres, comparable to the estimated-state error for the best architectures).** SISE_pos 95th percentile "
+        ans.append("**Expected: frame and ephemeris errors contribute metres, comparable to the estimated-state error for the best architectures.** SISE_pos 95th percentile "
                    "(S-ELFO, RAFS) caused by the DE421 model difference alone, through orbit determination: " + "; ".join(txt) + ". "
                    "Ratio of the time-varying deterministic SISE to the estimation-only SISE: "
                    + ", ".join(f"{arch} {R['a2']['archs'][arch]['deterministic']['pos']['time_varying_all']['p95'] / R['a2']['archs'][arch]['covariance']['pos']['estimation_only_x']:.2f}"
@@ -981,7 +981,7 @@ def write_markdown(R, quick):
                    f"is almost transverse to that line: along it {R['a2']['earth_line_projection']['true_offset_along_line_rms_m']:.3f} m rms of {R['a2']['earth_line_projection']['offset_norm_m'][1]:.2f} m; "
                    f"but the Earth direction turns {R['a2']['earth_line_projection']['earth_direction_turn_deg']:.0f} degrees in 4 days in J2000 axes, so the fixed arc-mean vector "
                    f"({R['a2']['earth_line_projection']['mean_norm_m']:.2f} m) has {R['a2']['earth_line_projection']['mean_along_line_rms_m']:.2f} m rms along the line. The errors scale with these line-of-sight components "
-                   "(a few times them), not with the offset norm. H3 (metres) is therefore supported for the frame effects of part b and part a(i) in a body-fixed frame (5 to 15 m), "
+                   "(a few times them), not with the offset norm. The expectation of metres is therefore supported for the frame effects of part b and part a(i) in a body-fixed frame (5 to 15 m), "
                    "and for the constant-offset proxy, and contradicted at the decimetre level for the orbit-determination equivalent of the DE421-against-DE440 difference. The DE421 "
                    "difference is a proxy and is probably pessimistic for the error of DE440 today.")
     for t in ans:

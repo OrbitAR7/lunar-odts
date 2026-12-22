@@ -2,7 +2,7 @@
 
 For each design (S-ELFO, CLFO) and architecture (A1, A2 at 0 and 10 dB shortfall, A3, A4, A1+A3, A2+A3, A3+A4, A1+A2+A3+A4; RAFS clocks)
 the standard scenario of :mod:`lunar_odts.scenario` is run (six satellites, 3 d of data, cutoff at its end, predictions 0..24 h, physical consider
-groups, default message), and in addition A2 with the USO, CSAC and PHM clock classes (H2), and A1+A2+A3+A4 with the lunar station
+groups, default message), and in addition A2 with the USO, CSAC and PHM clock classes (for the clock comparison), and A1+A2+A3+A4 with the lunar station
 considered instead of estimated (a sensitivity). Every run is stored (results/sise_vs_age/cache/*.npz, large, regenerable, not for version control) and
 reused by ``error_budget.py``.
 
@@ -10,7 +10,7 @@ Statistics (all from the stored covariances, no new random data except the sampl
 SISE_pos and SISE_vel 95th percentile of the time mixture over the six satellites, per 1 h age bin, pooled over ages [0, U) for an assumed upload
 every U = 6 h (headline), 10 h (ATLAS comparison), 12 h and 24 h; the line-of-sight versions for users of the south-polar cap (latitude <= -80 deg)
 and the whole Moon (5 degree elevation mask); the variance shares of position, clock and representation error; the position error in R, T, N
-components of the reference orbit at the cutoff, 6, 12 and 24 h and at perilune and apolune epochs (H1); the clock-class table of A2 (H2).
+components of the reference orbit at the cutoff, 6, 12 and 24 h and at perilune and apolune epochs; the clock-class table of A2.
 
 Run from the repository root: ``python3 scripts/sise_vs_age.py [--quick] [--force]``. Writes only under results/sise_vs_age/ (cache in results/sise_vs_age/cache).
 Progress goes to stderr. Deterministic.
@@ -228,7 +228,7 @@ def local_extrema(r):
     return mn, mx
 
 
-def h1_rtn(res, traj, ages_h, eccentric=True, parts=None):
+def rtn_by_age(res, traj, ages_h, eccentric=True, parts=None):
     """Position error in R, T, N [m] (consider covariance, and the filter covariance P_x alone) at the given ages (RMS over satellites),
     and at the perilune and apolune epochs found in the prediction window (RMS over those epochs)."""
     step = res.ages[1] - res.ages[0]
@@ -278,7 +278,7 @@ def analyse(res, traj, users, cfg, with_los=True):
         out["los"] = {}
         for u in [x for x in LOS_U if x <= hmax + 1e-9] + ([hmax] if hmax not in LOS_U else []):
             out["los"][f"U{u:g}"] = {k: los_stats(res, traj, users, k, u) for k in ("pos", "vel")}
-    out["rtn"] = h1_rtn(res, traj, [a for a in (0.0, 3.0, 6.0, 12.0, 24.0) if a <= hmax + 1e-9], eccentric=RO.reference_elements(res.meta["design"])[0][1] > 0.01)
+    out["rtn"] = rtn_by_age(res, traj, [a for a in (0.0, 3.0, 6.0, 12.0, 24.0) if a <= hmax + 1e-9], eccentric=RO.reference_elements(res.meta["design"])[0][1] > 0.01)
     return out
 
 
@@ -393,11 +393,11 @@ def build_md(cfg, A, design_info):
     return L
 
 
-def build_h1_md(cfg, A):
+def build_orbit_frame_md(cfg, A):
     L = []
     w = L.append
     hmax = cfg["predict_hours"]
-    w("## H1: A1 (Earth ground tracking), position error in the orbit frame\n")
+    w("## A1 (Earth ground tracking): position error in the orbit frame\n")
     w("Consider covariance P_con of the position, rotated to R (radial), T (transverse, N x R) and N (orbit normal) of the reference orbit at the epoch, "
       "RMS over the satellites [m]; the filter covariance P_x alone in parentheses. For an eccentric orbit T is not the velocity direction; at perilune "
       "and apolune it is (the flight path angle is zero there). The clock error is not in this table (A1 includes the ground time transfer).\n")
@@ -438,11 +438,11 @@ def build_h1_md(cfg, A):
     return L
 
 
-def build_h2_md(cfg, A):
+def build_gnss_clock_md(cfg, A):
     L = []
     w = L.append
     hmax = cfg["predict_hours"]
-    w("## H2: A2 (GPS L1 C/A at lunar distance) against clock class\n")
+    w("## A2 (GPS L1 C/A at lunar distance) against clock class\n")
     w("SISE_pos 95% pooled over ages [0, 6 h) [m] with the clock class of the satellites (two-state clocks, drift-rate consider prior per class, "
       "sources in `clocks.py` and the scenario report; the USO and RAFS drift rates are assumptions). Shares are fractions of the mean-square error; "
       "'clock limited' is reported when the clock-covariance fraction exceeds one half.\n")
@@ -531,7 +531,7 @@ def figures(cfg, A):
         for ext in ("png", "pdf"):
             fig.savefig(cfg["out"] / f"sise_{kind}_vs_age{cfg['tag']}.{ext}", dpi=150, bbox_inches="tight")
         plt.close(fig)
-    # H2 figure
+    # A2 clock-class figure
     fig, axs = plt.subplots(1, len(cfg["designs"]), figsize=(6.2 * len(cfg["designs"]), 4.0), squeeze=False)
     for ax, design in zip(axs[0], cfg["designs"]):
         for j, (arch, sf) in enumerate(CLOCK_ARCHS):
@@ -623,10 +623,10 @@ def main():
         res = get_result(cfg, design, "A1", 0.0, "rafs", "std")
         parts = ["x"] + [g for g in res.contrib if g != "lunar_ephemeris"]
         e = RO.reference_elements(design)[0][1] > 0.01
-        A[design]["A1"]["rafs"]["rtn_no_ephemeris"] = h1_rtn(res, get_trajectory(cfg, design), [a for a in (0.0, 3.0, 6.0, 12.0, 24.0) if a <= cfg["predict_hours"] + 1e-9], eccentric=e, parts=parts)
+        A[design]["A1"]["rafs"]["rtn_no_ephemeris"] = rtn_by_age(res, get_trajectory(cfg, design), [a for a in (0.0, 3.0, 6.0, 12.0, 24.0) if a <= cfg["predict_hours"] + 1e-9], eccentric=e, parts=parts)
     (cfg["out"] / f"sise_vs_age{cfg['tag']}.json").write_text(json.dumps({"config": {k: (str(v.relative_to(ROOT)) if isinstance(v, Path) else v) for k, v in cfg.items() if k not in ("archs",)},
                                                                   "archs": cfg["archs"], "design_info": info, "analysis": A}, indent=1))
-    md = build_md(cfg, A, info) + build_h1_md(cfg, A) + build_h2_md(cfg, A) + build_ref_md(cfg, A)
+    md = build_md(cfg, A, info) + build_orbit_frame_md(cfg, A) + build_gnss_clock_md(cfg, A) + build_ref_md(cfg, A)
     com = cfg["out"] / "commentary.md"
     if com.exists() and not cfg["quick"]:
         md += ["", com.read_text()]

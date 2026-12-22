@@ -765,7 +765,7 @@ def write_markdown():
     arcs = [a for a in next(iter(obs.values())) if not a.startswith("_")]
     w("# Crosslink-only observability and hold time\n")
     w("Question: how long can the constellation hold a given SISE on inter-satellite links alone, and which directions are weakly "
-      "observable (hypothesis H4)? Six satellites per design, epoch 2026-03-01 00:00 TDB, filter model degree 20 + Earth + Sun + SRP + solid tide. "
+      "observable? The expectation was that a few weakly observable directions set the hold time. Six satellites per design, epoch 2026-03-01 00:00 TDB, filter model degree 20 + Earth + Sun + SRP + solid tide. "
       "Everything is linear covariance analysis about the reference trajectories (no data are simulated).\n")
     w("## a. Observability against arc length (A3 only)\n")
     w("Setup: crosslink two-way range and two-way time transfer, 0.3 m each, 60 s grid, visibility as built (segment clears the Moon sphere + 50 km, "
@@ -876,7 +876,7 @@ def write_markdown():
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / "crosslink_observability.md").write_text("\n".join(L) + "\n")
         return
-    w("## Answer to Q3 and H4\n")
+    w("## Answer: how long crosslinks alone hold the SISE\n")
     se = obs["s_elfo_no_nrho"]
     sn = obs["s_elfo_nrho"]
     a1, a2, a14 = "1.0", "2.0", "14.0"
@@ -914,7 +914,7 @@ def write_markdown():
               f"so one filter run per design gives both priors exactly (no NRHO link). With the datasheet value the hold time is "
               f"{ht(ds['s_elfo']['datasheet']['hold_time_days'])} (S-ELFO) and {ht(ds['clfo']['datasheet']['hold_time_days'])} (CLFO), against "
               f"{ht(ds['s_elfo']['assumed']['hold_time_days'])} and {ht(ds['clfo']['assumed']['hold_time_days'])} with the assumed prior in the same run.\n")
-        w("**H4** is therefore only partly supported. The directions that crosslinks cannot observe by themselves exist and are rotations (plus the common clock), but the hold time found here "
+        w("**The expectation that a few weakly observable directions set the hold time is therefore only partly supported.** The directions that crosslinks cannot observe by themselves exist and are rotations (plus the common clock), but the hold time found here "
           "is not set by them: for positioning users the error does not grow at all within 14 d in this model (the rotations are determined by the dynamics to centimetres after the first days, and the "
           "A1 data fix the absolute frame at the start), and for timing users it is set by the unobservable common clock rate and its assumed drift. The conclusion depends on the dynamics being correct "
           "(the consider groups include only the gravity, ephemeris, orientation, tide, SRP and station terms of the scenario module; constant over the arc) and on the 1e-13 per day clock drift-rate assumption.\n")
