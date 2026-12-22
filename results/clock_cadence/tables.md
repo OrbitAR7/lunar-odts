@@ -1,6 +1,6 @@
 # Clock class against update cadence
 
-## S-ELFO A1+A3
+## S-ELFO, Earth + crosslinks
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -83,7 +83,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.0925 | 0.0146 | 2.55 | 0.544 | 0.0237 | 0.00802 | 2.61 |
 | phm | 24h | 0.136 | 0.0338 | 2.55 | 0.548 | 0.0239 | 0.0092 | 2.61 |
 
-## S-ELFO A1+A2+A3+A4
+## S-ELFO, Earth + GPS + crosslinks + lunar station
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -166,7 +166,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.0838 | 0.0136 | 2.7 | 0.0979 | 0.079 | 0.376 | 2.73 |
 | phm | 24h | 0.129 | 0.0326 | 2.7 | 0.0981 | 0.0793 | 0.38 | 2.74 |
 
-## S-ELFO A2+A3
+## S-ELFO, GPS + crosslinks
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -249,7 +249,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.178 | 0.0187 | 0.222 | 0.193 | 1.61 | 0.0174 | 1.65 |
 | phm | 24h | 0.211 | 0.0388 | 0.24 | 0.205 | 1.69 | 0.0182 | 1.74 |
 
-## S-ELFO A1
+## S-ELFO, Earth stations
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -332,7 +332,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.35 | 0.0205 | 3.64 | 1.52 | 0.104 | 0.0131 | 3.96 |
 | phm | 24h | 0.391 | 0.0421 | 3.58 | 1.44 | 0.1 | 0.0143 | 3.88 |
 
-## S-ELFO A1+A2+A3+A4, lunar station considered (sensitivity)
+## S-ELFO, Earth + GPS + crosslinks + lunar station, lunar station considered (sensitivity)
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -382,7 +382,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | rafs | 12h | 0.27 | 17.5 | 1.22 | 2.26 | 0.508 | 0.311 | 17.7 |
 | rafs | 24h | 0.485 | 17.7 | 3.07 | 2.26 | 0.514 | 0.32 | 18.1 |
 
-## CLFO A1+A3
+## CLFO, Earth + crosslinks
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -465,7 +465,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.0916 | 0.0148 | 0.596 | 0.307 | 0.0218 | 0.00468 | 0.677 |
 | phm | 24h | 0.136 | 0.0342 | 0.596 | 0.307 | 0.0218 | 0.00468 | 0.685 |
 
-## S-ELFO A1, ground time transfer 100 ns (sensitivity)
+## S-ELFO, Earth stations, ground time transfer 100 ns (sensitivity)
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -532,26 +532,26 @@ ATLAS (Sesta et al. 2025, NAVIGATION 72(2), Table 4 as recorded in the project n
 
 | architecture | clock | age at 2 mm/s [h] | age at 1 cm/s [h] | SISE_vel95 at age 0 [mm/s] | at 24 h [mm/s] | clock-only vel at age 4 h [mm/s] | orbit-only vel at age 4 h [mm/s] |
 |---|---|---|---|---|---|---|---|
-| s_elfo A1+A3 | uso | 10.45 | not reached within 25 h | 0.351 | 3.04 | 1.25 | 0.286 |
-| s_elfo A1+A3 | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.286 |
-| s_elfo A1+A3 | rafs | not reached within 25 h | not reached within 25 h | 0.282 | 0.291 | 0.0504 | 0.286 |
-| s_elfo A1+A3 | phm | not reached within 25 h | not reached within 25 h | 0.281 | 0.286 | 0.00211 | 0.286 |
-| s_elfo A1+A2+A3+A4 | uso | 10.47 | not reached within 25 h | 0.347 | 3.04 | 1.24 | 0.298 |
-| s_elfo A1+A2+A3+A4 | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.298 |
-| s_elfo A1+A2+A3+A4 | rafs | not reached within 25 h | not reached within 25 h | 0.294 | 0.302 | 0.05 | 0.299 |
-| s_elfo A1+A2+A3+A4 | phm | not reached within 25 h | not reached within 25 h | 0.293 | 0.298 | 0.00209 | 0.299 |
-| s_elfo A2+A3 | uso | 10.19 | not reached within 25 h | 0.437 | 3.06 | 1.29 | 0.022 |
-| s_elfo A2+A3 | csac | already at age 0 | 9.13 | 2.68 | 21 | 6.07 | 0.0227 |
-| s_elfo A2+A3 | rafs | not reached within 25 h | not reached within 25 h | 0.0473 | 0.103 | 0.0539 | 0.0233 |
-| s_elfo A2+A3 | phm | not reached within 25 h | not reached within 25 h | 0.0248 | 0.0255 | 0.0136 | 0.0236 |
-| s_elfo A1 | uso | 7.64 | not reached within 25 h | 1.1 | 3.23 | 1.54 | 0.6 |
-| s_elfo A1 | csac | already at age 0 | 6.89 | 4.9 | 22.6 | 7.85 | 0.6 |
-| s_elfo A1 | rafs | not reached within 25 h | not reached within 25 h | 0.488 | 0.588 | 0.0563 | 0.6 |
-| s_elfo A1 | phm | not reached within 25 h | not reached within 25 h | 0.487 | 0.585 | 0.00232 | 0.6 |
-| clfo A1+A3 | uso | 10.46 | not reached within 25 h | 0.32 | 3.04 | 1.25 | 0.211 |
-| clfo A1+A3 | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.211 |
-| clfo A1+A3 | rafs | not reached within 25 h | not reached within 25 h | 0.208 | 0.214 | 0.0505 | 0.211 |
-| clfo A1+A3 | phm | not reached within 25 h | not reached within 25 h | 0.207 | 0.207 | 0.00213 | 0.211 |
-| s_elfo A1 tt 100 ns | rafs | not reached within 25 h | not reached within 25 h | 0.49 | 0.592 | 0.115 | 0.6 |
-| s_elfo A1 tt 100 ns | uso | 4.77 | not reached within 25 h | 1.47 | 3.41 | 1.86 | 0.6 |
+| S-ELFO, Earth + crosslinks | uso | 10.45 | not reached within 25 h | 0.351 | 3.04 | 1.25 | 0.286 |
+| S-ELFO, Earth + crosslinks | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.286 |
+| S-ELFO, Earth + crosslinks | rafs | not reached within 25 h | not reached within 25 h | 0.282 | 0.291 | 0.0504 | 0.286 |
+| S-ELFO, Earth + crosslinks | phm | not reached within 25 h | not reached within 25 h | 0.281 | 0.286 | 0.00211 | 0.286 |
+| S-ELFO, Earth + GPS + crosslinks + lunar station | uso | 10.47 | not reached within 25 h | 0.347 | 3.04 | 1.24 | 0.298 |
+| S-ELFO, Earth + GPS + crosslinks + lunar station | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.298 |
+| S-ELFO, Earth + GPS + crosslinks + lunar station | rafs | not reached within 25 h | not reached within 25 h | 0.294 | 0.302 | 0.05 | 0.299 |
+| S-ELFO, Earth + GPS + crosslinks + lunar station | phm | not reached within 25 h | not reached within 25 h | 0.293 | 0.298 | 0.00209 | 0.299 |
+| S-ELFO, GPS + crosslinks | uso | 10.19 | not reached within 25 h | 0.437 | 3.06 | 1.29 | 0.022 |
+| S-ELFO, GPS + crosslinks | csac | already at age 0 | 9.13 | 2.68 | 21 | 6.07 | 0.0227 |
+| S-ELFO, GPS + crosslinks | rafs | not reached within 25 h | not reached within 25 h | 0.0473 | 0.103 | 0.0539 | 0.0233 |
+| S-ELFO, GPS + crosslinks | phm | not reached within 25 h | not reached within 25 h | 0.0248 | 0.0255 | 0.0136 | 0.0236 |
+| S-ELFO, Earth stations | uso | 7.64 | not reached within 25 h | 1.1 | 3.23 | 1.54 | 0.6 |
+| S-ELFO, Earth stations | csac | already at age 0 | 6.89 | 4.9 | 22.6 | 7.85 | 0.6 |
+| S-ELFO, Earth stations | rafs | not reached within 25 h | not reached within 25 h | 0.488 | 0.588 | 0.0563 | 0.6 |
+| S-ELFO, Earth stations | phm | not reached within 25 h | not reached within 25 h | 0.487 | 0.585 | 0.00232 | 0.6 |
+| CLFO, Earth + crosslinks | uso | 10.46 | not reached within 25 h | 0.32 | 3.04 | 1.25 | 0.211 |
+| CLFO, Earth + crosslinks | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.211 |
+| CLFO, Earth + crosslinks | rafs | not reached within 25 h | not reached within 25 h | 0.208 | 0.214 | 0.0505 | 0.211 |
+| CLFO, Earth + crosslinks | phm | not reached within 25 h | not reached within 25 h | 0.207 | 0.207 | 0.00213 | 0.211 |
+| S-ELFO, Earth stations tt 100 ns | rafs | not reached within 25 h | not reached within 25 h | 0.49 | 0.592 | 0.115 | 0.6 |
+| S-ELFO, Earth stations tt 100 ns | uso | 4.77 | not reached within 25 h | 1.47 | 3.41 | 1.86 | 0.6 |
 

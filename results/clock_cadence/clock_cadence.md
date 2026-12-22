@@ -4,48 +4,48 @@ Script: `python3 scripts/clock_cadence.py [--quick]` (full mode about 3 h with 2
 
 ## Set-up (what was computed)
 
-- Six satellites of S-ELFO (and CLFO for A1+A3), one continuous square-root filter per (architecture, clock class) over a 3-day convergence arc plus a 24 h window; cutoffs every 2 h at 72, 74, ..., 94 h (12 cutoffs); covariance prediction to 25 h of age from each; the Chebyshev message of the scenario module (S-ELFO T = 1 h, N = 16; CLFO T = 1 h, N = 6) is included as a deterministic representation error. Consider groups, sigmas and their sources: scenario module (physical groups). Lunar station position estimated (default), its range bias considered.
-- Cadence U and latency L: the message in use has age uniform on [L, L + U) (`odts.upload_schedule`); SISE_pos and SISE_vel are the 95th percentile of the time mixture over those ages, all six satellites and all 12 cutoffs (sampling estimator, standard error at most 0.26 % of the value in any table entry; e.g. 5.719 +- 0.004 m for RAFS, A1+A3, U = 24 h). SISE_pos is the norm of (r, c b), SISE_vel the norm of (v, c d), as in the scenario module.
+- Six satellites of S-ELFO (and CLFO for Earth + crosslinks), one continuous square-root filter per (architecture, clock class) over a 3-day convergence arc plus a 24 h window; cutoffs every 2 h at 72, 74, ..., 94 h (12 cutoffs); covariance prediction to 25 h of age from each; the Chebyshev message of the scenario module (S-ELFO T = 1 h, N = 16; CLFO T = 1 h, N = 6) is included as a deterministic representation error. Consider groups, sigmas and their sources: scenario module (physical groups). Lunar station position estimated (default), its range bias considered.
+- Cadence U and latency L: the message in use has age uniform on [L, L + U) (`odts.upload_schedule`); SISE_pos and SISE_vel are the 95th percentile of the time mixture over those ages, all six satellites and all 12 cutoffs (sampling estimator, standard error at most 0.26 % of the value in any table entry; e.g. 5.719 +- 0.004 m for RAFS, Earth + crosslinks, U = 24 h). SISE_pos is the norm of (r, c b), SISE_vel the norm of (v, c d), as in the scenario module.
 - Maximum cadence U: the largest tested U in 1, 2, 3, 4, 6, 8, 12, 24 h such that it and every smaller tested U meet the limit. "24 h (all tested)" is a lower bound: longer cadences were not run.
 
 ## Short answer: which clock class for which cadence
 
 Under the physical-sigma assumptions of the scenario module, the clock sets the limit for USO and CSAC and does not for RAFS and PHM.
 
-- 40 m and 1 cm/s (the TBC LunaNet values), S-ELFO, A1+A3, A1+A2+A3+A4 and A2+A3, CLFO A1+A3 alike: USO 12 h at L = 0 and L = 1 h (position-limited: 31 m at U = 12 h, 87 m at 24 h; velocity 2.3 mm/s at 24 h); CSAC 4 h at L = 0, 2 h at L = 1 h (position at U = 4 h: 38.6 m); RAFS and PHM meet both at every tested cadence including U = 24 h (RAFS 5.7 m / 0.29 mm/s for A1+A3, PHM 5.1 m), so their maximum is "> 24 h" within what was tested. The velocity limit of 1 cm/s never binds: for CSAC it alone would allow 12 h (8 h for A1), the position limit allows 4 h (none for A1).
-- 20 m: USO 8 h (L = 0) or 6 h (L = 1 h); CSAC 2 h (L = 0) or none (L = 1 h: 22.3 m already at U = 1 h); RAFS, PHM > 24 h. Ground-only A1: USO 4 h (3 h at L = 1 h), CSAC none, RAFS and PHM > 24 h.
-- Ground tracking alone (A1) is worse than with crosslinks: for A1 the USO maximum for 40 m is 8 h and CSAC has none (58 m at U = 1 h), because the clock is observed only during the passes (8 h per satellite and day) and a free-running CSAC drifts away in between.
-- Clock/orbit split at the critical cadence (tables "critical U"): for USO and CSAC the position SISE is entirely the clock (87.3 of 87.3 m clock-only for USO A1+A3 at U = 24 h; orbit-only 5.1 m); for RAFS A1+A3 at U = 24 h the clock-only value is 3.6 m against 5.1 m orbit-only and 5.7 m total, so the orbit/consider floor (lunar-ephemeris proxy, range bias) sets the SISE, not the clock. For PHM the clock part is 0.16 m.
+- 40 m and 1 cm/s (the TBC LunaNet values), S-ELFO with Earth + crosslinks, all four links and GPS + crosslinks, CLFO with Earth + crosslinks alike: USO 12 h at L = 0 and L = 1 h (position-limited: 31 m at U = 12 h, 87 m at 24 h; velocity 2.3 mm/s at 24 h); CSAC 4 h at L = 0, 2 h at L = 1 h (position at U = 4 h: 38.6 m); RAFS and PHM meet both at every tested cadence including U = 24 h (RAFS 5.7 m / 0.29 mm/s for Earth + crosslinks, PHM 5.1 m), so their maximum is "> 24 h" within what was tested. The velocity limit of 1 cm/s never binds: for CSAC it alone would allow 12 h (8 h for Earth stations alone), the position limit allows 4 h (none for Earth stations alone).
+- 20 m: USO 8 h (L = 0) or 6 h (L = 1 h); CSAC 2 h (L = 0) or none (L = 1 h: 22.3 m already at U = 1 h); RAFS, PHM > 24 h. Earth stations alone: USO 4 h (3 h at L = 1 h), CSAC none, RAFS and PHM > 24 h.
+- Ground tracking alone (Earth stations) is worse than with crosslinks: there the USO maximum for 40 m is 8 h and CSAC has none (58 m at U = 1 h), because the clock is observed only during the passes (8 h per satellite and day) and a free-running CSAC drifts away in between.
+- Clock/orbit split at the critical cadence (tables "critical U"): for USO and CSAC the position SISE is entirely the clock (87.3 of 87.3 m clock-only for USO, Earth + crosslinks, at U = 24 h; orbit-only 5.1 m); for RAFS, Earth + crosslinks, at U = 24 h the clock-only value is 3.6 m against 5.1 m orbit-only and 5.7 m total, so the orbit/consider floor (lunar-ephemeris proxy, range bias) sets the SISE, not the clock. For PHM the clock part is 0.16 m.
 - The RAFS and PHM results rest on the assumed crossover time of 1e5 s of docs/models.md (the anchor is only the datasheet value at 1e4 s) and, for the clock drift-rate prior, on the RAFS value 1e-13/day, an assumption. The CSAC and USO results rest on datasheet-anchored ADEV up to 1e3 s and the same crossover rule (USO: GRAIL "below 1e-13 over 1 to 100 s", secondary). A different long-term behaviour changes the RAFS and PHM answer first.
-- The floor values (5.1 m for A1+A3, 3.1 m for A2+A3, 1.4 m for CLFO A1+A3, 8 m for A1) are consider-parameter driven (lunar ephemeris proxy DE421-DE440, range bias 1 m) and therefore carry the assumptions in the scenario report. A2+A3 at 0 dB shortfall has no ground range bias and a small orbit part (0.35 m orbit-only), which is why its RAFS SISE (3.1 to 4.8 m) is clock-dominated.
+- The floor values (5.1 m for Earth + crosslinks, 3.1 m for GPS + crosslinks, 1.4 m for CLFO with Earth + crosslinks, 8 m for Earth stations alone) are consider-parameter driven (lunar ephemeris proxy DE421-DE440, range bias 1 m) and therefore carry the assumptions in the scenario report. GPS + crosslinks at 0 dB shortfall has no ground range bias and a small orbit part (0.35 m orbit-only), which is why its RAFS SISE (3.1 to 4.8 m) is clock-dominated.
 
 ## Sensitivities
 
-- Lunar station considered instead of estimated (A1+A2+A3+A4, RAFS): SISE_pos 37.2 m at every cadence (against 5.3 to 5.9 m), SISE_vel 1.9 mm/s (against 0.30), purely orbit-driven. Not a result about clocks; it shows how much the answer for the four-link architecture depends on the lunar-station treatment (the scenario report's finding).
-- Ground time transfer 100 ns instead of 1 ns (A1): RAFS barely changes (position 8.7 to 13.4 m, velocity 0.48 to 0.55 mm/s); USO worsens (maximum cadence for 40 m 6 h at L = 0 against 8 h; age at 2 mm/s 4.8 h against 7.6 h).
-- Differences between A1+A3 and A1+A2+A3+A4 are small (position floor 5.1 against 5.3 m): the lunar-station and GPS links add little to the clock question here.
+- Lunar station considered instead of estimated (all four links, RAFS): SISE_pos 37.2 m at every cadence (against 5.3 to 5.9 m), SISE_vel 1.9 mm/s (against 0.30), purely orbit-driven. Not a result about clocks; it shows how much the answer for the four-link architecture depends on the lunar-station treatment (the scenario report's finding).
+- Ground time transfer 100 ns instead of 1 ns (Earth stations): RAFS barely changes (position 8.7 to 13.4 m, velocity 0.48 to 0.55 mm/s); USO worsens (maximum cadence for 40 m 6 h at L = 0 against 8 h; age at 2 mm/s 4.8 h against 7.6 h).
+- Differences between Earth + crosslinks and all four links are small (position floor 5.1 against 5.3 m): the lunar-station and GPS links add little to the clock question here.
 
 ## Comparison with ATLAS Table 4
 
-ATLAS (Sesta et al. 2025, NAVIGATION 72(2); values as recorded in the project notes, not re-read): velocity SISE of 2 mm/s needs a data age of 4 h (RAFS), 3 h 15 min (miniRAFS), 2 h 15 min (USO). This study's age at which SISE_vel 95% (single message age, no latency, message error included) first reaches 2 mm/s, ground-only A1 (the ATLAS-like case), S-ELFO:
+ATLAS (Sesta et al. 2025, NAVIGATION 72(2); values as recorded in the project notes, not re-read): velocity SISE of 2 mm/s needs a data age of 4 h (RAFS), 3 h 15 min (miniRAFS), 2 h 15 min (USO). This study's age at which SISE_vel 95% (single message age, no latency, message error included) first reaches 2 mm/s, Earth stations alone (the ATLAS-like case), S-ELFO:
 
-| clock | ATLAS | this study A1 | this study A1 with 100 ns time transfer | this study A1+A3 |
+| clock | ATLAS | this study, Earth stations | this study, Earth stations with 100 ns time transfer | this study, Earth + crosslinks |
 |---|---|---|---|---|
 | USO | 2.25 h | 7.64 h (factor 3.4 larger) | 4.77 h (factor 2.1) | 10.45 h (factor 4.6) |
 | RAFS | 4 h | not reached in 25 h (0.49 mm/s at age 0, 0.59 at 24 h) | not reached | not reached (0.28 to 0.29 mm/s) |
 | miniRAFS | 3.25 h | no such class | | |
 
-Differences are larger than a factor of three for USO (3.4 and 4.6) and for RAFS (no crossing against 4 h; the SISE_vel never exceeds 0.6 mm/s). Reasons I can test: (i) the orbit-only velocity error is flat at 0.52 to 0.6 mm/s (A1) and the clock drift error of RAFS is only 0.06 mm/s at 4 h in A1, so with RAFS the velocity SISE never approaches 2 mm/s here; for ATLAS the clock term at 4 h must be about 2 mm/s, i.e. a fractional-frequency error of about 7e-12, about 200 times the RAFS datasheet ADEV at 1e4 s (3e-14) that docs/models.md uses. (ii) A coarser time transfer (100 ns) does reduce the USO age to 4.8 h (factor 2.1), but leaves RAFS unchanged, so it does not close the RAFS gap. Reasons I cannot test: ATLAS's time-synchronisation accuracy and update arrangement (not found in the text read), whether its "data age" and its velocity SISE are defined as here, a larger clock-frequency uncertainty from the clock model in ATLAS (Fig. 7 curves from datasheets without numbers), and ATLAS's orbit-determination noise. Nothing here supports a claim that either result is wrong; the gap for RAFS in particular is unexplained and is reported as such. The ratio RAFS/USO of the age is 1.8 in ATLAS and larger than 3 here.
+Differences are larger than a factor of three for USO (3.4 and 4.6) and for RAFS (no crossing against 4 h; the SISE_vel never exceeds 0.6 mm/s). Reasons I can test: (i) the orbit-only velocity error is flat at 0.52 to 0.6 mm/s (Earth stations) and the clock drift error of RAFS is only 0.06 mm/s at 4 h with Earth stations, so with RAFS the velocity SISE never approaches 2 mm/s here; for ATLAS the clock term at 4 h must be about 2 mm/s, i.e. a fractional-frequency error of about 7e-12, about 200 times the RAFS datasheet ADEV at 1e4 s (3e-14) that docs/models.md uses. (ii) A coarser time transfer (100 ns) does reduce the USO age to 4.8 h (factor 2.1), but leaves RAFS unchanged, so it does not close the RAFS gap. Reasons I cannot test: ATLAS's time-synchronisation accuracy and update arrangement (not found in the text read), whether its "data age" and its velocity SISE are defined as here, a larger clock-frequency uncertainty from the clock model in ATLAS (Fig. 7 curves from datasheets without numbers), and ATLAS's orbit-determination noise. Nothing here supports a claim that either result is wrong; the gap for RAFS in particular is unexplained and is reported as such. The ratio RAFS/USO of the age is 1.8 in ATLAS and larger than 3 here.
 
 ## Simplifications next to the results
 
-1. Stationary window: message cutoffs are sampled every 2 h inside the 24 h window (72 to 94 h), not at multiples of U, so the result is averaged over the upload phase; a first USO A1+A3 run with hourly cutoffs took 683 s and a 3.9 GB main process, so 2 h spacing was used; that USO A1+A3 run was first made hourly and reduced to every second cutoff, which gives identical numbers for the kept cutoffs.
+1. Stationary window: message cutoffs are sampled every 2 h inside the 24 h window (72 to 94 h), not at multiples of U, so the result is averaged over the upload phase; a first USO, Earth + crosslinks, run with hourly cutoffs took 683 s and a 3.9 GB main process, so 2 h spacing was used; that USO, Earth + crosslinks, run was first made hourly and reduced to every second cutoff, which gives identical numbers for the kept cutoffs.
 2. Ages are on a 5 min grid (every fifth step of the 60 s grid); single-age curves use a 15 min grid.
 3. SISE percentiles are sampled (about 1.5e6 draws per entry) rather than Imhof-exact; the scenario module checked the sampler against the exact value within 0.02 to 0.03 m. The quoted standard error is the independent-sample value.
 4. The clock-only and orbit-only SISE are the 95th percentiles of the 4-vector with the other components removed, not parts of an additive split.
 5. Consider parameters are constant over the arc; measurement noise white; the clock drift-rate prior is part of the consider terms; CSAC and USO/RAFS drift-rate priors per the scenario report (USO and RAFS assumed).
 6. The user's latency is a delay of the message only; the filter data cutoff is the message cutoff.
-7. A message is as large as the default Chebyshev message; its representation error is at most 0.48 mm in position and 94 um/s in velocity (A1+A3, RAFS) and does not affect any table value in the digits shown.
+7. A message is as large as the default Chebyshev message; its representation error is at most 0.48 mm in position and 94 um/s in velocity (Earth + crosslinks, RAFS) and does not affect any table value in the digits shown.
 8. The lunar station is estimated by default; the ground time transfer is 1 ns (assumption); the DSN range bias 1 m, the lunar ephemeris proxy and the GPS sigmas are the scenario assumptions listed in docs/models.md (Experiments chapter, consider-sigma table).
 
 ## Figures
@@ -54,7 +54,7 @@ Differences are larger than a factor of three for USO (3.4 and 4.6) and for RAFS
 
 # Tables (generated)
 
-## S-ELFO A1+A3
+## S-ELFO, Earth + crosslinks
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -137,7 +137,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.0925 | 0.0146 | 2.55 | 0.544 | 0.0237 | 0.00802 | 2.61 |
 | phm | 24h | 0.136 | 0.0338 | 2.55 | 0.548 | 0.0239 | 0.0092 | 2.61 |
 
-## S-ELFO A1+A2+A3+A4
+## S-ELFO, Earth + GPS + crosslinks + lunar station
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -220,7 +220,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.0838 | 0.0136 | 2.7 | 0.0979 | 0.079 | 0.376 | 2.73 |
 | phm | 24h | 0.129 | 0.0326 | 2.7 | 0.0981 | 0.0793 | 0.38 | 2.74 |
 
-## S-ELFO A2+A3
+## S-ELFO, GPS + crosslinks
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -303,7 +303,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.178 | 0.0187 | 0.222 | 0.193 | 1.61 | 0.0174 | 1.65 |
 | phm | 24h | 0.211 | 0.0388 | 0.24 | 0.205 | 1.69 | 0.0182 | 1.74 |
 
-## S-ELFO A1
+## S-ELFO, Earth stations
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -386,7 +386,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.35 | 0.0205 | 3.64 | 1.52 | 0.104 | 0.0131 | 3.96 |
 | phm | 24h | 0.391 | 0.0421 | 3.58 | 1.44 | 0.1 | 0.0143 | 3.88 |
 
-## S-ELFO A1+A2+A3+A4, lunar station considered (sensitivity)
+## S-ELFO, Earth + GPS + crosslinks + lunar station, lunar station considered (sensitivity)
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -436,7 +436,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | rafs | 12h | 0.27 | 17.5 | 1.22 | 2.26 | 0.508 | 0.311 | 17.7 |
 | rafs | 24h | 0.485 | 17.7 | 3.07 | 2.26 | 0.514 | 0.32 | 18.1 |
 
-## CLFO A1+A3
+## CLFO, Earth + crosslinks
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -519,7 +519,7 @@ Largest consider groups, 4-D position rms over cutoffs and satellites [m], at me
 | phm | 12h | 0.0916 | 0.0148 | 0.596 | 0.307 | 0.0218 | 0.00468 | 0.677 |
 | phm | 24h | 0.136 | 0.0342 | 0.596 | 0.307 | 0.0218 | 0.00468 | 0.685 |
 
-## S-ELFO A1, ground time transfer 100 ns (sensitivity)
+## S-ELFO, Earth stations, ground time transfer 100 ns (sensitivity)
 
 SISE_pos 95% [m], latency L = 0 h; message age uniform on [L, L + U), message representation error included
 
@@ -586,26 +586,26 @@ ATLAS (Sesta et al. 2025, NAVIGATION 72(2), Table 4 as recorded in the project n
 
 | architecture | clock | age at 2 mm/s [h] | age at 1 cm/s [h] | SISE_vel95 at age 0 [mm/s] | at 24 h [mm/s] | clock-only vel at age 4 h [mm/s] | orbit-only vel at age 4 h [mm/s] |
 |---|---|---|---|---|---|---|---|
-| s_elfo A1+A3 | uso | 10.45 | not reached within 25 h | 0.351 | 3.04 | 1.25 | 0.286 |
-| s_elfo A1+A3 | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.286 |
-| s_elfo A1+A3 | rafs | not reached within 25 h | not reached within 25 h | 0.282 | 0.291 | 0.0504 | 0.286 |
-| s_elfo A1+A3 | phm | not reached within 25 h | not reached within 25 h | 0.281 | 0.286 | 0.00211 | 0.286 |
-| s_elfo A1+A2+A3+A4 | uso | 10.47 | not reached within 25 h | 0.347 | 3.04 | 1.24 | 0.298 |
-| s_elfo A1+A2+A3+A4 | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.298 |
-| s_elfo A1+A2+A3+A4 | rafs | not reached within 25 h | not reached within 25 h | 0.294 | 0.302 | 0.05 | 0.299 |
-| s_elfo A1+A2+A3+A4 | phm | not reached within 25 h | not reached within 25 h | 0.293 | 0.298 | 0.00209 | 0.299 |
-| s_elfo A2+A3 | uso | 10.19 | not reached within 25 h | 0.437 | 3.06 | 1.29 | 0.022 |
-| s_elfo A2+A3 | csac | already at age 0 | 9.13 | 2.68 | 21 | 6.07 | 0.0227 |
-| s_elfo A2+A3 | rafs | not reached within 25 h | not reached within 25 h | 0.0473 | 0.103 | 0.0539 | 0.0233 |
-| s_elfo A2+A3 | phm | not reached within 25 h | not reached within 25 h | 0.0248 | 0.0255 | 0.0136 | 0.0236 |
-| s_elfo A1 | uso | 7.64 | not reached within 25 h | 1.1 | 3.23 | 1.54 | 0.6 |
-| s_elfo A1 | csac | already at age 0 | 6.89 | 4.9 | 22.6 | 7.85 | 0.6 |
-| s_elfo A1 | rafs | not reached within 25 h | not reached within 25 h | 0.488 | 0.588 | 0.0563 | 0.6 |
-| s_elfo A1 | phm | not reached within 25 h | not reached within 25 h | 0.487 | 0.585 | 0.00232 | 0.6 |
-| clfo A1+A3 | uso | 10.46 | not reached within 25 h | 0.32 | 3.04 | 1.25 | 0.211 |
-| clfo A1+A3 | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.211 |
-| clfo A1+A3 | rafs | not reached within 25 h | not reached within 25 h | 0.208 | 0.214 | 0.0505 | 0.211 |
-| clfo A1+A3 | phm | not reached within 25 h | not reached within 25 h | 0.207 | 0.207 | 0.00213 | 0.211 |
-| s_elfo A1 tt 100 ns | rafs | not reached within 25 h | not reached within 25 h | 0.49 | 0.592 | 0.115 | 0.6 |
-| s_elfo A1 tt 100 ns | uso | 4.77 | not reached within 25 h | 1.47 | 3.41 | 1.86 | 0.6 |
+| S-ELFO, Earth + crosslinks | uso | 10.45 | not reached within 25 h | 0.351 | 3.04 | 1.25 | 0.286 |
+| S-ELFO, Earth + crosslinks | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.286 |
+| S-ELFO, Earth + crosslinks | rafs | not reached within 25 h | not reached within 25 h | 0.282 | 0.291 | 0.0504 | 0.286 |
+| S-ELFO, Earth + crosslinks | phm | not reached within 25 h | not reached within 25 h | 0.281 | 0.286 | 0.00211 | 0.286 |
+| S-ELFO, Earth + GPS + crosslinks + lunar station | uso | 10.47 | not reached within 25 h | 0.347 | 3.04 | 1.24 | 0.298 |
+| S-ELFO, Earth + GPS + crosslinks + lunar station | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.298 |
+| S-ELFO, Earth + GPS + crosslinks + lunar station | rafs | not reached within 25 h | not reached within 25 h | 0.294 | 0.302 | 0.05 | 0.299 |
+| S-ELFO, Earth + GPS + crosslinks + lunar station | phm | not reached within 25 h | not reached within 25 h | 0.293 | 0.298 | 0.00209 | 0.299 |
+| S-ELFO, GPS + crosslinks | uso | 10.19 | not reached within 25 h | 0.437 | 3.06 | 1.29 | 0.022 |
+| S-ELFO, GPS + crosslinks | csac | already at age 0 | 9.13 | 2.68 | 21 | 6.07 | 0.0227 |
+| S-ELFO, GPS + crosslinks | rafs | not reached within 25 h | not reached within 25 h | 0.0473 | 0.103 | 0.0539 | 0.0233 |
+| S-ELFO, GPS + crosslinks | phm | not reached within 25 h | not reached within 25 h | 0.0248 | 0.0255 | 0.0136 | 0.0236 |
+| S-ELFO, Earth stations | uso | 7.64 | not reached within 25 h | 1.1 | 3.23 | 1.54 | 0.6 |
+| S-ELFO, Earth stations | csac | already at age 0 | 6.89 | 4.9 | 22.6 | 7.85 | 0.6 |
+| S-ELFO, Earth stations | rafs | not reached within 25 h | not reached within 25 h | 0.488 | 0.588 | 0.0563 | 0.6 |
+| S-ELFO, Earth stations | phm | not reached within 25 h | not reached within 25 h | 0.487 | 0.585 | 0.00232 | 0.6 |
+| CLFO, Earth + crosslinks | uso | 10.46 | not reached within 25 h | 0.32 | 3.04 | 1.25 | 0.211 |
+| CLFO, Earth + crosslinks | csac | already at age 0 | 9.15 | 2.66 | 21 | 6.05 | 0.211 |
+| CLFO, Earth + crosslinks | rafs | not reached within 25 h | not reached within 25 h | 0.208 | 0.214 | 0.0505 | 0.211 |
+| CLFO, Earth + crosslinks | phm | not reached within 25 h | not reached within 25 h | 0.207 | 0.207 | 0.00213 | 0.211 |
+| S-ELFO, Earth stations tt 100 ns | rafs | not reached within 25 h | not reached within 25 h | 0.49 | 0.592 | 0.115 | 0.6 |
+| S-ELFO, Earth stations tt 100 ns | uso | 4.77 | not reached within 25 h | 1.47 | 3.41 | 1.86 | 0.6 |
 

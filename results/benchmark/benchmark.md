@@ -167,7 +167,7 @@ Per-PID detail of the 16-worker run (tasks, CPU time of the tasks, mean `ps` CPU
 | 12 | 3.7 | 7.53 | 35.4 | 5.2 / 6.0 | True |
 | 16 | 3.6 | 7.67 | 35.0 | 6.0 / 7.1 | True |
 
-## Workload C: `run_scenario("s_elfo", "A1+A3", n_sats=6, data_days=1, predict_hours=6)`
+## Workload C: `run_scenario` for S-ELFO with Earth + crosslinks (6 satellites, 1 d of data, 6 h of prediction)
 
 | arc_method | workers | wall [s] | speedup | setup and measurements [s] | arcs [s] | filter [s] | prediction [s] | representation [s] | cores busy | main RSS / max child RSS [MiB] | load before/after | identical |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -196,7 +196,7 @@ Processes left behind after the script: none (checked with ps at the end).
   new initial step (right-hand-side evaluations of the 6 h arc of one S-ELFO satellite: 1208 in one 6 h segment, 1389 in 2 h segments, 1674 in 1 h
   segments; 440, 591 and 810 for one CLFO satellite; the state-only pass needs 779 and 443). In absolute wall time B1 (3.5 s) is therefore not
   faster than the old path (2.8 s) on this 16-arc workload: the gain in parallel efficiency is spent on extra work.
-* Full scenario (C, S-ELFO A1+A3, 6 satellites, 1 d + 6 h, 5 segments of 6 h per satellite, 30 pass-2 tasks): the two-pass arcs phase takes
+* Full scenario (C, S-ELFO, Earth + crosslinks, 6 satellites, 1 d + 6 h, 5 segments of 6 h per satellite, 30 pass-2 tasks): the two-pass arcs phase takes
   9.1 s at 12 workers against 10.9 s for the old path (which is limited to 6 tasks), and 11.8 s at 6 workers; total CPU of the arcs phase grows
   from 48.3 s to 53.3 s (+10 %). The wall time of the whole run goes from 23.7 s to 21.3 s (10 %). The serial filter (8.4-8.9 s), the prediction
   (2.3 s) and the set-up (0.9 s) are 11.6 s of the 21.3 s and now dominate: further gains from the arcs are capped at about 1.5 s more.

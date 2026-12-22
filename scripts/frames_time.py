@@ -40,6 +40,7 @@ from lunar_odts import ephemeris as EPH  # noqa: E402
 from lunar_odts import frames as FR  # noqa: E402
 from lunar_odts import lunar_time as LT  # noqa: E402
 from lunar_odts import message as MSG  # noqa: E402
+from lunar_odts.names import arch_name  # noqa: E402
 from lunar_odts import propagate as P  # noqa: E402
 from lunar_odts import reference_orbits as RO  # noqa: E402
 from lunar_odts import relativity as REL  # noqa: E402
@@ -732,11 +733,11 @@ def figures(results, series, quick):
     if series.get("a2"):
         fig, ax = plt.subplots(figsize=(7, 3.8))
         for arch, sr in series["a2"].items():
-            ax.plot(sr["ages_h"], sr["pos"][0].max(axis=0), label=f"{arch} (max over satellites)")
-        ax.set(title="DE421 operator vs DE440 truth: deterministic SISE_pos", xlabel="age of data, h", ylabel="m")
-        ax.legend()
+            ax.plot(sr["ages_h"], sr["pos"][0].max(axis=0), label=arch_name(arch))
+        ax.set(title="DE421 operator vs DE440 truth: deterministic SISE_pos, max over satellites", xlabel="age of data, h", ylabel="m")
+        ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.22))
         fig.tight_layout()
-        fig.savefig(OUT / f"ephemeris_through_od{sfx}.png", dpi=130)
+        fig.savefig(OUT / f"ephemeris_through_od{sfx}.png", dpi=130, bbox_inches="tight")
         plt.close(fig)
 
 
@@ -930,16 +931,16 @@ def write_markdown(R, quick):
                 for kind, unit in (("pos", "m"), ("vel", "m/s")):
                     dd = a["deterministic"][kind]
                     c = a["covariance"][kind]
-                    w(f"| {arch} | SISE_{kind} 95th [{unit}] | " + " | ".join(g(dd[k]["p95"], 3) for k in A2_RHS) + f" | {g(c['consider_total_with_rep'],3)} | {g(c.get('proxy_groups_only_cov', float('nan')),3)} | {g(c['estimation_only_x'],3)} |")
+                    w(f"| {arch_name(arch)} | SISE_{kind} 95th [{unit}] | " + " | ".join(g(dd[k]["p95"], 3) for k in A2_RHS) + f" | {g(c['consider_total_with_rep'],3)} | {g(c.get('proxy_groups_only_cov', float('nan')),3)} | {g(c['estimation_only_x'],3)} |")
             w("")
             for arch, a in r["archs"].items():
                 o = a["truth_offsets"]
-                w(f"Offsets ({arch} run, {o['span_hours']:.0f} h): " + "; ".join(f"{n} mean {m:.3g}, rms {q:.3g}, max deviation from mean {x:.3g}" for n, m, q, x in zip(o["names"], o["mean"], o["rms"], o["max_dev_from_mean"])) + " (km, rad).")
+                w(f"Offsets ({arch_name(arch)} run, {o['span_hours']:.0f} h): " + "; ".join(f"{n} mean {m:.3g}, rms {q:.3g}, max deviation from mean {x:.3g}" for n, m, q, x in zip(o["names"], o["mean"], o["rms"], o["max_dev_from_mean"])) + " (km, rad).")
                 break
             w("")
             w("The constant-offset column applies the arc mean of the true difference as a constant error; the constant-offset proxy columns are the consider covariance of the "
               "RMS-sigma groups (a random constant, so it is a magnitude, not the same quantity as the deterministic one). Simplification: linear about the reference; the "
-              "DE421 operator model and the DE440 reference differ in the partials at second order only; the orientation error enters through the field and the A4 station; "
+              "DE421 operator model and the DE440 reference differ in the partials at second order only; the orientation error enters through the field and the lunar station; "
               "messages are expressed in MCI (inertial), so the frame-rotation error of a body-fixed broadcast (part a(i), satellite displacement) comes on top.")
         w("")
     w("## Answers")
@@ -965,13 +966,13 @@ def write_markdown(R, quick):
                 continue
             d = a["deterministic"]["pos"]
             c = a["covariance"]["pos"]
-            txt.append(f"{arch}: time-varying {d['time_varying_all']['p95']:.3g} m, constant mean offset {d['constant_mean_all']['p95']:.3g} m, "
+            txt.append(f"{arch_name(arch)}: time-varying {d['time_varying_all']['p95']:.3g} m, constant mean offset {d['constant_mean_all']['p95']:.3g} m, "
                        f"estimation-only (P_x) {c['estimation_only_x']:.3g} m, consider-covariance total {c['consider_total_with_rep']:.3g} m, "
                        f"constant-offset proxy groups {c.get('proxy_groups_only_cov', float('nan')):.3g} m")
         ans.append("**Expected: frame and ephemeris errors contribute metres, comparable to the estimated-state error for the best architectures.** SISE_pos 95th percentile "
                    "(S-ELFO, RAFS) caused by the DE421 model difference alone, through orbit determination: " + "; ".join(txt) + ". "
                    "Ratio of the time-varying deterministic SISE to the estimation-only SISE: "
-                   + ", ".join(f"{arch} {R['a2']['archs'][arch]['deterministic']['pos']['time_varying_all']['p95'] / R['a2']['archs'][arch]['covariance']['pos']['estimation_only_x']:.2f}"
+                   + ", ".join(f"{arch_name(arch)} {R['a2']['archs'][arch]['deterministic']['pos']['time_varying_all']['p95'] / R['a2']['archs'][arch]['covariance']['pos']['estimation_only_x']:.2f}"
                                for arch in A2_ARCHS_FULL if arch in R["a2"]["archs"])
                    + ". So the DE421 difference, applied as the time-varying model error it is, gives decimetres (below 1 m for every architecture run), the same order as the estimated-state error "
                    "(ratio between 0.3 and 1) but not metres; metres appear only with the constant-offset consider approximation (4 to 8 m). The two differ for a "

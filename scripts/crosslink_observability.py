@@ -767,7 +767,7 @@ def write_markdown():
     w("Question: how long can the constellation hold a given SISE on inter-satellite links alone, and which directions are weakly "
       "observable? The expectation was that a few weakly observable directions set the hold time. Six satellites per design, epoch 2026-03-01 00:00 TDB, filter model degree 20 + Earth + Sun + SRP + solid tide. "
       "Everything is linear covariance analysis about the reference trajectories (no data are simulated).\n")
-    w("## a. Observability against arc length (A3 only)\n")
+    w("## a. Observability against arc length (crosslinks only)\n")
     w("Setup: crosslink two-way range and two-way time transfer, 0.3 m each, 60 s grid, visibility as built (segment clears the Moon sphere + 50 km, "
       "range <= 20 000 km); two-state clocks without process noise; no prior; SRP scale not estimated. The information of the data alone is mapped to "
       "the first epoch. **Scaling of the SVD:** x_s = x / sigma with sigma = 1 km, 1 m/s per orbit axis and 1 microsecond, 1e-10 for clock phase and frequency; "
@@ -838,8 +838,8 @@ def write_markdown():
     if hold:
         meta = hold["_meta"]
         w("## c. Hold time on crosslinks alone\n")
-        w(f"Filter state after {meta['data_days']:g} days of A1 + A3 (S-ELFO and CLFO, RAFS clocks, physical consider groups of the scenario module, SRP scale per satellite estimated, "
-          f"prior 1 km, 1 m/s, 1 microsecond, 1e-10, 0.2 on the SRP scale), then A3 only for up to {meta['hold_days']:g} d. At each cutoff (time since the last ground data) the message is "
+        w(f"Filter state after {meta['data_days']:g} days of Earth + crosslinks (S-ELFO and CLFO, RAFS clocks, physical consider groups of the scenario module, SRP scale per satellite estimated, "
+          f"prior 1 km, 1 m/s, 1 microsecond, 1e-10, 0.2 on the SRP scale), then crosslinks only for up to {meta['hold_days']:g} d. At each cutoff (time since the last ground data) the message is "
           "predicted 0-24 h ahead as an upload would be, with the Chebyshev message representation error of the scenario module. SISE_pos is the LunaNet 4-D norm "
           "sqrt(dx^2 + dy^2 + dz^2 + (c dt)^2); its 95th percentile is the time-mixture percentile (sampling estimator, 4000 draws per epoch) over the six satellites and the ages of the window. "
           "**Positioning-user SISE:** the common clock offset is removed, c(dt_i - mean_j dt_j) with the mean over the six satellites (the part a positioning user's own clock absorbs), "
@@ -849,7 +849,7 @@ def write_markdown():
           "The NRHO spacecraft has no ground tracking and the same RAFS clock and SRP model.\n")
         if (OUT / "step_check.json").exists():
             c = json.load(open(OUT / "step_check.json"))
-            w(f"Grid check: the scenario module's own A1 + A3 run on the 60 s grid (S-ELFO, 3 d, all physical groups, same message) gives a 24 h 95th percentile of {c['scenario_60s_sise_pos_p95_window_0_24h']:.2f} m "
+            w(f"Grid check: the scenario module's own Earth + crosslinks run on the 60 s grid (S-ELFO, 3 d, all physical groups, same message) gives a 24 h 95th percentile of {c['scenario_60s_sise_pos_p95_window_0_24h']:.2f} m "
               f"and a mean position RSS of {c['scenario_60s_position_rss_age0_mean_m']:.2f} m at age 0, against {c['part_c_300s_sise_pos_p95_window_0_24h_tau0']:.2f} m and {c['part_c_300s_position_rss_age0_age24h_tau0'][0]:.2f} m "
               "on the 300 s grid at the first cutoff of part c (full 4-D).\n")
         for key, st in hold.items():
@@ -900,7 +900,7 @@ def write_markdown():
         s0, s1 = h["s_elfo_no_nrho"], h["s_elfo_nrho"]
         def ht(x):
             return "not reached within 14 d" if x is None else f"{x:.1f} d"
-        w(f"**Hold time (LSIS-001: 40 m, 95%, TBC).** With the physical consider groups, RAFS clocks and 3 d of A1 + A3 data, the full 4-D SISE (timing user) first exceeds 40 m after "
+        w(f"**Hold time (LSIS-001: 40 m, 95%, TBC).** With the physical consider groups, RAFS clocks and 3 d of Earth + crosslinks data, the full 4-D SISE (timing user) first exceeds 40 m after "
           f"{ht(s0['hold_time_days']['full4d_con'])} (S-ELFO), {ht(s1['hold_time_days']['full4d_con'])} with the NRHO link, "
           f"{ht(h['clfo_no_nrho']['hold_time_days']['full4d_con'])} (CLFO) and {ht(h['clfo_nrho']['hold_time_days']['full4d_con'])} (CLFO with NRHO). It is set by the common clock mode: "
           f"the drift-rate consider group (an assumption: 1e-13 per day for the RAFS class) grows to {s0['contrib_clock_rms_by_tau_age24h']['clock_model'][-1]:.0f} m of clock error at 14 d, and its part that is not common to all satellites stays "
@@ -916,7 +916,7 @@ def write_markdown():
               f"{ht(ds['s_elfo']['assumed']['hold_time_days'])} and {ht(ds['clfo']['assumed']['hold_time_days'])} with the assumed prior in the same run.\n")
         w("**The expectation that a few weakly observable directions set the hold time is therefore only partly supported.** The directions that crosslinks cannot observe by themselves exist and are rotations (plus the common clock), but the hold time found here "
           "is not set by them: for positioning users the error does not grow at all within 14 d in this model (the rotations are determined by the dynamics to centimetres after the first days, and the "
-          "A1 data fix the absolute frame at the start), and for timing users it is set by the unobservable common clock rate and its assumed drift. The conclusion depends on the dynamics being correct "
+          "Earth-station data fix the absolute frame at the start), and for timing users it is set by the unobservable common clock rate and its assumed drift. The conclusion depends on the dynamics being correct "
           "(the consider groups include only the gravity, ephemeris, orientation, tide, SRP and station terms of the scenario module; constant over the arc) and on the 1e-13 per day clock drift-rate assumption.\n")
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "crosslink_observability.md").write_text("\n".join(L) + "\n")

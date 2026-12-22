@@ -29,6 +29,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import sise_vs_age as SA                                 # noqa: E402
+from lunar_odts.names import arch_name                   # noqa: E402
 
 S = SA.S
 ROOT = SA.ROOT
@@ -120,9 +121,9 @@ def build_md(cfg, EW, checks):
       "which is exactly the sum of the steps (the representation error enters as the mean of |delta|^2). The share in percent is the step's variance over that sum. "
       "'Alone' is the SISE_pos 95% of the covariance of that group only (no other part, no representation error).")
     w("- P_x does not depend on the consider groups. Check (maximum relative difference of the 8 x 8 P_x of the standard run and of the run with only the lunar-station group, "
-      "clock noise on, over all satellites and ages): " + "; ".join(f"{k}: {v:.2e}" for k, v in checks.items()) + ".")
-    w("- **Caveat on the lunar_ephemeris group (from the frame and time-scale study, `results/frames_time/frames_time.md` part a(ii)).** The group uses the per-axis RMS of the DE421 - DE440 difference as an isotropic constant offset. The true difference is almost transverse to the Earth-Moon line (0.085 m RMS along the line of sight against a 3.6 m norm, both ephemerides being fitted to lunar laser ranging), and Earth-station ranging sees only the line-of-sight part, so for A1 this proxy overstates the line-of-sight error by roughly an order of magnitude: that study gives SISE_pos 0.44 m for the true time-varying difference through the same filter (A1; 0.30 m for A1+A3) against 7.5 m (4.0 m) for its arc-mean constant offset. Wherever lunar_ephemeris is a leading term below, read it with this in mind; each table therefore gives the total SISE with and without the group (second number), and the pooled table at the end of each design gives the same for ages 0-6 h.")
-    w("- Rows marked 'not reached' belong to groups whose parameters no measurement or dynamics of this architecture reaches (e.g. GNSS orbit and clock without A2); their contribution is zero.\n")
+      "clock noise on, over all satellites and ages): " + "; ".join(f"{k.split(' ')[0]}, {arch_name(k.split(' ')[1])}: {v:.2e}" for k, v in checks.items()) + ".")
+    w("- **Caveat on the lunar_ephemeris group (from the frame and time-scale study, `results/frames_time/frames_time.md` part a(ii)).** The group uses the per-axis RMS of the DE421 - DE440 difference as an isotropic constant offset. The true difference is almost transverse to the Earth-Moon line (0.085 m RMS along the line of sight against a 3.6 m norm, both ephemerides being fitted to lunar laser ranging), and Earth-station ranging sees only the line-of-sight part, so for Earth-station tracking this proxy overstates the line-of-sight error by roughly an order of magnitude: that study gives SISE_pos 0.44 m for the true time-varying difference through the same filter (Earth stations; 0.30 m for Earth + crosslinks) against 7.5 m (4.0 m) for its arc-mean constant offset. Wherever lunar_ephemeris is a leading term below, read it with this in mind; each table therefore gives the total SISE with and without the group (second number), and the pooled table at the end of each design gives the same for ages 0-6 h.")
+    w("- Rows marked 'not reached' belong to groups whose parameters no measurement or dynamics of this architecture reaches (e.g. GNSS orbit and clock without GPS); their contribution is zero.\n")
     for design in cfg["designs"]:
         if design not in EW:
             continue
@@ -134,16 +135,16 @@ def build_md(cfg, EW, checks):
             dm = dominant(W)
             tot0 = W[str(ages[0])]["total_var"]
             tot1 = W[str(ages[-1])]["total_var"]
-            w(f"| {lab}{' (datum defect)' if lab == 'A3' else ''} | " + " | ".join(f"{dm[str(a)][0][0].lstrip('+ ')} ({SA.pct(dm[str(a)][0][1])}); {dm[str(a)][1][0].lstrip('+ ')} ({SA.pct(dm[str(a)][1][1])})" for a in ages) + f" | {tot0:.1f} / {tot1:.1f} |")
+            w(f"| {arch_name(lab)}{' (datum defect)' if lab == 'A3' else ''} | " + " | ".join(f"{dm[str(a)][0][0].lstrip('+ ')} ({SA.pct(dm[str(a)][0][1])}); {dm[str(a)][1][0].lstrip('+ ')} ({SA.pct(dm[str(a)][1][1])})" for a in ages) + f" | {tot0:.1f} / {tot1:.1f} |")
         w("")
         w("### SISE_pos 95% pooled over ages 0-6 h, with and without the lunar_ephemeris group [m]\n")
         w("| architecture | all groups | without lunar_ephemeris | ratio |")
         w("|---|---|---|---|")
         for lab, v in POOLED[design].items():
-            w(f"| {lab} | {cell(v['all'])} | {cell(v['no_eph'])} | {v['all'] / v['no_eph']:.2f} |")
+            w(f"| {arch_name(lab)} | {cell(v['all'])} | {cell(v['no_eph'])} | {v['all'] / v['no_eph']:.2f} |")
         w("")
         for lab, W in EW[design].items():
-            w(f"### {SA.DESIGN_LABEL[design]}, {lab}{' (datum defect: common clock mode held by the prior)' if lab == 'A3' else ''}\n")
+            w(f"### {SA.DESIGN_LABEL[design]}, {arch_name(lab)}{' (datum defect: common clock mode held by the prior)' if lab == 'A3' else ''}\n")
             w("| step | " + " | ".join(f"cum. SISE_pos {a:g} h" for a in ages) + " | " + " | ".join(f"alone {a:g} h" for a in ages) + " | " + " | ".join(f"variance {a:g} h [m^2] (share)" for a in ages) + " |")
             w("|---|" + "---|" * (3 * len(ages)))
             n = len(W[str(ages[0])]["steps"])
@@ -184,7 +185,7 @@ def figures(cfg, EW):
             ax.set_xticks(x)
             ax.set_xticklabels(names, rotation=70, ha="right", fontsize=6)
             ax.set_ylabel("cumulative SISE_pos 95% [m]", fontsize=8)
-            ax.set_title(lab, fontsize=9)
+            ax.set_title(arch_name(lab), fontsize=9)
             ax.set_yscale("log")
             ax.grid(alpha=0.3, axis="y", which="both")
             if k == 0:
@@ -207,7 +208,7 @@ def figures(cfg, EW):
                 ax.bar(range(len(labs)), v, bottom=bottom, color=palette[i % len(palette)], label=nm, edgecolor="white", linewidth=0.3)
                 bottom += v
             ax.set_xticks(range(len(labs)))
-            ax.set_xticklabels(labs, rotation=45, ha="right", fontsize=8)
+            ax.set_xticklabels([arch_name(lab) for lab in labs], rotation=45, ha="right", fontsize=8)
             ax.set_ylabel("share of the mean-square error")
             ax.set_title(f"{SA.DESIGN_LABEL[design]}, age {a:g} h")
         axs[0][-1].legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1.0))
@@ -256,7 +257,7 @@ def build_e6(cfg, A, EW, info):
             rows[d] = R
         if any(rows[d] is None for d in ds):
             continue
-        cells = [lab + (" (datum defect)" if arch == "A3" else "")]
+        cells = [arch_name(lab) + (" (datum defect)" if arch == "A3" else "")]
         for kind, scl, nd, los in (("pos", 1.0, 2, False), ("vel", 1e3, 3, False), ("pos", 1.0, 2, True)):
             vals = [rows[d]["los"]["U6"]["pos"]["cap"][0] * scl if los else rows[d]["windows"]["U6"][kind]["sampled"] * scl for d in ds]
             cells += [SA.f(v, nd) for v in vals]
@@ -272,7 +273,7 @@ def build_e6(cfg, A, EW, info):
                     cells.append(f"{dm[0].lstrip('+ ')} ({SA.pct(dm[1])})")
         w("| " + " | ".join(cells) + " |")
     w("")
-    w("## Position error in the orbit frame, both designs (A1)\n")
+    w("## Position error in the orbit frame, both designs (Earth stations)\n")
     w("| design | epoch | sigma_R [m] | sigma_T [m] | sigma_N [m] |")
     w("|---|---|---|---|---|")
     for d in ds:

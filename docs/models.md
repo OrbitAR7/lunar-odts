@@ -351,22 +351,22 @@ ephemeris table interpolation) and 0.0000 cm (Moon), limit 1 cm.
 
 | Type | Observable | Noise (assumptions) | Depends on |
 |---|---|---|---|
-| A1 Earth station | two-way range rho = abs(r - r_s) + b; range rate rhodot = rho_hat . (v - v_s) (a Doppler observable expressed as range rate); independent of the spacecraft clock | 1 m; 0.1 mm/s at 60 s (typical DSN-class values quoted without a source: unverified) | satellite state, `stn_*`, `eop_rot_*`, `earth_off_*`, `rbias_<station>` (range only) |
-| A2 GNSS | pseudorange P = abs(r - r_g) + c (dt_rx - dt_g); r_g = r_earth + r_slot (two-body, Table 3.2-1 constellation) | DLL thermal noise from C/N0 (below) | satellite state, receiver clock `clk_<sat>`, `gps_<slot>_x/y/z`, `gps_<slot>_clk`, `earth_off_*` |
-| A3 crosslink | two-way range abs(r_i - r_j) (clock free) and two-way time transfer c (dt_i - dt_j) | 0.3 m each | both satellite states (H_x is (n, 12)), the two clocks |
-| A4 lunar station | two-way range and range rate, as A1 | 1 m; 0.1 mm/s | satellite state, `stn_*` (MOON_ME), `pa_rot_*`, `rbias_<station>` |
+| Earth stations | two-way range rho = abs(r - r_s) + b; range rate rhodot = rho_hat . (v - v_s) (a Doppler observable expressed as range rate); independent of the spacecraft clock | 1 m; 0.1 mm/s at 60 s (typical DSN-class values quoted without a source: unverified) | satellite state, `stn_*`, `eop_rot_*`, `earth_off_*`, `rbias_<station>` (range only) |
+| GPS | pseudorange P = abs(r - r_g) + c (dt_rx - dt_g); r_g = r_earth + r_slot (two-body, Table 3.2-1 constellation) | DLL thermal noise from C/N0 (below) | satellite state, receiver clock `clk_<sat>`, `gps_<slot>_x/y/z`, `gps_<slot>_clk`, `earth_off_*` |
+| crosslinks | two-way range abs(r_i - r_j) (clock free) and two-way time transfer c (dt_i - dt_j) | 0.3 m each | both satellite states (H_x is (n, 12)), the two clocks |
+| lunar station | two-way range and range rate, as for Earth stations | 1 m; 0.1 mm/s | satellite state, `stn_*` (MOON_ME), `pa_rot_*`, `rbias_<station>` |
 
 The partial derivatives are, with rho = r - r_s, rho_hat = rho/abs(rho), v_rel = v - v_s: d rho / d r = rho_hat,
 d rho / d r_s = -rho_hat; d rhodot / d r = (v_rel - rhodot rho_hat)/abs(rho), d rhodot / d v = rho_hat,
 d rhodot / d r_s = -(v_rel - rhodot rho_hat)/abs(rho), d rhodot / d v_s = -rho_hat; station and GNSS parameter partials
 by the chain rule through the exact position and velocity partials of the station and constellation models.
-A3 crosslinks observe only clock differences: a common offset (and a common rate) of all clocks leaves every
+Crosslinks observe only clock differences: a common offset (and a common rate) of all clocks leaves every
 crosslink measurement unchanged, so crosslink-only tracking has a datum defect in time (it cannot hold a common
 clock), which is a rank deficiency and not weak observability.
 
 ### Visibility rules and the pass schedule (`schedule.py`)
 
-* A1: elevation above the station's geodetic horizon at least the mask (this also covers the Earth's
+* Earth stations: elevation above the station's geodetic horizon at least the mask (this also covers the Earth's
   blockage) and the line of sight clear of the Moon (`segment_clear` with the 1737.4 km ball). Schedule: each
   satellite at most 8 h per 24 h day (counted from the first epoch), one satellite per antenna at a time,
   greedy by visibility: at each epoch the antennas in turn take, among the visible satellites not yet tracked and with
@@ -374,10 +374,10 @@ clock), which is a rank deficiency and not weak observability.
   an antenna keeps its satellite unless another is more urgent by more than 1 h of slack (hysteresis: without it the assignment alternates at every epoch and the passes are one epoch long), then the lowest index.
   A satellite is tracked by one antenna at a time. (A first version that took the fewest visible epochs left, without the
   budget term, starved one satellite of a nearly identical set to 2.4 h per day.)
-* A2, A3, A4: all visible epochs at the sample interval (60 s by default).
-* A3: segment clear of a ball of 1737.4 + 50 km (a 50 km grazing margin, assumption) and range at most
+* GPS, crosslinks, lunar station: all visible epochs at the sample interval (60 s by default).
+* Crosslinks: segment clear of a ball of 1737.4 + 50 km (a 50 km grazing margin, assumption) and range at most
   20 000 km (assumption).
-* A4: elevation at least 5 degrees on the sphere (the sphere blocks everything below the horizon).
+* Lunar station: elevation at least 5 degrees on the sphere (the sphere blocks everything below the horizon).
 
 ### GNSS (`gnss.py`)
 
@@ -760,7 +760,7 @@ are available (they do not depend on the model degree); an offset of such a coef
 Linear toy (K = 20 000): the sample covariance of the error matches P_con within 4 standard errors and the mean NEES with P_con lies in its 99 % band, with P_x alone about 20
 (above it).
 
-One-satellite orbit problem (S-ELFO 1, 2 days, A1 + A2, 200 runs, `tests/test_nees.py`). **Finding:** linear consider analysis about a fixed reference stops being
+One-satellite orbit problem (S-ELFO 1, 2 days, Earth stations + GPS, 200 runs, `tests/test_nees.py`). **Finding:** linear consider analysis about a fixed reference stops being
 self-consistent above a few centimetres of a-priori orbit error at this arc end. At the end of the arc the satellite is at perilune and the data fix one position-velocity direction
 to about 1.4 cm (smallest eigenvalue of the correlation matrix of P_con 5e-7), so the second-order terms of the orbit show in that direction. An operational filter relinearises
 about its estimate; the covariance results (P_x, S, P_con) do not depend on the data and are unaffected. The component-wise check |nl|/sigma_con < 0.1 does not see this; the check used is the
@@ -965,7 +965,7 @@ marked "assumption" or "unverified" next to the number. Results and their discus
 The standard scenario is six satellites of one design, a data arc of 3 d on a 60 s grid, and covariance prediction to ages of 0 to 24 h from the
 cutoff. State per satellite: orbit (6), clock (2, class from `clocks.CLOCK_CLASSES`) and the SRP scale `srp_scale_<sat>` (estimated, prior 0.2, an
 assumption). Prior 1 km and 1 m/s per axis, clock 1 us and 1e-10: weak, so the data determine the state within the first hours and the covariance at
-the cutoff does not depend on it. Check (S-ELFO, A1, RAFS, six satellites): scaling the prior by 0.1 or by 10 changes the satellite position RSS and the
+the cutoff does not depend on it. Check (S-ELFO, Earth stations, RAFS, six satellites): scaling the prior by 0.1 or by 10 changes the satellite position RSS and the
 clock sigma of P_con at 0, 1, 6, 12 and 24 h of age by at most 9.5e-6 and 9e-8 relative (prior x 0.1) and 9.5e-8 and 9e-10 (prior x 10). Filter gravity
 to degree 20. Scripts call `scenario.limit_threads(1)` before any computation: with the default multi-threaded BLAS and several processes on one machine the
 square-root filter steps were about 300 times slower.
@@ -974,22 +974,22 @@ square-root filter steps were about 300 times slower.
 (estimated) columns of all other satellites are zero; the shared `srp_scale` and per-satellite names cannot be combined. `odts.satellite_force_params`
 maps a parameter mapping to the one a satellite's force model sees (truth runs).
 
-**Architectures.** A1: three DSN 34 m stations, 10 deg mask, pass schedule of 8 h per satellite and day, two-way range (1 m), range rate (0.1 mm/s at 60 s)
-and ground time transfer. A2: GPS L1 C/A pseudoranges at the nominal link budget (option `shortfall_db`), satellite clock = receiver clock. A3: crosslink range (0.3 m) and
-time transfer. A4: one station at 89.5 deg S, range, range rate and time transfer. Combinations with `+` (`A3+A4` is the canonical name of A4+A3). A3 alone has a
+**Architectures.** Earth stations: three DSN 34 m stations, 10 deg mask, pass schedule of 8 h per satellite and day, two-way range (1 m), range rate (0.1 mm/s at 60 s)
+and ground time transfer. GPS: L1 C/A pseudoranges at the nominal link budget (option `shortfall_db`), satellite clock = receiver clock. Crosslinks: range (0.3 m) and
+time transfer. Lunar station: one station at 89.5 deg S, range, range rate and time transfer. Combinations are joined with `+`. Crosslinks alone have a
 datum defect: the common clock offset and rate are held only by their prior (a prior of 1 us on the clock offset is 300 m).
 
 **Ground time transfer.** Value c dt_sat [km] at the epochs of the station's range measurements, sigma 1 ns (assumption; no source with a lunar-distance
 figure was found), the station clock is the time reference (zero error), no dependence on the orbit (a two-way link cancels the geometric delay to first
-order; Sagnac and relativistic terms assumed calibrated). Two-way ranging alone does not observe the satellite clock, so without this link A1 and A4 leave the
+order; Sagnac and relativistic terms assumed calibrated). Two-way ranging alone does not observe the satellite clock, so without this link the Earth and lunar stations leave the
 clock at its prior.
 
 **Lunar station.** The `estimate` option moves named consider groups or parameters into the estimated state with the group sigma as prior; the default is
 `estimate=("lunar_station",)`: the three position offsets of the polar station are estimated (prior 10 m per axis, assumption) and its range bias stays considered.
-Names that no measurement reaches are skipped, so A1 and A3 results are bit-identical to those with `estimate=()`. The treatment matters a great deal for any
-architecture with A4, because the estimator ignores consider parameters (it is not a Schmidt-Kalman filter) and a heavily weighted biased data type is not
-down-weighted: S-ELFO, RAFS, A1+A2+A3+A4, SISE_pos 95% pooled over 0 to 24 h, 5.92 m with the station estimated and 46.0 m with the 10 m offset considered
-(A1 alone 8.64 m, A1+A3 5.76 m, same estimator settings). Every experiment with A4 depends on the assumed lunar-station sigma.
+Names that no measurement reaches are skipped, so the results with Earth stations alone and with crosslinks alone are bit-identical to those with `estimate=()`. The treatment matters a great deal for any
+architecture with the lunar station, because the estimator ignores consider parameters (it is not a Schmidt-Kalman filter) and a heavily weighted biased data type is not
+down-weighted: S-ELFO, RAFS, all four links, SISE_pos 95% pooled over 0 to 24 h, 5.92 m with the station estimated and 46.0 m with the 10 m offset considered
+(Earth stations alone 8.64 m, Earth + crosslinks 5.76 m, same estimator settings). Every experiment with the lunar station depends on the assumed lunar-station sigma.
 
 **Physical consider groups.** Sigmas and sources are in the table below (`scenario.PHYSICAL_SOURCES`, `scenario.physical_groups`). Values marked
 "assumption" or "unverified" have no verified source.
@@ -1021,7 +1021,7 @@ the representation error is the one of the reference trajectory.
 **SISE statistics.** The stored covariances are 8 x 8 per satellite and age (r, v, c b, c d) in SI units for P_x, P_con and the contribution of every group, and the
 deterministic representation error of the message (default Chebyshev, S-ELFO T = 1 h, N = 16, CLFO T = 1 h, N = 6: the smallest with a 1 cm maximum
 residual in the trade-off table). The 95th percentile is the time-mixture percentile over a window of ages and the satellites, by sampling, with the exact
-Imhof value on a subsample as a check (S-ELFO, RAFS, message included, 24-epoch subsample: agreement within 0.02 m for A1 and 0.03 m for A1+A3).
+Imhof value on a subsample as a check (S-ELFO, RAFS, message included, 24-epoch subsample: agreement within 0.02 m for Earth stations and 0.03 m for Earth + crosslinks).
 
 ### SISE against age, error budget and design comparison
 
@@ -1050,8 +1050,8 @@ The percentile is not additive; the additive companion is the mean over satellit
 #### Caveat on the lunar_ephemeris group
 
 The `lunar_ephemeris` consider group (`earth_off`, `sun_off`, per-axis RMS of the DE421 - DE440 difference, constant over the arc) is pessimistic for Earth-station tracking. Per the frame and time-scale study
-(part a(ii) below) the true difference is almost transverse to the Earth-Moon line: 0.085 m RMS along the line of sight against a 3.6 m norm, since both ephemerides are fitted to lunar laser ranging. A1 ranges see only the line-of-sight part, and the isotropic constant-offset group puts about 0.94 m RMS along it. For A1, that study finds SISE_pos 0.44 m for the true
-time-varying difference through the same filter (A1+A3: 0.30 m) against 7.5 m (4.0 m) for its arc-mean constant offset. So wherever `lunar_ephemeris` is a leading term in the SISE-against-age and error-budget tables,
+(part a(ii) below) the true difference is almost transverse to the Earth-Moon line: 0.085 m RMS along the line of sight against a 3.6 m norm, since both ephemerides are fitted to lunar laser ranging. Earth-station ranges see only the line-of-sight part, and the isotropic constant-offset group puts about 0.94 m RMS along it. For Earth stations alone, that study finds SISE_pos 0.44 m for the true
+time-varying difference through the same filter (Earth + crosslinks: 0.30 m) against 7.5 m (4.0 m) for its arc-mean constant offset. So wherever `lunar_ephemeris` is a leading term in the SISE-against-age and error-budget tables,
 this proxy overstates the line-of-sight error for Earth tracking by roughly an order of magnitude. The SISE without the group is given next to each total in `results/error_budget/error_budget.md`, computed from the same runs by switching the group off.
 
 ### Frame, ephemeris and time-scale study
@@ -1134,9 +1134,9 @@ data under a perfect force model, and the rotation singular values come entirely
 
 #### Hold time
 
-Filter state after 3 days of A1 + A3 (RAFS clocks, physical consider groups of the scenario module, SRP scale per satellite estimated), then A3 only for up to 14 d.
+Filter state after 3 days of Earth + crosslinks (RAFS clocks, physical consider groups of the scenario module, SRP scale per satellite estimated), then crosslinks only for up to 14 d.
 At each cutoff (time since the last ground data) the message is predicted 0 to 24 h ahead as an upload would be, with the Chebyshev representation error of the scenario module. The grid is 300 s with
-the measurement sigmas divided by sqrt(5) and float32 reference sensitivities (memory); a check against the scenario module's own A1+A3 run on the 60 s grid (S-ELFO, first cutoff) gives
+the measurement sigmas divided by sqrt(5) and float32 reference sensitivities (memory); a check against the scenario module's own Earth + crosslinks run on the 60 s grid (S-ELFO, first cutoff) gives
 5.58 m against 5.76 m for the 24 h 95th percentile (3 %) and 2.44 m against 2.51 m for the mean position RSS at age 0 (`results/crosslink_observability/step_check.json`). The positioning-user SISE removes the common clock
 (the mean over the six satellites of the clock error, also from the representation error): a proxy for what a user with a clock estimate absorbs. Consider parameters are constant draws over the arc, so slowly growing frame or ephemeris errors are not represented.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ``results/summary.md`` and the findings block of ``README.md`` from the JSON outputs of the experiments.
+"""Generate ``results/summary.md`` and the findings blocks of ``README.md`` and ``docs/study.md`` from the JSON outputs of the experiments.
 
 Reads (all under ``results/``): ``sise_vs_age/sise_vs_age.json``, ``error_budget/error_budget.json``, ``frames_time/frames_time.json``, ``clock_cadence/max_cadence.json``, ``clock_cadence/cadence_stats.json``,
 ``clock_cadence/atlas_comparison.json``, ``crosslink_observability/hold.json``, ``crosslink_observability/observability.json``, ``scenario/proxy_de421_de440.json``.  Every number in the
@@ -9,7 +9,7 @@ source of each).  The assumed model inputs quoted in the list of assumptions are
 and ``lunar_odts.clocks``.
 
 Run from the repository root: ``python3 scripts/make_summary.py``.  It runs in seconds, takes no options and writes only
-``results/summary.md`` and the block between the findings markers of ``README.md``.  Progress goes to stderr.
+``results/summary.md`` and the blocks between the findings markers of ``README.md`` and ``docs/study.md``.  Progress goes to stderr.
 """
 import datetime
 import glob
@@ -27,6 +27,7 @@ RES = ROOT / "results"
 
 from lunar_odts import clocks as CK            # noqa: E402
 from lunar_odts import scenario as SCN         # noqa: E402
+from lunar_odts.names import arch_name          # noqa: E402
 
 PS = SCN.PHYSICAL_SOURCES
 
@@ -147,9 +148,9 @@ w(f"Covariance analysis (linear about reference trajectories, no simulated data)
   f"{CFG['n_sats']} satellites of each of two designs: S-ELFO (a = {fm(si['a_km'], 4)} km, e = {fm(si['e'], 3)}, inclination {fm(si['inc_deg'])} deg, period "
   f"{fm(si['period_h'], 3)} h, altitude {fm(si['alt_peri_km'], 4)} to {fm(si['alt_apo_km'], 4)} km) and CLFO (circular, altitude {fm(cl['alt_peri_km'], 4)} km, inclination "
   f"{fm(cl['inc_deg'])} deg, period {fm(cl['period_h'], 3)} h). Data arcs are {CFG['data_days']:g} d on a {CFG['step_s']:g} s grid, followed by {CFG['predict_hours']:g} h "
-  f"of covariance prediction (the age of the broadcast data), at the epoch {epoch} TDB. Tracking architectures: A1 (DSN two-way range and Doppler), A2 (GPS L1 C/A pseudoranges at lunar distance, nominal link budget and a {SHORT_DB:g} dB shortfall), A3 (crosslink range and time transfer), A4 (one "
+  f"of covariance prediction (the age of the broadcast data), at the epoch {epoch} TDB. Tracking architectures: Earth stations (DSN two-way range and Doppler), GPS (L1 C/A pseudoranges at lunar distance, nominal link budget and a {SHORT_DB:g} dB shortfall), crosslinks (range and time transfer), lunar station (one "
   f"south-polar surface station) and their combinations. Clock classes USO, CSAC, RAFS (standard) and PHM. Consider groups ({len(groups)} physical groups, up to "
-  f"{n_cons_max} consider parameters per run): {', '.join('`' + g + '`' for g in groups)}, plus `gnss_orbit` and `gnss_clock` for A2; sigmas and sources are in "
+  f"{n_cons_max} consider parameters per run): {', '.join('`' + g + '`' for g in groups)}, plus `gnss_orbit` and `gnss_clock` for GPS; sigmas and sources are in "
   f"`docs/models.md`. The broadcast message is a Chebyshev fit and its representation error is included.\n")
 w(f"The error measure is the LunaNet SISE, the 4-D norm sqrt(dx^2 + dy^2 + dz^2 + (c dt)^2) of the broadcast-minus-true state (LSIS-AFS v1.0, 29 January 2025, "
   f"section 2.2): the 95th percentile of the time mixture over the satellites and a window of ages. The requirement it is compared with is SISE position <= "
@@ -195,12 +196,12 @@ def terms_txt(design, arch, age):
 
 
 NO_EPH = a1_without_ephemeris()
-w("### What limits SISE with Earth ground tracking alone (A1)\n")
+w("### What limits SISE with Earth stations alone\n")
 w("Expected: orbit-limited, and along-track dominated at perilune. Both hold for S-ELFO; CLFO has no perilune, so the second cannot be tested there.\n")
-w(f"- **Orbit-limited.** S-ELFO A1 (RAFS): SISE_pos {fm(u6['sampled'])} m; position is {pct(sh['frac_position'])} of the mean-square error of the 4-D vector "
+w(f"- **Orbit-limited.** S-ELFO, Earth stations (RAFS): SISE_pos {fm(u6['sampled'])} m; position is {pct(sh['frac_position'])} of the mean-square error of the 4-D vector "
   f"(position {fm(sh['rms_position'])} m RMS, clock {fm(sh['rms_clock'])} m RMS) and the 95th percentile of the clock error alone is {fm(u6['q95_clock'])} m. CLFO: "
   f"{fm(a1c['windows'][UH]['pos']['sampled'])} m, position {pct(a1c['windows'][UH]['pos']['shares']['frac_position'])} of the error. "
-  f"Without the lunar-ephemeris proxy (which overstates the Earth-tracking error, see the frame and ephemeris errors below) S-ELFO A1 is still orbit-limited: position "
+  f"Without the lunar-ephemeris proxy (which overstates the Earth-tracking error, see the frame and ephemeris errors below) S-ELFO with Earth stations is still orbit-limited: position "
   f"{pct(NO_EPH['no_lunar_ephemeris']['frac_position'])} of the mean-square error (position {fm(NO_EPH['no_lunar_ephemeris']['rms_position_m'])} m RMS, "
   f"clock {fm(NO_EPH['no_lunar_ephemeris']['rms_clock_m'])} m RMS).")
 w(f"- **Along-track at perilune (S-ELFO).** At the {rt['peri']['n']} perilune epochs inside the 0 to 24 h age window sigma_R, sigma_T, sigma_N = {fm(pr[0])}, {fm(pr[1])}, {fm(pr[2])} m "
@@ -209,9 +210,9 @@ w(f"- **Along-track at perilune (S-ELFO).** At the {rt['peri']['n']} perilune ep
   f"T share {pct(t_share(ap))}); at the generic ages {', '.join(f'{float(a):g}' for a, _ in ages_t if float(a) != 12.0)} h T is {pct(min(t_gen))} to {pct(max(t_gen))} of the variance (and {pct(t_at12)} at 12 h). CLFO has "
   f"e = {fm(cl['e'])} and no perilune, so the perilune statement cannot be tested for it. Caveat: {rt['peri']['n']} perilune epochs of one constellation phase and one cutoff: "
   f"a statement about one cutoff, not a distribution over cutoffs.")
-w(f"- **Leading consider terms.** At age 0 the largest variance terms are, S-ELFO A1: {terms_txt('s_elfo', 'A1', 0)}; A1+A3: {terms_txt('s_elfo', 'A1+A3', 0)}; "
-  f"A1+A2+A3+A4: {terms_txt('s_elfo', 'A1+A2+A3+A4', 0)}. At 24 h of age: A1: {terms_txt('s_elfo', 'A1', 24)}; A1+A3: {terms_txt('s_elfo', 'A1+A3', 24)}; "
-  f"A1+A2+A3+A4: {terms_txt('s_elfo', 'A1+A2+A3+A4', 24)}. The lunar-ephemeris term is the DE421 - DE440 proxy and the range bias is the {gg(PS['dsn_range_bias_km'][0] * 1e3)} m DSN assumption; the clock model "
+w(f"- **Leading consider terms.** At age 0 the largest variance terms are, S-ELFO, Earth stations: {terms_txt('s_elfo', 'A1', 0)}; Earth + crosslinks: {terms_txt('s_elfo', 'A1+A3', 0)}; "
+  f"all four links: {terms_txt('s_elfo', 'A1+A2+A3+A4', 0)}. At 24 h of age: Earth stations: {terms_txt('s_elfo', 'A1', 24)}; Earth + crosslinks: {terms_txt('s_elfo', 'A1+A3', 24)}; "
+  f"all four links: {terms_txt('s_elfo', 'A1+A2+A3+A4', 24)}. The lunar-ephemeris term is the DE421 - DE440 proxy and the range bias is the {gg(PS['dsn_range_bias_km'][0] * 1e3)} m DSN assumption; the clock model "
   f"term is the assumed clock drift-rate prior (RAFS {gg(PS['clock_drift_rate_rafs'][0] * 86400)} per day). The ephemeris proxy overstates the line-of-sight error for Earth tracking (see the frame and ephemeris errors below).\n")
 
 # ---- GNSS and the clock
@@ -221,7 +222,7 @@ def lab(f):
     return "clock-limited" if f > 0.55 else ("borderline" if f >= 0.45 else "not clock-limited")
 
 
-w("### Is GNSS (A2) clock-limited?\n")
+w("### Is GPS tracking clock-limited?\n")
 w("Expected: clock-limited unless the clock is at least rubidium class.\n")
 w("Clock fraction of the mean-square 4-D error, pooled over ages 0 to 6 h (rule used here: above 55% clock-limited, 45% to 55% borderline) and SISE_pos 95%:\n")
 w("| link budget | clock | S-ELFO clock share | S-ELFO SISE_pos [m] | S-ELFO | CLFO clock share | CLFO SISE_pos [m] | CLFO |")
@@ -241,7 +242,7 @@ rafs24 = EB["waterfall"]["s_elfo"]["A2"]["24.0"]["steps"]
 cm24 = [s["share"] for s in rafs24 if s["step"].endswith("clock model")][0]
 w(f"That expectation is **partly supported**: at the nominal link budget CSAC is clock-limited and USO is borderline; with the {SHORT_DB:g} dB shortfall only CSAC stays clock-limited"
   f"{'' if only_csac else ' (CHECK: the table does not show this)'}; RAFS and PHM are never clock-limited in the 0 to 6 h pool. At 24 h of age the drift-rate prior "
-  f"(\"clock model\") is {pct(cm24)} of the S-ELFO A2 RAFS variance. The CSAC is worse than the USO here because its aging-based drift prior (datasheet) is larger than the "
+  f"(\"clock model\") is {pct(cm24)} of the S-ELFO GPS RAFS variance. The CSAC is worse than the USO here because its aging-based drift prior (datasheet) is larger than the "
   f"assumed USO drift rate, so the order USO against CSAC depends on that assumption. The USO and RAFS drift rates are assumptions.\n")
 
 # ---- frame, ephemeris and time-scale errors
@@ -267,7 +268,7 @@ w("| architecture | time-varying difference [m] | arc-mean constant offset [m] |
 w("|---|---|---|---|---|---|")
 for arch in ("A1", "A1+A3", "A1+A2+A3+A4"):
     dt, cv = a2[arch]["deterministic"]["pos"], a2[arch]["covariance"]["pos"]
-    w(f"| {arch} | {fm(dt['time_varying_all']['p95'], 3)} | {fm(dt['constant_mean_all']['p95'], 3)} | {fm(cv['estimation_only_x'], 3)} | "
+    w(f"| {arch_name(arch)} | {fm(dt['time_varying_all']['p95'], 3)} | {fm(dt['constant_mean_all']['p95'], 3)} | {fm(cv['estimation_only_x'], 3)} | "
       f"{fm(dt['time_varying_all']['p95'] / cv['estimation_only_x'], 2)} | {fm(cv['consider_total_with_rep'], 3)} |")
 w("")
 tv = [a2[a]["deterministic"]["pos"]["time_varying_all"]["p95"] for a in ("A1", "A1+A3", "A1+A2+A3+A4")]
@@ -279,7 +280,7 @@ w(f"- **Why the proxy overstates.** The true DE421 - DE440 Earth offset has a no
   f"{fm(elp['true_offset_along_line_rms_m'], 2)} m RMS along the Earth-Moon line (maximum {fm(elp['true_offset_along_line_max_m'], 2)} m), which is all an Earth-station range sees; "
   f"the arc-mean constant vector ({fm(elp['mean_norm_m'], 3)} m) has {fm(elp['mean_along_line_rms_m'], 2)} m RMS along the line because the Earth direction turns "
   f"{fm(elp['earth_direction_turn_deg'], 3)} deg in the 4-day arc. The isotropic constant-offset proxy of the consider group therefore overstates the line-of-sight error for "
-  f"A1 by about an order of magnitude ({fm(tv[0], 2)} m against {fm(cm[0], 2)} m for A1).\n")
+  f"Earth-station tracking by about an order of magnitude ({fm(tv[0], 2)} m against {fm(cm[0], 2)} m with Earth stations alone).\n")
 
 # ---- periodic relativistic clock term
 sc = FT["c"]["designs"]["s_elfo"]
@@ -324,7 +325,7 @@ w(f"- **Directions.** Besides the two exact datum zeros (common clock phase and 
   f"sigma (S-ELFO, RMS of three axes) falls from {fm(sv[arcs[0]]['rotation_sigma_marginal']['sigma_urad_rms'], 3)} urad ({fm(sv[arcs[0]]['rotation_sigma_marginal']['implied_position_error_rms_m'], 3)} m) "
   f"at {float(arcs[0]):g} d to {fm(d14['rotation_sigma_marginal']['sigma_urad_rms'], 3)} urad ({fm(d14['rotation_sigma_marginal']['implied_position_error_rms_m'], 3)} m) at {float(arcs[-1]):g} d: the directions are very weak on arcs "
   f"shorter than about a day and well determined after a few days, as an ideal-model result with no model error, process noise or prior.")
-w(f"- **Hold time (4-D SISE_pos 95% first above {REQUIREMENT['pos_m']:g} m after the last ground data, RAFS, 3 d of A1+A3 data, then A3 only):** S-ELFO "
+w(f"- **Hold time (4-D SISE_pos 95% first above {REQUIREMENT['pos_m']:g} m after the last ground data, RAFS, 3 d of Earth + crosslinks data, then crosslinks only):** S-ELFO "
   f"{fm(hs['hold_time_days']['full4d_con'], 2)} d, with an NRHO link {fm(hn['hold_time_days']['full4d_con'], 2)} d; CLFO {fm(hc['hold_time_days']['full4d_con'], 2)} d, with the NRHO link "
   f"{fm(hcn['hold_time_days']['full4d_con'], 2)} d. It is set by the assumed common clock drift rate (the drift-rate consider group): with the RAFS prior at the datasheet "
   f"typical value ({fm(ds_fac, 3)} times the assumed sigma) it is {fm(ds_s, 2)} d (S-ELFO) and {fm(ds_c, 2)} d (CLFO), without the NRHO link. **Positioning users** (common clock removed) "
@@ -361,7 +362,7 @@ for lim, key in ((REQUIREMENT["pos_m"], "pos40"), (20.0, "pos20")):
         for c in CLOCKS:
             r0, r1 = mc(d, a, c, 0), mc(d, a, c, 1)
             cells.append(f"{hours(r0[key])} / {hours(r1[key])}")
-        w(f"| {name[d]} {a} | " + " | ".join(cells) + " |")
+        w(f"| {name[d]}, {arch_name(a)} | " + " | ".join(cells) + " |")
     w("")
 vel_binds = [(r["design"], r["arch"], r["clock"], r["latency_h"]) for r in CC_MAX if not r["sens"] and r["both"] is not None and r["pos40"] is not None and r["both"] < r["pos40"]]
 vel_binds += [(r["design"], r["arch"], r["clock"], r["latency_h"]) for r in CC_MAX if not r["sens"] and r["pos40"] is None and r["both"] is not None]
@@ -370,17 +371,17 @@ same = all(mc("s_elfo", a, c, l)[k] == mc("s_elfo", "A1+A3", c, l)[k] for a in (
 same_clfo = all(mc("clfo", "A1+A3", c, l)[k] == mc("s_elfo", "A1+A3", c, l)[k] for c in CLOCKS for l in (0, 1) for k in ("pos40", "pos20"))
 sens_rows = [r for r in CC_MAX if r["sens"]]
 SENS_LABEL = {"A1+A2+A3+A4": "lunar station considered instead of estimated", "A1": f"ground time transfer {TT_NS} ns"}
-sk = lambda r: (f"{name[r['design']]} {r['arch']} with {SENS_LABEL[r['arch']]}, {CLOCK_NAME[r['clock']]}: {hours(r['pos40'])} for {REQUIREMENT['pos_m']:g} m, "
+sk = lambda r: (f"{name[r['design']]}, {arch_name(r['arch'])} with {SENS_LABEL[r['arch']]}, {CLOCK_NAME[r['clock']]}: {hours(r['pos40'])} for {REQUIREMENT['pos_m']:g} m, "
                 f"{hours(r['pos20'])} for {ALT_POS_M:g} m")
 a1c_row = lambda c: mc("s_elfo", "A1", c, 0)
 w(f"For {REQUIREMENT['pos_m']:g} m: USO {hours(mc('s_elfo', 'A1+A3', 'uso', 0)['pos40'])}, CSAC {hours(mc('s_elfo', 'A1+A3', 'csac', 0)['pos40'])} "
   f"({hours(mc('s_elfo', 'A1+A3', 'csac', 1)['pos40'])} with 1 h latency), RAFS and PHM {hours(mc('s_elfo', 'A1+A3', 'rafs', 0)['pos40'])}; for {ALT_POS_M:g} m: USO "
-  f"{hours(mc('s_elfo', 'A1+A3', 'uso', 0)['pos20'])}, CSAC {hours(mc('s_elfo', 'A1+A3', 'csac', 0)['pos20'])} (S-ELFO A1+A3; "
-  f"{'identical for S-ELFO A1+A2+A3+A4 and A2+A3' if same else 'NOT identical across the S-ELFO combinations: see the table'}, "
-  f"{'and for CLFO A1+A3' if same_clfo else 'CLFO differs: see the table'}). Ground tracking alone (S-ELFO A1) is worse: USO {hours(a1c_row('uso')['pos40'])}, CSAC {hours(a1c_row('csac')['pos40'])}. "
+  f"{hours(mc('s_elfo', 'A1+A3', 'uso', 0)['pos20'])}, CSAC {hours(mc('s_elfo', 'A1+A3', 'csac', 0)['pos20'])} (S-ELFO, Earth + crosslinks; "
+  f"{'identical for S-ELFO with all four links and with GPS + crosslinks' if same else 'NOT identical across the S-ELFO combinations: see the table'}, "
+  f"{'and for CLFO with Earth + crosslinks' if same_clfo else 'CLFO differs: see the table'}). Earth stations alone (S-ELFO) do worse: USO {hours(a1c_row('uso')['pos40'])}, CSAC {hours(a1c_row('csac')['pos40'])}. "
   f"The velocity limit ({REQUIREMENT['vel_m_s'] * 100:g} cm/s) {'never binds' if not vel_binds else 'binds in ' + str(len(vel_binds)) + ' cases'} in the {len(rows_main)} main rows. "
   f"USO and CSAC are clock-limited; RAFS and PHM sit on the orbit and consider floor "
-  f"({fm(CC_STATS['s_elfo_A1A3_rafs']['cadence']['U1_L0']['pos_all'], 2)} m for S-ELFO A1+A3 RAFS at U = 1 h) and their maximum cadence rests on the assumed crossover time of "
+  f"({fm(CC_STATS['s_elfo_A1A3_rafs']['cadence']['U1_L0']['pos_all'], 2)} m for S-ELFO, Earth + crosslinks, RAFS at U = 1 h) and their maximum cadence rests on the assumed crossover time of "
   f"{gg(math.sqrt(3 * CK.CLOCK_CLASSES['rafs'].q1 / CK.CLOCK_CLASSES['rafs'].q2), 2)} s and, for RAFS, the assumed drift rate. "
   f"Sensitivities (S-ELFO, no latency; the same limits): " + "; ".join(sk(r) for r in sens_rows if r["latency_h"] == 0) + f".\n")
 
@@ -404,21 +405,21 @@ for arch in ARCH_ORDER + ["A1+A2+A3+A4 [station considered]"]:
             fail_pos[d].append(arch)
         if v > REQUIREMENT["vel_m_s"]:
             fail_vel[d].append(arch)
-    w(f"| {arch} | " + " | ".join(cells) + " |")
+    w(f"| {arch_name(arch)} | " + " | ".join(cells) + " |")
 w("")
-w(f"Against the (TBC) requirement of {REQUIREMENT['pos_m']:g} m and {REQUIREMENT['vel_m_s'] * 100:g} cm/s the architectures that fail are: position S-ELFO {', '.join(fail_pos['s_elfo']) or 'none'}; "
-  f"CLFO {', '.join(fail_pos['clfo']) or 'none'}; velocity S-ELFO {', '.join(fail_vel['s_elfo']) or 'none'}; CLFO {', '.join(fail_vel['clfo']) or 'none'}. "
-  f"A3 alone ({fm(win('s_elfo', 'A3', 'rafs', UH, 'pos')['sampled'], 4)} m) is a datum artefact: crosslinks cannot observe the common clock, which is held only by its prior. "
-  f"A4 alone gives {fm(win('s_elfo', 'A4', 'rafs', UH, 'pos')['sampled'])} m (S-ELFO) and {fm(win('clfo', 'A4', 'rafs', UH, 'pos')['sampled'])} m (CLFO). "
-  f"With the lunar station considered instead of estimated, A1+A2+A3+A4 is {fm(win('s_elfo', 'A1+A2+A3+A4 [station considered]', 'rafs', UH, 'pos')['sampled'])} m (S-ELFO) and "
+w(f"Against the (TBC) requirement of {REQUIREMENT['pos_m']:g} m and {REQUIREMENT['vel_m_s'] * 100:g} cm/s the architectures that fail are: position S-ELFO {', '.join(map(arch_name, fail_pos['s_elfo'])) or 'none'}; "
+  f"CLFO {', '.join(map(arch_name, fail_pos['clfo'])) or 'none'}; velocity S-ELFO {', '.join(map(arch_name, fail_vel['s_elfo'])) or 'none'}; CLFO {', '.join(map(arch_name, fail_vel['clfo'])) or 'none'}. "
+  f"Crosslinks alone ({fm(win('s_elfo', 'A3', 'rafs', UH, 'pos')['sampled'], 4)} m) is a datum artefact: crosslinks cannot observe the common clock, which is held only by its prior. "
+  f"The lunar station alone gives {fm(win('s_elfo', 'A4', 'rafs', UH, 'pos')['sampled'])} m (S-ELFO) and {fm(win('clfo', 'A4', 'rafs', UH, 'pos')['sampled'])} m (CLFO). "
+  f"With the lunar station considered instead of estimated, all four links together give {fm(win('s_elfo', 'A1+A2+A3+A4 [station considered]', 'rafs', UH, 'pos')['sampled'])} m (S-ELFO) and "
   f"{fm(win('clfo', 'A1+A2+A3+A4 [station considered]', 'rafs', UH, 'pos')['sampled'])} m (CLFO) against {fm(win('s_elfo', 'A1+A2+A3+A4', 'rafs', UH, 'pos')['sampled'])} and "
   f"{fm(win('clfo', 'A1+A2+A3+A4', 'rafs', UH, 'pos')['sampled'])} m: the four-link result depends on the assumed lunar-station sigma.\n")
 s1, c1 = win("s_elfo", "A1", "rafs", UH, "pos")["sampled"], win("clfo", "A1", "rafs", UH, "pos")["sampled"]
 s13, c13 = win("s_elfo", "A1+A3", "rafs", UH, "pos")["sampled"], win("clfo", "A1+A3", "rafs", UH, "pos")["sampled"]
-w(f"Design comparison: with ground tracking alone S-ELFO is better (A1 {fm(s1)} m against {fm(c1)} m; without the proxy {fm(pw['s_elfo']['A1']['no_eph'])} against {fm(pw['clfo']['A1']['no_eph'])} m); "
-  f"with crosslinks the order reverses (A1+A3 {fm(s13)} m against {fm(c13)} m; without the proxy {fm(pw['s_elfo']['A1+A3']['no_eph'])} against {fm(pw['clfo']['A1+A3']['no_eph'])} m). "
-  f"Almost all of the A1+A3 difference is the ephemeris proxy, which the frame and time-scale study shows is pessimistic for Earth tracking, so it is not a property of the designs; the reasons are not isolated by a run. "
-  f"For A2 the two designs are close ({fm(pw['s_elfo']['A2']['all'])} against {fm(pw['clfo']['A2']['all'])} m; {fm(pw['s_elfo'][A2_SHORT]['all'])} against {fm(pw['clfo'][A2_SHORT]['all'])} m with the shortfall). Each number is for one cutoff and one phase of the constellation.\n")
+w(f"Design comparison: with ground tracking alone S-ELFO is better (Earth stations: {fm(s1)} m against {fm(c1)} m; without the proxy {fm(pw['s_elfo']['A1']['no_eph'])} against {fm(pw['clfo']['A1']['no_eph'])} m); "
+  f"with crosslinks the order reverses (Earth + crosslinks: {fm(s13)} m against {fm(c13)} m; without the proxy {fm(pw['s_elfo']['A1+A3']['no_eph'])} against {fm(pw['clfo']['A1+A3']['no_eph'])} m). "
+  f"Almost all of that difference is the ephemeris proxy, which the frame and time-scale study shows is pessimistic for Earth tracking, so it is not a property of the designs; the reasons are not isolated by a run. "
+  f"With GPS the two designs are close ({fm(pw['s_elfo']['A2']['all'])} against {fm(pw['clfo']['A2']['all'])} m; {fm(pw['s_elfo'][A2_SHORT]['all'])} against {fm(pw['clfo'][A2_SHORT]['all'])} m with the shortfall). Each number is for one cutoff and one phase of the constellation.\n")
 
 w("Waterfall headline (SISE_pos 95% at a single age, exact Imhof mixture over the six satellites; all consider groups / without `lunar_ephemeris` [m]; dominant term by variance share):\n")
 for d, dn in DESIGNS:
@@ -428,7 +429,7 @@ for d, dn in DESIGNS:
     for arch in ARCH_ORDER:
         wf = EB["waterfall"][d][arch]
         t0, t24 = top_terms(d, arch, 0)[0], top_terms(d, arch, 24)[0]
-        w(f"| {arch} | {fm(wf['0.0']['sise_total'])} / {fm(wf['0.0']['sise_no_eph'])} | {fm(wf['24.0']['sise_total'])} / {fm(wf['24.0']['sise_no_eph'])} | "
+        w(f"| {arch_name(arch)} | {fm(wf['0.0']['sise_total'])} / {fm(wf['0.0']['sise_no_eph'])} | {fm(wf['24.0']['sise_total'])} / {fm(wf['24.0']['sise_no_eph'])} | "
           f"{t0[0]} ({pct(t0[1])}) | {t24[0]} ({pct(t24[1])}) |")
     w("")
 w(f"The percentile is not additive; the shares are variance shares of the 4-D mean-square error.\n")
@@ -474,23 +475,23 @@ rows = []     # (quantity, ours, published, ratio, explanation key)
 for d, dn in DESIGNS:
     p10 = win(d, "A1", "rafs", UM, "pos")["sampled"]
     v10 = win(d, "A1", "rafs", UM, "vel")["sampled"] * 1e3
-    rows.append((f"{dn} A1 SISE_pos 95%, ages 0-10 h [m]", p10, PUBLISHED["atlas_sise_pos_m"], "ATLAS, 95% up to 10 h", "none"))
-    rows.append((f"{dn} A1 SISE_vel 95%, ages 0-10 h [mm/s]", v10, PUBLISHED["atlas_vel_mm_s"], "ATLAS, velocity SISE", "vel"))
-    rows.append((f"{dn} A1 consider 3-D position error RMS at age 0 [m]", rms_age0[d], PUBLISHED["atlas_state_pos_m"], "ATLAS, state below the value after a 4-day batch", "state"))
-rows.append(("S-ELFO A1, age of 2 mm/s SISE_vel, USO [h]", age_uso_a1, PUBLISHED["atlas_age_h"]["uso"], "ATLAS Table 4, USO", "age"))
-rows.append(("S-ELFO A1+A3, age of 2 mm/s SISE_vel, USO [h]", age_uso_a13, PUBLISHED["atlas_age_h"]["uso"], "ATLAS Table 4, USO", "age"))
+    rows.append((f"{dn}, Earth stations: SISE_pos 95%, ages 0-10 h [m]", p10, PUBLISHED["atlas_sise_pos_m"], "ATLAS, 95% up to 10 h", "none"))
+    rows.append((f"{dn}, Earth stations: SISE_vel 95%, ages 0-10 h [mm/s]", v10, PUBLISHED["atlas_vel_mm_s"], "ATLAS, velocity SISE", "vel"))
+    rows.append((f"{dn}, Earth stations: consider 3-D position error RMS at age 0 [m]", rms_age0[d], PUBLISHED["atlas_state_pos_m"], "ATLAS, state below the value after a 4-day batch", "state"))
+rows.append(("S-ELFO, Earth stations: age of 2 mm/s SISE_vel, USO [h]", age_uso_a1, PUBLISHED["atlas_age_h"]["uso"], "ATLAS Table 4, USO", "age"))
+rows.append(("S-ELFO, Earth + crosslinks: age of 2 mm/s SISE_vel, USO [h]", age_uso_a13, PUBLISHED["atlas_age_h"]["uso"], "ATLAS Table 4, USO", "age"))
 for d, dn in DESIGNS:
     for arch in ("A2", A2_SHORT):
         r = AN[d][arch]["rafs"]["windows"][UL]
-        rows.append((f"{dn} {arch} 99.7% 3-D position error, ages 0-24 h [m]", r["pos"]["q997_3d"], PUBLISHED["iiyama_pos_m"], "Iiyama et al. 2024, 99.7% below the value (ELFO)", "none"))
-        rows.append((f"{dn} {arch} 99.7% 3-D velocity error, ages 0-24 h [mm/s]", r["vel"]["q997_3d"] * 1e3, PUBLISHED["iiyama_vel_mm_s"], "Iiyama et al. 2024, 99.7% below the value", "iiyama_vel"))
+        rows.append((f"{dn}, {arch_name(arch)}: 99.7% 3-D position error, ages 0-24 h [m]", r["pos"]["q997_3d"], PUBLISHED["iiyama_pos_m"], "Iiyama et al. 2024, 99.7% below the value (ELFO)", "none"))
+        rows.append((f"{dn}, {arch_name(arch)}: 99.7% 3-D velocity error, ages 0-24 h [mm/s]", r["vel"]["q997_3d"] * 1e3, PUBLISHED["iiyama_vel_mm_s"], "Iiyama et al. 2024, 99.7% below the value", "iiyama_vel"))
 NOTES = {
     "none": ("", ""),
     "vel": ("a", "not explained. Clue: a velocity SISE of 2 mm/s after about 4 h of data age with RAFS implies a clock-frequency error of about "
                  f"{implied:.1e} (2 mm/s / c), which is about {fm(ratio_clock, 2)} times the RAFS Allan deviation at 1e4 s of this study's clock model ({rafs_adev:.2e}); "
                  "ATLAS's own clock and time-synchronisation assumptions were not found in the text read"),
     "age": ("b", "not explained (same clue as (a)). A ground time transfer of "
-                 f"{TT_NS} ns instead of {gg(SCN.TIME_TRANSFER_SIGMA_S * 1e9)} ns lowers the S-ELFO A1 USO age to {fm(age_uso_tt, 3)} h (ratio {fm(age_uso_tt / PUBLISHED['atlas_age_h']['uso'], 2)}) but leaves the RAFS result unchanged, "
+                 f"{TT_NS} ns instead of {gg(SCN.TIME_TRANSFER_SIGMA_S * 1e9)} ns lowers the S-ELFO Earth-station USO age to {fm(age_uso_tt, 3)} h (ratio {fm(age_uso_tt / PUBLISHED['atlas_age_h']['uso'], 2)}) but leaves the RAFS result unchanged, "
                  "so it does not close the gap"),
     "state": ("c", "explanation given, untested by a separate run: the figure here is the consider covariance (ephemeris proxy, DSN range bias), which an estimated-state-only figure leaves out; "
                    f"the filter-only error is {fm(rms_x0, 2)} m RMS (S-ELFO), consistent with a figure below {gg(PUBLISHED['atlas_state_pos_m'])} m"),
@@ -507,7 +508,7 @@ for q, ours, pub, src, key in rows:
     if big_:
         big.append(q)
     w(f"| {q} | {fm(ours, 3)} | {fm(pub, 3)} | {src} | {fm(ratio, 2)} ({direction}) | {'above 3x, see (' + NOTES[key][0] + ')' if big_ else 'within a factor of three'} |")
-w(f"| S-ELFO A1 RAFS, age of {gg(PUBLISHED['atlas_vel_mm_s'])} mm/s SISE_vel [h] | not reached (maximum {fm(vmax_rafs_a1, 2)} mm/s over the ages 0 to {LONG_H} h) | {fm(PUBLISHED['atlas_age_h']['rafs'])} | ATLAS | not defined | above 3x, see (b) |")
+w(f"| S-ELFO, Earth stations, RAFS: age of {gg(PUBLISHED['atlas_vel_mm_s'])} mm/s SISE_vel [h] | not reached (maximum {fm(vmax_rafs_a1, 2)} mm/s over the ages 0 to {LONG_H} h) | {fm(PUBLISHED['atlas_age_h']['rafs'])} | ATLAS | not defined | above 3x, see (b) |")
 w("")
 for k in ("vel", "age", "state", "iiyama_vel"):
     w(f"- ({NOTES[k][0]}) {NOTES[k][1]}.")
@@ -531,18 +532,18 @@ w("## 5. Assumptions that drive the results, and what the error model lacks\n")
 w("Inputs without a verified source (every number below is the value used):\n")
 w(f"- **Lunar-ephemeris and orientation proxy**: the DE421 - DE440 difference, RMS per axis over {fm((PROXY['span_et'][1] - PROXY['span_et'][0]) / 86400, 2)} d: Earth "
   f"{', '.join(fm(x * 1e3, 3) for x in PROXY['earth_km'])} m, Sun {', '.join(fm(x * 1e3, 3) for x in PROXY['sun_km'])} m, orientation {', '.join(fm(x * 1e6, 3) for x in PROXY['pa_rad'])} urad. It measures how much "
-  f"the products changed, not the error of DE440 today, and is epoch dependent (repeating the comparison one year later gives: Earth offset {fm(FT['a1']['epoch1']['earth_pos_m']['p95'], 3)} m then {fm(FT['a1']['epoch2']['earth_pos_m']['p95'], 3)} m, Sun {fm(FT['a1']['epoch1']['sun_pos_m']['p95'], 3)} m then {fm(FT['a1']['epoch2']['sun_pos_m']['p95'], 3)} m, 95th percentiles). It dominates A1-based architectures at age 0.")
+  f"the products changed, not the error of DE440 today, and is epoch dependent (repeating the comparison one year later gives: Earth offset {fm(FT['a1']['epoch1']['earth_pos_m']['p95'], 3)} m then {fm(FT['a1']['epoch2']['earth_pos_m']['p95'], 3)} m, Sun {fm(FT['a1']['epoch1']['sun_pos_m']['p95'], 3)} m then {fm(FT['a1']['epoch2']['sun_pos_m']['p95'], 3)} m, 95th percentiles). It dominates the architectures with Earth stations at age 0.")
 w(f"- **DSN range bias {gg(PS['dsn_range_bias_km'][0] * 1e3)} m** (from a search summary of a JPL report, not read in full) and the DSN station coordinates {gg(PS['dsn_station_km'][0] * 1e5)} cm per axis (unverified).")
 w(f"- **Ground time transfer {gg(SCN.TIME_TRANSFER_SIGMA_S * 1e9)} ns** (assumption; no lunar-distance figure found); {TT_NS} ns changes the USO age at {gg(PUBLISHED['atlas_vel_mm_s'])} mm/s from {fm(age_uso_a1, 3)} to {fm(age_uso_tt, 3)} h.")
-w(f"- **Lunar station {gg(PS['lunar_station_km'][0] * 1e3)} m per axis, estimated** (assumption). Considered instead of estimated, S-ELFO A1+A2+A3+A4 is {fm(sta_c)} m instead of {fm(sta_e)} m (ages 0-{HEAD_H} h, one cutoff); the clock-cadence sensitivity run, which pools {len(CC_STATS['s_elfo_A1_rafs']['meta']['cutoffs_h'])} cutoffs, gives {fm(CC_STATS['s_elfo_A1A2A3A4_rafs_stnconsider']['cadence']['U1_L0']['pos_all'])} m instead of {fm(CC_STATS['s_elfo_A1A2A3A4_rafs']['cadence']['U1_L0']['pos_all'])} m at an upload interval of 1 h.")
+w(f"- **Lunar station {gg(PS['lunar_station_km'][0] * 1e3)} m per axis, estimated** (assumption). Considered instead of estimated, S-ELFO with all four links gives {fm(sta_c)} m instead of {fm(sta_e)} m (ages 0-{HEAD_H} h, one cutoff); the clock-cadence sensitivity run, which pools {len(CC_STATS['s_elfo_A1_rafs']['meta']['cutoffs_h'])} cutoffs, gives {fm(CC_STATS['s_elfo_A1A2A3A4_rafs_stnconsider']['cadence']['U1_L0']['pos_all'])} m instead of {fm(CC_STATS['s_elfo_A1A2A3A4_rafs']['cadence']['U1_L0']['pos_all'])} m at an upload interval of 1 h.")
 w(f"- **Clock drift-rate priors** (per second): USO {PS['clock_drift_rate_uso'][0]:.2e} (assumption), RAFS {PS['clock_drift_rate_rafs'][0]:.2e} (assumption), CSAC {PS['clock_drift_rate_csac'][0]:.2e} "
   f"and PHM {PS['clock_drift_rate_phm'][0]:.2e} (datasheet). They set the crosslink hold time, the 24 h error and the order of USO and CSAC (see the GNSS answer). "
   f"The Safran RAFS datasheet gives a typical drift below 1e-10 per year (about 2.7e-13 per day), so the RAFS prior here is about "
   f"2.7 times optimistic: RAFS results at long ages (24 h error, crosslink hold time, which uses RAFS) are correspondingly optimistic. The crosslink hold time was "
   f"recomputed with the datasheet value ({fm(hs['hold_time_days']['full4d_con'], 2)} d becomes {fm(ds_s, 2)} d for S-ELFO, see the hold-time answer); the other RAFS runs were not repeated.")
 w(f"- **RAFS and PHM crossover time** between white and random-walk frequency noise: RAFS {gg(tau_c['rafs'], 2)} s, PHM {gg(tau_c['phm'], 2)} s (assumption; the anchor is the datasheet value at 1e4 s); the RAFS and PHM cadence answers rest on it.")
-w(f"- **GPS errors** (A2): orbit {gg(PS['gps_orbit_km_xyz'][0][0] * 1e3)} m per axis, isotropic, clock {gg(PS['gps_clock_s'][0] * 1e9)} ns (assumptions); transmit pattern read by eye from plots (side-lobe results about 3 dB); "
-  f"the A2 link budget is the nominal one or a {SHORT_DB:g} dB shortfall.")
+w(f"- **GPS errors**: orbit {gg(PS['gps_orbit_km_xyz'][0][0] * 1e3)} m per axis, isotropic, clock {gg(PS['gps_clock_s'][0] * 1e9)} ns (assumptions); transmit pattern read by eye from plots (side-lobe results about 3 dB); "
+  f"the GPS link budget is the nominal one or a {SHORT_DB:g} dB shortfall.")
 w(f"- **EOP sigma** {', '.join(gg(x / 4.848136811e-9, 3) for x in PS['eop_rad'][0])} mas (unverified, secondary); **SRP scale prior** {gg(SCN.SRP_PRIOR_SIGMA)} (assumption).")
 w(f"- **No light time** (instantaneous geometry), **one data cutoff and one constellation phase** (each headline number is one phase of the six satellites; no variation over cutoffs), **fixed epoch** "
   f"{epoch} TDB, consider parameters **constant over the arc**, upload represented only as an age window, white measurement noise with assumed sigmas.\n")
@@ -573,21 +574,29 @@ w("Machine-readable outputs: " + ", ".join(f"[{os.path.relpath(p, RES)}]({os.pat
 (RES / "summary.md").write_text("\n".join(L) + "\n")
 
 # ------------------------------------------------------------------------------------------------------------------------------
-# README findings block (between the markers of README.md; the rest of the README is hand-written and holds no results)
+# Findings blocks of docs/study.md (in full) and README.md (in plain sentences), between their markers
 # ------------------------------------------------------------------------------------------------------------------------------
+def put_block(rel, lines):
+    """Replace what is between the findings markers of the file ``rel`` (relative to the repository root)."""
+    text = (ROOT / rel).read_text()
+    a, b_ = "<!-- findings:start -->", "<!-- findings:end -->"
+    assert a in text and b_ in text, f"{rel} lacks the findings markers"
+    (ROOT / rel).write_text(text[:text.index(a) + len(a)] + "\n" + "\n".join(lines) + "\n" + text[text.index(b_):])
+
+
 cm2 = lambda d, a, c: win(d, a, c, UH, "pos")["shares"]["frac_clock"]
 R = []
 r_ = R.append
 r_("**Findings at a glance.** Every number below is generated from the JSON outputs by `scripts/make_summary.py`; the full list with caveats is "
-   "[results/summary.md](results/summary.md). "
+   "[results/summary.md](../results/summary.md). "
    "All values are 95th percentiles of the LunaNet 4-D SISE unless stated, for six satellites, RAFS clocks and data ages 0 to "
-   f"{HEAD_H} h. Several inputs are assumptions (see Limitations).\n")
+   f"{HEAD_H} h. Several inputs are assumptions (see [Limits](#limits)).\n")
 gaps = (ratio_vel_atlas, age_uso_a13 / PUBLISHED['atlas_age_h']['uso'],
         PUBLISHED['iiyama_vel_mm_s'] / (AN['s_elfo']['A2']['rafs']['windows'][UL]['vel']['q997_3d'] * 1e3))
-r_(f"- **{fm(u6['sampled'])} m with Earth ground tracking alone (A1), limited by the orbit.** This is S-ELFO SISE_pos; without the lunar-ephemeris proxy, which "
+r_(f"- **{fm(u6['sampled'])} m with Earth stations alone, limited by the orbit.** This is S-ELFO SISE_pos; without the lunar-ephemeris proxy, which "
    f"overstates the line-of-sight error by about an order of magnitude, it is {fm(pw['s_elfo']['A1']['no_eph'])} m. At perilune the error is mostly along-track, as expected (with the proxy, sigma_T {fm(pr[1])} m against "
    f"{fm(pr[0], 2)} m radial and {fm(pr[2], 2)} m normal). One data cutoff and one constellation phase.")
-r_(f"- **{pct(cm2('s_elfo', 'A2', 'csac'))} and {pct(cm2('clfo', 'A2', 'csac'))} of the mean-square error is clock with GPS (A2) and a CSAC** (S-ELFO, CLFO). "
+r_(f"- **{pct(cm2('s_elfo', 'A2', 'csac'))} and {pct(cm2('clfo', 'A2', 'csac'))} of the mean-square error is clock with GPS and a CSAC** (S-ELFO, CLFO). "
    f"A USO is borderline ({pct(cm2('s_elfo', 'A2', 'uso'))}, {pct(cm2('clfo', 'A2', 'uso'))}), and RAFS and PHM are not clock-limited. The expectation of a clock limit below rubidium class is "
    f"only partly supported: with a {SHORT_DB:g} dB link shortfall only the CSAC stays clock-limited.")
 r_(f"- **{fm(sd['sise_pos_day0_p95_m'], 3)} m (S-ELFO) and {fm(cd_['sise_pos_day0_p95_m'], 3)} m (CLFO) from reading mean-Earth as principal-axis.** The DE421 - DE440 difference "
@@ -602,7 +611,7 @@ r_(f"- **{hours(mc('s_elfo', 'A1+A3', 'uso', 0)['pos40'])} with a USO and {hours
    f"For {ALT_POS_M:g} m it is {hours(mc('s_elfo', 'A1+A3', 'uso', 0)['pos20'])} and {hours(mc('s_elfo', 'A1+A3', 'csac', 0)['pos20'])}. The RAFS and PHM figures rest on an assumed "
    f"crossover time and are lower bounds.")
 r_(f"- **Adding links can make the consider SISE worse.** With the {gg(PS['lunar_station_km'][0] * 1e3)} m lunar station considered rather than estimated, "
-   f"A1+A2+A3+A4 gives {fm(sta_c)} m against {fm(sta_e)} m (S-ELFO).")
+   f"all four links give {fm(sta_c)} m against {fm(sta_e)} m (S-ELFO).")
 r_(f"- **Within a factor of three of ATLAS and Iiyama et al. on SISE position, but not always on velocity or clock cadence.** For S-ELFO those differ by {fm(min(gaps), 2)} to {fm(max(gaps), 2)} times "
    f"and are not explained. The age-0 consider position error is also {fm(rms_age0['s_elfo'] / PUBLISHED['atlas_state_pos_m'], 2)} times the ATLAS state figure, which the consider terms would "
    f"explain (untested).")
@@ -612,13 +621,46 @@ r_("| architecture | S-ELFO | CLFO |")
 r_("|---|---|---|")
 for arch in ARCH_ORDER:
     cells = [f"{fm(win(d, arch, 'rafs', UH, 'pos')['sampled'])} ({fm(pw[d][arch]['no_eph'])})" for d, _ in DESIGNS]
-    label = f"{arch} (datum defect: set by the clock prior, not a performance)" if arch == "A3" else arch
+    label = arch_name(arch) + (" (datum defect: set by the clock prior, not a performance)" if arch == "A3" else "")
     r_(f"| {label} | " + " | ".join(cells) + " |")
-RB = "\n".join(R)
-rd = (ROOT / "README.md").read_text()
-a, b_ = "<!-- findings:start -->", "<!-- findings:end -->"
-assert a in rd and b_ in rd, "README.md lacks the findings markers"
-rd = rd[:rd.index(a) + len(a)] + "\n" + RB + "\n" + rd[rd.index(b_):]
-(ROOT / "README.md").write_text(rd)
+put_block("docs/study.md", R)
+
+# ------------------------------------------------------------------------------------------------------------------------------
+# README block: the same results in plain sentences
+# ------------------------------------------------------------------------------------------------------------------------------
+S = []
+s_ = S.append
+s_("These numbers are generated from the committed results by `scripts/make_summary.py`. Unless stated, they are the 95th percentile of "
+   f"the position SISE for six satellites with rubidium clocks, over broadcasts built on data 0 to {HEAD_H} h old. Several inputs are "
+   "assumptions (see [Limits](#limits)).\n")
+s_(f"- **Earth stations alone give {fm(u6['sampled'])} m, and the orbit sets it.** This is for S-ELFO. Much of it comes from a deliberately "
+   "pessimistic stand-in for the error in the Earth's position and the Moon's orientation (the difference between two JPL ephemeris "
+   f"releases, DE421 and DE440). Without it the figure is {fm(pw['s_elfo']['A1']['no_eph'])} m.")
+s_(f"- **With GPS and a chip-scale atomic clock, the clock is the limit.** It makes up {pct(cm2('s_elfo', 'A2', 'csac'))} (S-ELFO) and "
+   f"{pct(cm2('clfo', 'A2', 'csac'))} (CLFO) of the mean-square error. An ultra-stable oscillator is borderline "
+   f"({pct(cm2('s_elfo', 'A2', 'uso'))}, {pct(cm2('clfo', 'A2', 'uso'))}), and rubidium and hydrogen-maser clocks are not the limit.")
+s_(f"- **Using the wrong lunar frame costs kilometres.** Two sets of Moon-fixed axes are in use, mean-Earth and principal-axis. Reading "
+   f"coordinates given in the first as if they were in the second gives "
+   f"{fm(sd['sise_pos_day0_p95_m'], 3)} m (S-ELFO) and {fm(cd_['sise_pos_day0_p95_m'], 3)} m (CLFO). Using DE421 where DE440 is the truth "
+   f"costs only {fm(min(tv), 2)} to {fm(max(tv), 2)} m after orbit determination.")
+s_(f"- **The relativistic clock correction matters mostly before the message fit.** Leaving out its periodic part costs "
+   f"{fm(cw('1_omit_before_fit', 0))} m (S-ELFO). Once the broadcast clock polynomial, fitted over {FIT_H[0]} to {FIT_H[-1]} h, has absorbed "
+   f"what it can, the cost is {fm(cw('2_omit_after_fit_closed_form', FIT_H[0]), 2)} to {fm(cw('2_omit_after_fit_closed_form', FIT_H[-1]), 2)} m.")
+s_(f"- **On crosslinks alone the broadcast stays within {REQUIREMENT['pos_m']:g} m for {fm(ds_s, 2)} to "
+   f"{fm(hs['hold_time_days']['full4d_con'], 2)} days** after the last ground data (S-ELFO). The drift shared by all the clocks, which "
+   f"crosslinks cannot see, sets this: {fm(hs['hold_time_days']['full4d_con'], 2)} days with the assumed rubidium drift, {fm(ds_s, 2)} days with "
+   f"the datasheet's typical value. A user who solves for that shared clock error stays at {fm(min(pc_all), 2)} to {fm(max(pc_all), 2)} m.")
+s_(f"- **The clock sets how often to upload.** With Earth stations and crosslinks, staying within {REQUIREMENT['pos_m']:g} m needs an upload "
+   f"every {hours(mc('s_elfo', 'A1+A3', 'uso', 0)['pos40'])} with an ultra-stable oscillator and every "
+   f"{hours(mc('s_elfo', 'A1+A3', 'csac', 0)['pos40'])} with a chip-scale atomic clock ({hours(mc('s_elfo', 'A1+A3', 'csac', 1)['pos40'])} "
+   f"with 1 h of upload delay). With a rubidium or hydrogen-maser clock it is {hours(mc('s_elfo', 'A1+A3', 'rafs', 0)['pos40'])}, which rests "
+   "on an assumption about their long-term noise.")
+s_(f"- **More links are not always better.** If the {gg(PS['lunar_station_km'][0] * 1e3)} m uncertainty of the lunar station's position "
+   f"is left as an error the filter ignores, instead of solved for, all four kinds of tracking together give {fm(sta_c)} m against "
+   f"{fm(sta_e)} m (S-ELFO).")
+s_(f"- **Published studies agree only in part.** Position errors are within a factor of three of ATLAS (Sesta et al. 2025) and Iiyama et "
+   f"al. (2024). Some figures for velocity error, including how old the data may be before it passes a limit, differ by "
+   f"{fm(min(gaps), 2)} to {fm(max(gaps), 2)} times (S-ELFO), and I cannot explain the gap.")
+put_block("README.md", S)
 
 log(f"summary.md: {len(L)} lines; differences above 3x: {len(big)}")

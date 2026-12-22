@@ -9,14 +9,14 @@ the cutoff does not depend on it (checked by scaling the prior by 0.1 and 10, re
 (estimated) columns of all other satellites are zero; the shared `srp_scale` and per-satellite names cannot be combined. `odts.satellite_force_params`
 maps a parameter mapping to the one a satellite's force model sees (truth runs).
 
-**Architectures.** A1: three DSN 34 m stations, 10 deg mask, pass schedule of 8 h per satellite and day, two-way range (1 m), range rate (0.1 mm/s at 60 s)
-and ground time transfer. A2: GPS L1 C/A pseudoranges at the nominal link budget (option `shortfall_db`), satellite clock = receiver clock. A3: crosslink range and
-time transfer. A4: one station at 89.5 deg S, range, range rate and time transfer. Combinations with `+`. A3 alone has a datum defect: the common clock
+**Architectures.** Earth stations: three DSN 34 m stations, 10 deg mask, pass schedule of 8 h per satellite and day, two-way range (1 m), range rate (0.1 mm/s at 60 s)
+and ground time transfer. GPS: L1 C/A pseudoranges at the nominal link budget (option `shortfall_db`), satellite clock = receiver clock. Crosslinks: range and
+time transfer. Lunar station: one station at 89.5 deg S, range, range rate and time transfer. Combinations are joined with `+`. Crosslinks alone have a datum defect: the common clock
 offset and rate are held only by their prior.
 
 **Ground time transfer.** Value c dt_sat [km] at the epochs of the station's range measurements, sigma 1 ns (assumption; no source with a lunar-distance
 figure was found), the station clock is the time reference (zero error), no dependence on the orbit (a two-way link cancels the geometric delay to first
-order; Sagnac and relativistic terms assumed calibrated). Two-way ranging alone does not observe the satellite clock, so without this link A1 and A4 leave the
+order; Sagnac and relativistic terms assumed calibrated). Two-way ranging alone does not observe the satellite clock, so without this link the Earth and lunar stations leave the
 clock at its prior.
 
 **Physical consider groups.** Sigmas and sources are in the table below (`scenario.PHYSICAL_SOURCES`, `scenario.physical_groups`). Values marked

@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT.parent / "lunar-gnss-sim"))
 
 from lunar_odts import scenario as SC                      # noqa: E402
+from lunar_odts.names import arch_name, arch_slug          # noqa: E402
 
 SC.limit_threads(1)
 
@@ -287,7 +288,7 @@ def report(cfg, quick):
             seen.append(k)
     maxrows = []
     for design, arch, opt in seen:
-        label = (f"{design.upper().replace('_', '-')} {arch}" + (", lunar station considered (sensitivity)" if opt.get("estimate") == [] else "")
+        label = (f"{design.upper().replace('_', '-')}, {arch_name(arch)}" + (", lunar station considered (sensitivity)" if opt.get("estimate") == [] else "")
                  + (f", ground time transfer {opt['tt_ns']:g} ns (sensitivity)" if "tt_ns" in opt else ""))
         cl = [c for d, a, c, o in runs if (d, a, o) == (design, arch, opt) and tag_of(d, a, c, o) in stats]
         if not cl:
@@ -370,7 +371,7 @@ def report(cfg, quick):
             i4 = int(np.argmin(np.abs(h - 4.0)))
             atlas.append(dict(design=design, arch=arch, clock=c, age_2mm_h=c2, age_1cm_h=c1))
             f = lambda x: "not reached within 25 h" if x is None else f"{x:.2f}"
-            P(f"| {design} {arch}{' tt ' + format(opt['tt_ns'], 'g') + ' ns' if 'tt_ns' in opt else ''} | {c} | {'already at age 0' if st['vel_all'][0] > 0.002 else f(c2)} | {f(c1)} | {st['vel_all'][0] * 1e3:.3g} | "
+            P(f"| {design.upper().replace('_', '-')}, {arch_name(arch)}{' tt ' + format(opt['tt_ns'], 'g') + ' ns' if 'tt_ns' in opt else ''} | {c} | {'already at age 0' if st['vel_all'][0] > 0.002 else f(c2)} | {f(c1)} | {st['vel_all'][0] * 1e3:.3g} | "
               f"{st['vel_all'][int(np.argmin(np.abs(h - 24.0)))] * 1e3:.3g} | {st['vel_clock'][i4] * 1e3:.3g} | {st['vel_orbit'][i4] * 1e3:.3g} |")
     P("")
     (OUT / f"max_cadence{suffix}.json").write_text(json.dumps(maxrows, indent=1))
@@ -402,9 +403,12 @@ def report(cfg, quick):
         for a in ax[1]:
             a.set_xlabel("upload cadence U [h]")
         ax[0, 0].legend()
-        fig.suptitle(f"{design} {arch}: SISE 95% against cadence (dashed 40 m / 1 cm/s, dotted 20 m / 2 mm/s)" + (" [quick]" if quick else ""))
+        case = [t for t, on in (("lunar station position not estimated", opt.get("estimate") == []),
+                                (f"{opt.get('tt_ns', 0):g} ns ground time transfer", "tt_ns" in opt)) if on]
+        fig.suptitle(f"{design.upper().replace('_', '-')}, {arch_name(arch)}: SISE 95% against cadence\n" + "".join(f"{t}\n" for t in case) +
+                     "(dashed 40 m / 1 cm/s, dotted 20 m / 2 mm/s)" + (" [quick]" if quick else ""))
         fig.tight_layout()
-        fig.savefig(OUT / f"sise_vs_cadence_{design}_{arch.replace('+', '')}{'_stnconsider' if opt.get('estimate') == [] else ''}{'_tt%gns' % opt['tt_ns'] if 'tt_ns' in opt else ''}{suffix}.png", dpi=130)
+        fig.savefig(OUT / f"sise_vs_cadence_{design}_{arch_slug(arch)}{'_considered' if opt.get('estimate') == [] else ''}{'_tt%gns' % opt['tt_ns'] if 'tt_ns' in opt else ''}{suffix}.png", dpi=130)
         plt.close(fig)
     # velocity SISE against age for the ATLAS comparison
     fig, ax = plt.subplots(2, 2, figsize=(11, 8))
@@ -419,7 +423,7 @@ def report(cfg, quick):
         a.set_yscale("log")
         a.set_xlabel("message age [h]")
         a.set_ylabel("SISE_vel 95% [mm/s]")
-        a.set_title(f"{design} {arch}")
+        a.set_title(f"{design.upper().replace('_', '-')}, {arch_name(arch)}")
         a.grid(alpha=0.3)
         a.legend()
     fig.tight_layout()

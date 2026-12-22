@@ -40,6 +40,7 @@ from lunar_odts import scenario as SC                      # noqa: E402
 from lunar_odts import sise as S                           # noqa: E402
 from lunar_odts.forces import ForceModel                   # noqa: E402
 from lunar_odts.gravity import GravityField                # noqa: E402
+from lunar_odts.names import arch_name                     # noqa: E402
 from lunar_odts.propagate import propagate                 # noqa: E402
 
 SC.limit_threads(1)
@@ -323,8 +324,8 @@ def build_md(cfg, A, design_info):
       "with the satellite visible are pooled with equal weight; the user range error is a . delta, a = (unit vector to the satellite, -1) (`sise.los_distribution`). "
       f"Users: {cfg['n_los_cap']} (cap), {cfg['n_los_glob']} (global); every second epoch of the stride of the window. Velocity line of sight neglects the change of the line of sight "
       "during the error (a . (dv, c dd)).")
-    w("- Architecture names: `A3+A4` is the combination also written A4+A3. The ground links A1 and A4 include the two-way ground time transfer (1 ns, assumption). "
-      "A2 is the GPS L1 C/A link with the receiver clock estimated.\n")
+    w("- Architecture names: `+` joins links that are used together. The Earth stations and the lunar station include the two-way ground time transfer (1 ns, assumption). "
+      "GPS is the L1 C/A link with the receiver clock estimated.\n")
     for design in cfg["designs"]:
         if design not in A:
             continue
@@ -352,9 +353,9 @@ def build_md(cfg, A, design_info):
             bins = [f(R["bins"]["pos"]["value"][h]) for h in bin_h]
             lo = R.get("los", {}).get(uk)
             los = [f(lo["pos"]["cap"][0]) if lo else "n/a", f(lo["pos"]["glob"][0]) if lo else "n/a"]
-            w(f"| {lab}{marks} | " + " | ".join(cells) + " | " + " | ".join(bins) + " | " + " | ".join(los) + f" | {R['meta']['n_rows']} |")
+            w(f"| {arch_name(lab)}{marks} | " + " | ".join(cells) + " | " + " | ".join(bins) + " | " + " | ".join(los) + f" | {R['meta']['n_rows']} |")
         w("")
-        w("A3 alone: the common clock offset and rate of the satellites are held only by their prior (1 us, 1e-10), so its SISE_pos contains the prior of the common clock mode "
+        w("Crosslinks alone: the common clock offset and rate of the satellites are held only by their prior (1 us, 1e-10), so its SISE_pos contains the prior of the common clock mode "
           "(c x 1 us = 300 m before the drift prior grows it); the number is a datum artefact, not a performance.\n")
         w(f"### SISE_vel, 95th percentile [mm/s]\n")
         w("| architecture | U = 6 h | U = 10 h | U = 12 h | " + f"U = {hmax:g} h | bin 0-1 h | LOS cap U=6 h | LOS global U=6 h |")
@@ -367,7 +368,7 @@ def build_md(cfg, A, design_info):
             ws = R["windows"]
             cells = [f(ws[f"U{u:g}"]["vel"]["sampled"] * 1e3, 3) if f"U{u:g}" in ws else "n/a" for u in (6.0, 10.0, 12.0, hmax)]
             lo = R.get("los", {}).get(uk)
-            w(f"| {lab} | " + " | ".join(cells) + f" | {f(R['bins']['vel']['value'][0] * 1e3, 3)} | " + (f"{f(lo['vel']['cap'][0] * 1e3, 3)} | {f(lo['vel']['glob'][0] * 1e3, 3)}" if lo else "n/a | n/a") + " |")
+            w(f"| {arch_name(lab)} | " + " | ".join(cells) + f" | {f(R['bins']['vel']['value'][0] * 1e3, 3)} | " + (f"{f(lo['vel']['cap'][0] * 1e3, 3)} | {f(lo['vel']['glob'][0] * 1e3, 3)}" if lo else "n/a | n/a") + " |")
         w("")
         w(f"### What the SISE is made of (pooled over ages [0, 6 h), mean-square split of the 4-D error)\n")
         w("Fractions of E|delta|^2 = tr(P4) + |representation error|^2 for the position SISE (r, c dt), and the 95th percentile of the 3-D position error alone and of the clock error alone "
@@ -381,13 +382,13 @@ def build_md(cfg, A, design_info):
                 continue
             v = R["windows"][uk]["pos"]
             sh = v["shares"]
-            w(f"| {lab} | {pct(sh['frac_position'])} | {pct(sh['frac_clock'])} | {pct(sh['frac_rep'])} | {f(sh['rms_position'])} | {f(sh['rms_clock'])} | {f(v['q95_3d'])} | {f(v['q95_clock'])} | {f(v['sampled'])} | {f(v['no_rep'])} |")
+            w(f"| {arch_name(lab)} | {pct(sh['frac_position'])} | {pct(sh['frac_clock'])} | {pct(sh['frac_rep'])} | {f(sh['rms_position'])} | {f(sh['rms_clock'])} | {f(v['q95_3d'])} | {f(v['q95_clock'])} | {f(v['sampled'])} | {f(v['no_rep'])} |")
         w("")
         # sensitivity: lunar station considered
         sc = D.get("A1+A2+A3+A4 [station considered]", {}).get("rafs")
         if sc is not None:
             base = D["A1+A2+A3+A4"]["rafs"]
-            w(f"Sensitivity (A1+A2+A3+A4): with the lunar-station position considered instead of estimated, SISE_pos 95% (U = 6 h) is "
+            w(f"Sensitivity (all four links): with the lunar-station position considered instead of estimated, SISE_pos 95% (U = 6 h) is "
               f"{f(sc['windows'][uk]['pos']['sampled'])} m instead of {f(base['windows'][uk]['pos']['sampled'])} m. The ignore-c filter trusts the biased lunar link at full weight "
               "(see the scenario report); this variant is not the result.\n")
     return L
@@ -397,10 +398,10 @@ def build_orbit_frame_md(cfg, A):
     L = []
     w = L.append
     hmax = cfg["predict_hours"]
-    w("## A1 (Earth ground tracking): position error in the orbit frame\n")
+    w("## Earth stations: position error in the orbit frame\n")
     w("Consider covariance P_con of the position, rotated to R (radial), T (transverse, N x R) and N (orbit normal) of the reference orbit at the epoch, "
       "RMS over the satellites [m]; the filter covariance P_x alone in parentheses. For an eccentric orbit T is not the velocity direction; at perilune "
-      "and apolune it is (the flight path angle is zero there). The clock error is not in this table (A1 includes the ground time transfer).\n")
+      "and apolune it is (the flight path angle is zero there). The clock error is not in this table (Earth-station tracking includes the ground time transfer).\n")
     for design in cfg["designs"]:
         R = A.get(design, {}).get("A1", {}).get("rafs")
         if R is None:
@@ -442,7 +443,7 @@ def build_gnss_clock_md(cfg, A):
     L = []
     w = L.append
     hmax = cfg["predict_hours"]
-    w("## A2 (GPS L1 C/A at lunar distance) against clock class\n")
+    w("## GPS (L1 C/A at lunar distance) against clock class\n")
     w("SISE_pos 95% pooled over ages [0, 6 h) [m] with the clock class of the satellites (two-state clocks, drift-rate consider prior per class, "
       "sources in `clocks.py` and the scenario report; the USO and RAFS drift rates are assumptions). Shares are fractions of the mean-square error; "
       "'clock limited' is reported when the clock-covariance fraction exceeds one half.\n")
@@ -483,14 +484,14 @@ def build_ref_md(cfg, A):
         D = A.get(design, {})
         R = D.get("A1", {}).get("rafs")
         if R is not None:
-            w(f"| {DESIGN_LABEL[design]} A1: SISE_pos 95%, ages 0-10 h [m] | {f(R['windows']['U10']['pos']['sampled'])} | ATLAS 20 m (95%, up to 10 h) |" if "U10" in R["windows"] else "")
-            w(f"| {DESIGN_LABEL[design]} A1: SISE_vel 95%, ages 0-10 h [mm/s] | {f(R['windows']['U10']['vel']['sampled'] * 1e3, 3)} | ATLAS 2 mm/s (data age about 4 h for RAFS) |" if "U10" in R["windows"] else "")
-            w(f"| {DESIGN_LABEL[design]} A1: 3-D position error at age 0, RMS [m] | {f(math.sqrt(sum(q * q for q in R['rtn']['ages']['0.0']['con'])))} | ATLAS < 1 m (4-day batch) |")
+            w(f"| {DESIGN_LABEL[design]}, Earth stations: SISE_pos 95%, ages 0-10 h [m] | {f(R['windows']['U10']['pos']['sampled'])} | ATLAS 20 m (95%, up to 10 h) |" if "U10" in R["windows"] else "")
+            w(f"| {DESIGN_LABEL[design]}, Earth stations: SISE_vel 95%, ages 0-10 h [mm/s] | {f(R['windows']['U10']['vel']['sampled'] * 1e3, 3)} | ATLAS 2 mm/s (data age about 4 h for RAFS) |" if "U10" in R["windows"] else "")
+            w(f"| {DESIGN_LABEL[design]}, Earth stations: 3-D position error at age 0, RMS [m] | {f(math.sqrt(sum(q * q for q in R['rtn']['ages']['0.0']['con'])))} | ATLAS < 1 m (4-day batch) |")
         for lab in ("A2 (10 dB)", "A2"):
             R = D.get(lab, {}).get("rafs")
             if R is not None:
-                w(f"| {DESIGN_LABEL[design]} {lab}: 99.7% 3-D position error, ages 0-{hmax:g} h [m] | {f(R['windows'][f'U{hmax:g}']['pos']['q997_3d'])} | Iiyama et al. 2024: 99.7% < 20 m |")
-                w(f"| {DESIGN_LABEL[design]} {lab}: 99.7% 3-D velocity error, ages 0-{hmax:g} h [mm/s] | {f(R['windows'][f'U{hmax:g}']['vel']['q997_3d'] * 1e3, 3)} | Iiyama et al. 2024: 99.7% < 10 mm/s |")
+                w(f"| {DESIGN_LABEL[design]}, {arch_name(lab)}: 99.7% 3-D position error, ages 0-{hmax:g} h [m] | {f(R['windows'][f'U{hmax:g}']['pos']['q997_3d'])} | Iiyama et al. 2024: 99.7% < 20 m |")
+                w(f"| {DESIGN_LABEL[design]}, {arch_name(lab)}: 99.7% 3-D velocity error, ages 0-{hmax:g} h [mm/s] | {f(R['windows'][f'U{hmax:g}']['vel']['q997_3d'] * 1e3, 3)} | Iiyama et al. 2024: 99.7% < 10 mm/s |")
     w("")
     return [x for x in L if x != ""] + [""]
 
@@ -514,7 +515,7 @@ def figures(cfg, A):
                 b = R["bins"][kind]
                 x = np.array(b["age_lo_h"]) + 0.5
                 ax.errorbar(x, np.array(b["value"]) * scl, yerr=np.array(b["se"]) * scl, color=colors[i % 9], ls=styles[i % 9], marker=marks[i % 9], ms=3,
-                            lw=1.2, label=lab + (" (datum defect)" if arch == "A3" else ""), capsize=1)
+                            lw=1.2, label=arch_name(lab) + (" (datum defect)" if arch == "A3" else ""), capsize=1)
             if kind == "pos":
                 ax.axhline(40.0, color="grey", lw=0.8, ls=(0, (1, 3)))
                 ax.text(0.2, 42.0, "40 m (LSIS-AFS v1.0, TBC)", fontsize=7, color="grey")
@@ -540,7 +541,7 @@ def figures(cfg, A):
             for clk in cfg["clocks"]:
                 R = A.get(design, {}).get(lab, {}).get(clk)
                 vals.append(R["windows"]["U6"]["pos"]["sampled"] if R else np.nan)
-            ax.plot(range(len(cfg["clocks"])), vals, marker=marks[j], color=colors[j + 1], ls=styles[j], label=f"A2, SISE_pos ({sf:g} dB)")
+            ax.plot(range(len(cfg["clocks"])), vals, marker=marks[j], color=colors[j + 1], ls=styles[j], label=f"GPS, SISE_pos ({sf:g} dB)")
         ax.set_xticks(range(len(cfg["clocks"])))
         ax.set_xticklabels([c.upper() for c in cfg["clocks"]])
         ax.set_yscale("log")
@@ -617,7 +618,7 @@ def main():
                 for kind in ("pos", "vel"):
                     b = R["bins"][kind]
                     for lo, v, s in zip(b["age_lo_h"], b["value"], b["se"]):
-                        rows.append(f"{d},{lab},{clk},{kind},{lo:g},{v:.6g},{s:.3g}")
+                        rows.append(f"{d},{arch_name(lab)},{clk},{kind},{lo:g},{v:.6g},{s:.3g}")
     (cfg["out"] / f"age_bins{cfg['tag']}.csv").write_text("\n".join(rows) + "\n")
     for design in cfg["designs"]:
         res = get_result(cfg, design, "A1", 0.0, "rafs", "std")

@@ -443,7 +443,7 @@ def render(info, runs):
     rs = [r for r in runs if r["workload"] == "C"]
     if rs:
         ph = ["setup_and_measurements", "arcs", "filter", "prediction", "representation"]
-        L += ["## Workload C: `run_scenario(\"s_elfo\", \"A1+A3\", n_sats=6, data_days=1, predict_hours=6)`", "",
+        L += ["## Workload C: `run_scenario` for S-ELFO with Earth + crosslinks (6 satellites, 1 d of data, 6 h of prediction)", "",
               md_table(["arc_method", "workers", "wall [s]", "speedup"] + [p.replace("_", " ") + " [s]" for p in ph] + ["cores busy", "main RSS / max child RSS [MiB]", "load before/after", "identical"],
                        [[r["arc_method"], str(r["workers"]), f"{r['wall_s']:.1f}", f"{r['speedup']:.2f}"] + [f"{r['phase_s'][p]:.1f}" for p in ph]
                         + [f"{r['cores_busy']:.2f}", f"{r['peak_rss_mib']['main']:.0f} / {r['peak_rss_mib']['children_max']:.0f}",
